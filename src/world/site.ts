@@ -1,0 +1,97 @@
+import * as THREE from 'three';
+import { canvasTex } from './textures.ts';
+import type { Kit, Spot } from '../kit/kit.ts';
+import { rng } from '../core/random.ts';
+import { Character, outfitById } from './character.ts';
+import { PRESET, Sky, sunDir, type TimeOfDay } from './env.ts';
+import { Body } from './player.ts';
+import { findPath } from './path.ts';
+import { buckets, material, realize, wind, type Backdrop, type Built } from './realize.ts';
+import { Kit as KitClass } from '../kit/kit.ts';
+
+export type Quality = 'low' | 'medium' | 'high';
+export const QUALITY: Record<Quality, { tex: number; shadow: number; grass: number; plants: number; dpr: number; npc: number }> = {
+  low: { tex: 1024, shadow: 1024, grass: 0, plants: 0.6, dpr: 1, npc: 3 }, medium: { tex: 2048, shadow: 2048, grass: 7000, plants: 1, dpr: 1.5, npc: 8 }, high: { tex: 4096, shadow: 4096, grass: 16000, plants: 1, dpr: 2, npc: 14 },
+};
+export interface Input { x: number; y: number; run: boolean; jump: boolean }
+
+export class SiteWorld {
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(58, 1, 0.15, 5200);
+  kit: Kit; built: Built; body: Body; hero: Character; yaw = 0; pitch = 0.2; dist = 5.6; near: Spot | null = null; heading = 0; speed = 0;
+  onNear: (s: Spot | null) => void = () => {}; auto: { i: number; wait: number; stuck: number; tries: number; way: [number, number, number][] | null; at: number } | null = null; onAuto: (s: Spot | null) => void = () => {}; onUserMove: () => void = () => {};
+  private sky = new Sky(); private sun = new THREE.DirectionalLight(0xffffff, 3); private hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1);
+  private t = 0; private markers: { g: THREE.Group; s: Spot; seen: boolean }[] = []; private npcs: { c: Character; act: 'idle' | 'wave' | 'sit' }[] = []; private pts: THREE.PointLight[] = [];
+  private grass: THREE.InstancedMesh | null = null; private gAt = new THREE.Vector2(1e9, 1e9); private gPos: Float32Array = new Float32Array(0); private camPos = new THREE.Vector3(); private look = new THREE.Vector3(); private idleT = 0; private curD = 5.6; private env: THREE.WebGLRenderTarget | null = null; private time: TimeOfDay = 'day'; private q: Quality;
+
+  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality) {
+    this.q = q;
+    this.kit = kit.settle(); const Q = QUALITY[q]; this.built = realize(kit, bd, Q); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
+    if (!kit.cave) this.scene.add(this.sky.mesh);
+    this.sun.castShadow = !kit.cave; this.sun.shadow.mapSize.setScalar(Q.shadow); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.06; const c = this.sun.shadow.camera, S = q === 'high' ? 62 : 48; c.left = c.bottom = -S; c.right = c.top = S; c.near = 1; c.far = 320;
+    this.body = new Body(kit, this.built.height); const st = kit.start; this.body.spawn(st.x, st.z, st.y); this.heading = (st.r * Math.PI) / 180; this.yaw = this.heading + Math.PI;
+    this.hero = new Character(outfitById(outfit)); this.scene.add(this.hero.root);
+    for (const s of kit.spots) this.markers.push({ g: this.marker(s), s, seen: false });
+    kit.npcs.slice(0, Q.npc).forEach((n) => { const ch = new Character(outfitById(n.outfit)); ch.root.position.set(n.x, n.y, n.z); ch.root.rotation.y = n.r; this.scene.add(ch.root); this.npcs.push({ c: ch, act: n.act }); });
+    for (let i = 0; i < (kit.cave ? 6 : 3 /* số đèn cố định để mọi cảnh dùng chung shader đã biên dịch */); i++) { const p = new THREE.PointLight(0xffffff, 0, kit.cave ? 60 : 16, 1.7); this.pts.push(p); this.scene.add(p); }
+    if (Q.grass && kit.grassy > 0) this.makeGrass(Math.round(Q.grass * Math.min(1.4, kit.grassy)));
+    this.place(0, true);
+  }
+  setOutfit(id: string) { this.scene.remove(this.hero.root); this.hero.dispose(); this.hero = new Character(outfitById(id)); this.scene.add(this.hero.root); }
+  setTime(p: TimeOfDay, renderer: THREE.WebGLRenderer) {
+    this.time = p; const q = PRESET[p], cave = !!this.kit.cave; this.sky.set(p); this.sun.color.set(q.sunC); this.sun.intensity = cave ? 0 : q.sunI; this.hemi.color.set(cave ? 0xffe2ba : q.hemiS); this.hemi.groundColor.set(cave ? 0x53443a : q.hemiG); this.hemi.intensity = cave ? 0.55 : q.hemi;
+    renderer.toneMappingExposure = cave ? 1.1 : q.exp; const mist = this.kit.mist; this.scene.fog = cave ? new THREE.Fog(0x1a1410, 15, this.kit.cave!.r * this.kit.cave!.long * 2.8) : new THREE.Fog(q.fog, 120 / (1 + mist * 2), 1500 / (1 + mist * 1.6)); this.scene.background = cave ? new THREE.Color(0x120e0b) : null;
+    const s = new Sky(100); s.set(p); const sc = new THREE.Scene(); sc.add(s.mesh); const pm = new THREE.PMREMGenerator(renderer); this.env?.dispose(); this.env = pm.fromScene(sc, 0.02, 1, 300); this.scene.environment = this.env.texture; this.scene.environmentIntensity = cave ? 0.12 : q.env; pm.dispose(); s.mesh.geometry.dispose(); s.mat.dispose();
+    const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } if (this.built.falls) this.built.falls.uniforms.light.value = night ? 0.35 : cave ? 0.5 : 0.95;
+    material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' ? 0.55 : 1.8;
+    this.pts.forEach((l) => { l.intensity = 0; });
+  }
+  private marker(s: Spot) {
+    const g = new THREE.Group(); g.position.set(s.x, s.y, s.z); const k = new KitClass('m'); k.ring(8, 0.17, () => k.add('glow', 0xff86ab, new THREE.SphereGeometry(0.1, 8, 6).scale(0.75, 1.9, 0.45).rotateX(0.55).translate(0, 0.14, 0.02) as THREE.BufferGeometry)); k.ring(6, 0.08, () => k.add('glow', 0xffc4d6, new THREE.SphereGeometry(0.08, 8, 6).scale(0.75, 2, 0.45).rotateX(0.2).translate(0, 0.2, 0) as THREE.BufferGeometry), 20); k.ball('glow', 0xffd84a, 0.075, 0, 0.17, 0); const f = buckets(k.buckets); f.position.y = 1.55; f.name = 'f'; g.add(f);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 3.4, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, alphaMap: beamTex(), fog: false })); beam.position.y = 1.7; g.add(beam);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.86, 32), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.07; ring.name = 'r'; g.add(ring); this.scene.add(g); return g;
+  }
+  private makeGrass(n: number) {
+    const r = rng(5), ge = new THREE.BufferGeometry(), p: number[] = [], c: number[] = [], no: number[] = []; for (let i = 0; i < 6; i++) { const a = r() * 6.28, h = 0.16 + r() * 0.26, x = (r() - 0.5) * 0.4, z = (r() - 0.5) * 0.4, w = 0.02, dx = Math.cos(a) * w, dz = Math.sin(a) * w, bx = -Math.sin(a) * h * 0.4, bz = Math.cos(a) * h * 0.4; p.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + bx, h, z + bz); c.push(0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 1.35, 1.35, 1.1); no.push(0, 1, 0, 0, 1, 0, 0, 1, 0); }
+    ge.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); ge.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3));
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9 }); m.onBeforeCompile = (s) => { s.uniforms.uW = wind; s.vertexShader = 'uniform float uW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 wp=instanceMatrix*vec4(position,1.);transformed.x+=sin(uW*2.+wp.x*.6+wp.z*.4)*position.y*.22;'); };
+    this.grass = new THREE.InstancedMesh(ge, m, n); this.grass.frustumCulled = false; this.grass.receiveShadow = true; this.gPos = new Float32Array(n * 2); for (let i = 0; i < n * 2; i++) this.gPos[i] = r(); this.grass.setColorAt(0, new THREE.Color(1, 1, 1)); this.scene.add(this.grass);
+  }
+  private updateGrass() {
+    const g = this.grass; if (!g || Math.hypot(this.body.x - this.gAt.x, this.body.z - this.gAt.y) < 3) return; const W = this.q === 'high' ? 62 : 46, first = this.gAt.x > 1e8, m = new THREE.Matrix4(), c = new THREE.Color(), ox = this.gAt.x, oz = this.gAt.y; this.gAt.set(this.body.x, this.body.z);
+    const wrap = (u: number, o: number) => { const v = u * W; return v + Math.round((o - v) / W) * W; };
+    for (let i = 0; i < g.count; i++) { const x = wrap(this.gPos[i * 2], this.body.x), z = wrap(this.gPos[i * 2 + 1], this.body.z); if (!first && x === wrap(this.gPos[i * 2], ox) && z === wrap(this.gPos[i * 2 + 1], oz)) continue; const ok = this.built.grassMask(x, z), s = ok ? 0.7 + ((i * 37) % 100) / 110 : 0; const h = ok ? this.built.height(x, z) : -50; m.makeRotationY(i * 1.7).scale(new THREE.Vector3(s, s, s)).setPosition(x, h - 0.02, z); g.setMatrixAt(i, m); if (ok) { this.built.color(x, z, h, c); g.setColorAt(i, c.multiplyScalar(1.12)); } }
+    g.instanceMatrix.needsUpdate = true; if (g.instanceColor) g.instanceColor.needsUpdate = true;
+  }
+  toggleAuto(on = !this.auto) { this.auto = on && this.markers.length ? { i: 0, wait: 0, stuck: 0, tries: 0, way: null, at: 0 } : null; if (!on) this.onAuto(null); return !!this.auto; }
+  drag(dx: number, dy: number) { this.yaw -= dx * 0.0048; this.pitch = Math.min(1.25, Math.max(-0.32, this.pitch + dy * 0.0038)); this.idleT = 0; }
+  zoom(d: number) { this.dist = Math.min(26, Math.max(2.2, this.dist * (1 + d))); }
+  markSeen(s: Spot) { const m = this.markers.find((q) => q.s === s); if (m && !m.seen) { m.seen = true; m.g.traverse((o) => { if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial) o.material.color.set(0x6fe0b0); }); } }
+
+  update(dt: number, inp: Input) {
+    this.t += dt; wind.value = this.t; let ix = inp.x, iy = inp.y, run = inp.run; const moving = Math.hypot(ix, iy) > 0.12; if (moving && this.auto) { this.auto = null; this.onAuto(null); this.onUserMove(); }
+    const b = this.body; let dirX = 0, dirZ = 0, sp = 0;
+    if (this.auto) {
+      const a = this.auto, m = this.markers[a.i]; if (!m) { this.auto = null; this.onAuto(null); }
+      else { let dx = m.s.x - b.x, dz = m.s.z - b.z; const d = Math.hypot(dx, dz); if ((d < 1.9 && Math.abs(m.s.y - b.y) < 2) || a.wait > 0) { if (a.wait === 0) this.onAuto(m.s); a.wait += dt; if (a.wait > 6.5) { a.i++; a.wait = 0; a.stuck = 0; a.tries = 0; a.way = null; } } else { if (!a.way || a.stuck > 1.6) { a.stuck = 0; const r = a.tries++ < 3 ? findPath(b, m.s.x, m.s.z, { y: m.s.y, budget: 40000 }) : null; if (r?.ok) { a.way = r.pts; a.at = 0; } else { b.spawn(m.s.x, m.s.z, m.s.y + 0.5); a.way = []; a.at = 0; } }
+        // Bỏ qua các nút đã tới rồi hướng về nút kế tiếp trên đường đi.
+        while (a.at < a.way.length && Math.hypot(a.way[a.at][0] - b.x, a.way[a.at][2] - b.z) < 0.75) a.at++; const p = a.way[a.at]; if (p) { dx = p[0] - b.x; dz = p[2] - b.z; } const l = Math.hypot(dx, dz) || 1; dirX = dx / l; dirZ = dz / l; sp = 5.6; } }
+    } else if (moving) { const l = Math.min(1, Math.hypot(ix, iy)), q = Math.atan2(-ix, iy) + this.yaw + Math.PI; dirX = Math.sin(q); dirZ = Math.cos(q); sp = (run ? 9.5 : 4.6) * l; if (Math.abs(ix) > 0.12) this.yaw -= ix * dt * 0.85; }
+    if (inp.jump) b.jump(); const go = b.move(dirX * sp * dt, dirZ * sp * dt, dt); const real = dt > 0 ? go / dt : 0; this.speed += (real - this.speed) * Math.min(1, dt * 12); if (this.auto && sp) this.auto.stuck = real < 1.5 ? this.auto.stuck + dt : Math.max(0, this.auto.stuck - dt * 0.5);
+    if (sp > 0) { const want = Math.atan2(dirX, dirZ); let d = want - this.heading; d = Math.atan2(Math.sin(d), Math.cos(d)); this.heading += d * Math.min(1, dt * 11); this.idleT += dt; }
+    this.hero.root.position.set(b.x, b.y, b.z); this.hero.root.rotation.y = this.heading; this.hero.update(dt, this.speed, 'idle', !b.grounded && Math.abs(b.vy) > 2);
+    if (this.auto && sp) { let d = this.heading + Math.PI - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * dt * 1.1; }
+    for (const n of this.npcs) { const p = n.c.root.position, d = Math.hypot(p.x - b.x, p.z - b.z); n.c.root.visible = d < 90; if (d < 45) n.c.update(dt, 0, n.act === 'idle' && d < 5 ? 'wave' : n.act); }
+    for (const f of this.built.anim) f(this.t, dt); this.sky.mat.uniforms.t.value = this.t; this.updateGrass();
+    let best: Spot | null = null, bd = 2.7; for (const m of this.markers) { const f = m.g.getObjectByName('f')!; f.rotation.y = this.t * 0.8; f.position.y = 1.55 + Math.sin(this.t * 2 + m.s.x) * 0.1; const d = Math.hypot(m.s.x - b.x, m.s.z - b.z); if (d < bd && Math.abs(m.s.y - b.y) < 4) { bd = d; best = m.s; } } if (best !== this.near) { this.near = best; this.onNear(best); }
+    if (this.pts.length) { const l = this.kit.lamps.map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), k = this.kit.cave ? 16 : this.time === 'night' ? 9 : 4; this.pts.forEach((p, i) => { const e = l[i]; if (!e) return; p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k; }); }
+    this.place(dt, false);
+  }
+  private place(dt: number, snap: boolean) {
+    const b = this.body, tx = b.x, ty = b.y + 1.45, tz = b.z, cp = Math.cos(this.pitch), dx = Math.sin(this.yaw) * cp, dy = Math.sin(this.pitch), dz = Math.cos(this.yaw) * cp; let d = b.ray(tx, ty, tz, dx, dy, dz, this.dist); d = Math.max(1.1, d - 0.25); if (this.kit.cave) { const c = this.kit.cave; while (d > 1.2 && Math.hypot((tx + dx * d) / c.r, (tz + dz * d) / (c.r * c.long), (ty + dy * d) / c.h) > 0.86) d -= 0.2; } this.curD = snap || d < this.curD ? d : this.curD + (d - this.curD) * Math.min(1, dt * 4);
+    this.camPos.set(tx + dx * this.curD, ty + dy * this.curD, tz + dz * this.curD); const floor = Math.max(this.built.height(this.camPos.x, this.camPos.z), this.kit.water !== 'none' ? -0.6 : -1e9) + 0.35; if (this.camPos.y < floor) this.camPos.y = floor;
+    this.camera.position.lerp(this.camPos, snap ? 1 : Math.min(1, dt * 14)); this.look.set(tx, ty + 0.15, tz); this.camera.lookAt(this.look);
+    const s = sunDir(this.time), snapTo = (v: number) => Math.round(v / 2) * 2, px = snapTo(b.x - dx * 14), pz = snapTo(b.z - dz * 14); this.sun.target.position.set(px, b.y, pz); this.sun.position.set(px + s.x * 150, b.y + s.y * 150, pz + s.z * 150);
+  }
+  dispose() { this.built.dispose(); this.env?.dispose(); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.grass?.geometry.dispose(); this.sky.mesh.geometry.dispose(); }
+}
+const beamTex = () => canvasTex('beam', 64, (c, s) => { const g = c.createLinearGradient(0, 0, 0, s); g.addColorStop(0, '#000'); g.addColorStop(1, '#fff'); c.fillStyle = g; c.fillRect(0, 0, s, s); }, false);

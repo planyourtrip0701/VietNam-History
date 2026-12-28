@@ -1,0 +1,164 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { PROVINCES } from '../data/provinces.ts';
+import { SITES, byId, byProv } from '../data/sites/index.ts';
+import { KINDS, type Site } from '../data/types.ts';
+import { ARCHIPELAGOS, VietnamMap, project } from '../map/map.ts';
+import { Kit, type Spot } from '../kit/kit.ts';
+import { QUALITY, SiteWorld, type Quality } from '../world/site.ts';
+import { Character, OUTFITS } from '../world/character.ts';
+import type { TimeOfDay } from '../world/env.ts';
+import type { Backdrop } from '../world/realize.ts';
+import { search } from '../core/text.ts';
+import { persist, save } from '../core/store.ts';
+import { Music } from '../core/audio.ts';
+import { icon } from './icons.ts';
+
+const DATA = new URL('./data/', document.baseURI).href;
+const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+const TIMES: [TimeOfDay, string][] = [['dawn', 'Bình minh'], ['day', 'Ban ngày'], ['dusk', 'Hoàng hôn'], ['night', 'Ban đêm']];
+const provName = (id: string) => PROVINCES.find((p) => p.id === id)!.name;
+const DOCS = SITES.map((s) => ({ key: s.id, name: s.name, extra: `${s.alias ?? ''} ${provName(s.prov)} ${PROVINCES.find((p) => p.id === s.prov)!.old.join(' ')} ${KINDS[s.kind]}` }));
+const PDOCS = PROVINCES.map((p) => ({ key: p.id, name: p.name, extra: p.old.join(' ') }));
+
+export class App {
+  private ui = document.getElementById('ui')!; private canvas = document.getElementById('gl') as HTMLCanvasElement;
+  private renderer!: THREE.WebGLRenderer; private composer: EffectComposer | null = null; private map!: VietnamMap; private world: SiteWorld | null = null; private site: Site | null = null;
+  private quality: Quality = 'medium'; private time: TimeOfDay = 'day'; private keys = new Set<string>(); private music = new Music(); private jumpReq = false;
+  private panel = h('aside', 'panel'); private labels = h('div', 'labels'); private card = h('section', 'card'); private pins: { el: HTMLElement; v: THREE.Vector3 }[] = []; private names: { el: HTMLElement; v: THREE.Vector3; big?: boolean }[] = []; private hud = h('div'); private query = ''; private say: HTMLElement | null = null; private last = 0; private slow = 0; private frames = 0; private terrain: Record<string, { ids: string[]; elev: number[]; n: number; size: number }> = {}; private busy = false;
+
+  async boot() {
+    const bar = document.getElementById('boot-b')!;
+    try {
+      this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
+    } catch { document.getElementById('boot-t')!.textContent = 'Trình duyệt này chưa bật WebGL nên không hiển thị được cảnh 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome, Edge, Safari bản mới.'; return; }
+    this.quality = save.quality === 'auto' ? this.guess() : save.quality; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.toneMapping = THREE.NeutralToneMapping; bar.style.width = '30%';
+    this.map = new VietnamMap(this.canvas);
+    try { const [, t] = await Promise.all([this.map.load(DATA), fetch(DATA + 'terrain/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]); this.terrain = t; } catch (e) { document.getElementById('boot-t')!.textContent = `Không tải được dữ liệu bản đồ (${(e as Error).message}). Kiểm tra mạng rồi tải lại trang.`; return; }
+    bar.style.width = '85%'; this.map.setDots(SITES); this.map.onPick = (i) => this.openProv(PROVINCES[i].id);
+    this.ui.append(this.labels, this.panel, this.card, this.hud); this.card.hidden = true; this.hud.hidden = true; this.makeLabels(); this.resize(); this.map.home(true); this.renderPanel(); this.bind();
+    this.renderer.setAnimationLoop((t) => this.frame(t)); await document.fonts?.ready; this.route(); const b = document.getElementById('boot')!; b.style.opacity = '0'; setTimeout(() => b.remove(), 550);
+  }
+  private guess(): Quality { const m = matchMedia('(pointer:coarse)').matches, g = this.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; if (/swiftshader|llvmpipe|software/i.test(n)) return 'low'; if (m) return (navigator.hardwareConcurrency ?? 4) >= 8 ? 'medium' : 'low'; return /RTX|Radeon (RX|Pro)|Apple M\d|GTX 1[06]/i.test(n) ? 'high' : 'medium'; }
+
+  // ---------------------------------------------------------------- khung hình
+  private frame(t: number) {
+    const dt = Math.min(0.05, (t - this.last) / 1000 || 0.016), raw = t - this.last; this.last = t;
+    if (this.world) {
+      const k = this.keys, has = (...a: string[]) => a.some((x) => k.has(x)); let x = 0, y = 0; if (has('ArrowUp', 'KeyW')) y += 1; if (has('ArrowDown', 'KeyS')) y -= 1; if (has('ArrowLeft', 'KeyA')) x -= 1; if (has('ArrowRight', 'KeyD')) x += 1;
+      this.world.update(dt, { x, y, run: has('ShiftLeft', 'ShiftRight'), jump: this.jumpReq }); this.jumpReq = false; this.composer!.render();
+      if (save.quality === 'auto' && !this.busy && document.visibilityState === 'visible') { this.frames++; if (raw > 45) this.slow++; if (this.frames > 150) { if (this.slow > 100 && this.quality !== 'low') { this.quality = this.quality === 'high' ? 'medium' : 'low'; this.resize(); this.toast('Đã giảm chất lượng để chạy mượt hơn'); } this.frames = this.slow = 0; } }
+    } else { this.map.update(dt); this.renderer.render(this.map.scene, this.map.camera); this.placeLabels(); }
+  }
+  private resize() {
+    const w = innerWidth, ht = innerHeight; this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.world ? QUALITY[this.quality].dpr : 2)); this.renderer.setSize(w, ht, false); for (const c of [this.map.camera, this.world?.camera]) if (c) { c.aspect = w / ht; if (c === this.world?.camera) c.fov = w < ht ? 68 : 56; c.updateProjectionMatrix(); }
+    if (this.world) this.makeComposer(); const m = w <= 760; this.map.setPad(m ? 0 : 384 / w, m ? 0.5 : 0);
+  }
+  private makeComposer() {
+    this.composer?.dispose(); const w = innerWidth, ht = innerHeight, r = this.renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(w * r, ht * r, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : 4 }); const c = new EffectComposer(this.renderer, rt); c.setPixelRatio(r); c.setSize(w, ht); c.addPass(new RenderPass(this.world!.scene, this.world!.camera));
+    if (this.quality !== 'low') c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, ht / 2), this.time === 'night' || this.world!.kit.cave ? 0.42 : 0.14, 0.5, 0.92)); c.addPass(new OutputPass()); this.composer = c;
+  }
+  // ---------------------------------------------------------------- bản đồ
+  private makeLabels() {
+    PROVINCES.forEach((p, i) => { const el = h('div', 'lb'); el.textContent = p.name; this.labels.append(el); this.names.push({ el, v: this.map.centers[i] }); });
+    for (const a of ARCHIPELAGOS) { const el = h('button', 'lb sea isle'); el.textContent = a.name; el.append(h('br'), `(${a.sub})`); el.onclick = () => this.openCard(byId(a.id)!); const [x, z] = project(a.lon, a.lat - 1.2); this.labels.append(el); this.names.push({ el, v: new THREE.Vector3(x, 0, z), big: true }); }
+    for (const [t, lo, la] of [['Biển Đông', 111.8, 13.6], ['Vịnh Bắc Bộ', 107.6, 19.4], ['Vịnh Thái Lan', 102.9, 9.4]] as const) { const el = h('div', 'lb sea big'); el.textContent = t; const [x, z] = project(lo, la); this.labels.append(el); this.names.push({ el, v: new THREE.Vector3(x, 0, z), big: true }); }
+  }
+  private placeLabels() {
+    const w = innerWidth, ht = innerHeight, m = w <= 760, L = m ? 0 : 384, used: [number, number, number][] = [], sel = this.map.selected, near = this.map.camera.position.y;
+    const order = this.names.map((n, i) => ({ n, i })).sort((a, b) => Number(b.i === this.map.hover || b.i === sel) - Number(a.i === this.map.hover || a.i === sel) || Number(!!b.n.big) - Number(!!a.n.big));
+    for (const { n, i } of order) { const [x, y, ok] = this.map.screen(n.v, w, ht), half = n.el.textContent!.length * (n.big ? 3 : 4.2) + 6; const hit = !ok || x < L + 8 || x > w - 8 || y < 8 || y > ht || used.some(([a, b, c]) => Math.abs(a - x) < c + half && Math.abs(b - y) < 17); n.el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; const show = !hit && (n.big || sel < 0 || i !== sel || near > 60); n.el.classList.toggle('off', !show); if (show) used.push([x, y, half]); }
+    const taken: [number, number][] = []; for (const p of this.pins) { const [x, y, ok] = this.map.screen(p.v, w, ht); p.el.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.el.hidden = !ok; const q = taken.some(([a, b]) => Math.abs(a - x) < 150 && Math.abs(b - y) < 46); p.el.classList.toggle('quiet', q); if (!q) taken.push([x, y]); }
+  }
+  private done(s: Site) { return (save.seen[s.id]?.length ?? 0) > 0; }
+  private row(name: string, sub: string, n: string, go: () => void, on = false) { const b = h('button', 'row' + (on ? ' on' : '')); const t = h('b'); t.textContent = name; const s = h('small'); s.textContent = sub; const c = h('span', 'n'); c.innerHTML = n; b.append(t, s, c); b.onclick = go; return b; }
+  private renderPanel(focus = false) {
+    const p = this.panel, sel = this.map.selected >= 0 ? PROVINCES[this.map.selected] : null; p.replaceChildren(); const hd = h('header');
+    if (sel) { const b = h('button', 'back', icon('back') + 'Cả nước'); b.onclick = () => this.closeProv(); const t = h('h1'); t.textContent = sel.name; const q = h('p'); q.textContent = sel.tag + (sel.old.length > 1 ? `. Gồm ${sel.old.join(', ')} trước 7/2025.` : '.'); hd.append(b, t, q); }
+    else { const seen = SITES.filter((s) => this.done(s)).length; hd.append(h('h1', '', 'Việt Nam 3D'), h('p', 'hi', `${SITES.length} di tích, thắng cảnh ở 34 tỉnh thành. ${seen ? `Bạn đã ghé ${seen} nơi.` : 'Chọn một tỉnh trên bản đồ hoặc gõ tên nơi muốn đến.'}`)); }
+    const s = h('div', 'search', icon('search')), inp = h('input'); inp.type = 'search'; inp.id = 'q'; inp.placeholder = 'Tìm địa điểm hoặc tỉnh'; inp.setAttribute('aria-label', 'Tìm địa điểm hoặc tỉnh'); inp.value = this.query; inp.autocomplete = 'off'; s.append(inp); if (this.query) { const x = h('button', '', icon('close')); x.setAttribute('aria-label', 'Xoá tìm kiếm'); x.onclick = () => { this.query = ''; this.renderPanel(true); }; s.append(x); } hd.append(s); p.append(hd);
+    const list = h('div', 'list'); inp.oninput = () => { this.query = inp.value; fill(); }; inp.onfocus = () => p.classList.add('tall'); inp.onkeydown = (e) => { if (e.key === 'Enter') list.querySelector<HTMLElement>('.row')?.click(); };
+    if (!sel) { const b = h('button', 'start', icon('walk') + '<span></span>'); const nx = SITES.find((q) => !this.done(q)) ?? SITES[0]; b.querySelector('span')!.textContent = nx === SITES[0] ? `Khởi hành từ ${nx.name}` : `Đi tiếp: ${nx.name}`; b.onclick = () => this.enter(nx.id); p.append(b); }
+    const siteRow = (q: Site, prov: boolean) => this.row(q.name, prov ? `${KINDS[q.kind]}, ${provName(q.prov)}` : KINDS[q.kind], this.done(q) ? icon('check') : '', () => { this.panel.classList.remove('tall'); this.openCard(q); });
+    const fill = () => { list.replaceChildren(); if (this.query.trim()) { const a = search(PDOCS, this.query, 4), b = search(DOCS, this.query, 40); for (const d of a) { const q = PROVINCES.find((z) => z.id === d.key)!; list.append(this.row(q.name, 'Tỉnh, thành phố', `${byProv(q.id).length} nơi`, () => { this.query = ''; this.panel.classList.remove('tall'); this.openProv(q.id); })); } for (const d of b) list.append(siteRow(byId(d.key)!, true)); if (!a.length && !b.length) { const e = h('p', 'empty'); e.textContent = `Chưa có nơi nào khớp với “${this.query}”. Thử tên tỉnh hoặc tên ngắn hơn.`; list.append(e); } }
+      else if (sel) for (const q of byProv(sel.id)) list.append(siteRow(q, false)); else PROVINCES.forEach((q) => { const l = byProv(q.id), d = l.filter((z) => this.done(z)).length; list.append(this.row(q.name, q.tag, d ? `${d}/${l.length}` : `${l.length} nơi`, () => { this.panel.classList.remove('tall'); this.openProv(q.id); })); }); };
+    fill(); p.append(list); if (!sel) { const f = h('div', 'foot'); const b = h('button', '', 'Nguồn dữ liệu và giới hạn'); b.onclick = () => this.about(); f.append(b); p.append(f); } if (focus) inp.focus();
+  }
+  private openProv(id: string, card = false) {
+    const i = PROVINCES.findIndex((p) => p.id === id); if (this.map.selected !== i) { this.map.select(i); if (!card) this.query = ''; this.renderPanel(); } if (!card) this.card.hidden = true; this.pins.forEach((p) => p.el.remove());
+    this.pins = byProv(id).filter((s) => !['hoang-sa', 'truong-sa'].includes(s.id)).map((s) => { const el = h('button', 'pin' + (this.done(s) ? ' done' : ''), '<span></span><i></i>'); el.querySelector('span')!.textContent = s.name; el.setAttribute('aria-label', s.name); el.onclick = () => this.openCard(s); el.dataset.id = s.id; const [x, z] = project(s.lon, s.lat); this.labels.append(el); return { el, v: new THREE.Vector3(x, this.map.heightAt(s.lon, s.lat) + 0.2, z) }; });
+  }
+  private closeProv() { this.pins.forEach((p) => p.el.remove()); this.pins = []; this.card.hidden = true; this.map.select(-1); this.renderPanel(); }
+  private openCard(s: Site) {
+    this.openProv(s.prov, true); this.pins.forEach((p) => p.el.classList.toggle('on', p.el.dataset.id === s.id)); if (['hoang-sa', 'truong-sa'].includes(s.id)) { const [x, z] = project(s.lon, s.lat); this.map.flyTo(x, z, 90, 0.4); }
+    const c = this.card; c.replaceChildren(); c.hidden = false; const x = h('button', 'x', icon('close')); x.setAttribute('aria-label', 'Đóng'); x.onclick = () => { c.hidden = true; }; const t = h('h2'); t.textContent = s.name; const m = h('p', 'meta'); m.textContent = [provName(s.prov), s.era].filter(Boolean).join(' · '); const g = h('div', 'tags'); const a = h('span'); a.textContent = KINDS[s.kind]; g.append(a); if (s.unesco) g.append(h('span', 'u', 'Di sản thế giới UNESCO')); const p = h('p'); p.textContent = s.intro; const b = h('button', 'start red', icon('walk') + 'Vào tham quan'); b.onclick = () => this.enter(s.id); c.append(x, t, m, g, p, b, this.links(s));
+  }
+  private links(s: Site) { const l = h('div', 'links'), q = encodeURIComponent(`${s.name} ${provName(s.prov)}`); for (const [t, u] of [['Google Maps', `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`], ['Ảnh thật', `https://www.google.com/search?tbm=isch&q=${q}`], ['Wikipedia', `https://vi.wikipedia.org/w/index.php?search=${encodeURIComponent(s.name)}`]]) { const a = h('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; l.append(a); } return l; }
+
+  // ---------------------------------------------------------------- vào địa điểm
+  private route() { const id = location.hash.slice(1); if (id && byId(id)) void this.enter(id); else if (!id && this.world) this.leave(false); }
+  private async backdrop(s: Site): Promise<Backdrop | null> { const t = this.terrain[s.prov], i = t?.ids.indexOf(s.id) ?? -1; if (i < 0) return null; try { const r = await fetch(`${DATA}terrain/${s.prov}.bin`); if (!r.ok) return null; const a = new Int16Array(await r.arrayBuffer()), n = t.n; return { n, size: t.size, elev: t.elev[i], data: a.slice(i * n * n, (i + 1) * n * n) }; } catch { return null; } }
+  async enter(id: string) {
+    const s = byId(id); if (!s || this.busy) return; this.busy = true; this.keys.clear(); const v = h('div', 'veil'), t = h('h2'), p = h('p'); t.textContent = s.name; p.textContent = s.intro; v.append(t, p, h('div', 'bar', '<i style="width:35%"></i>')); this.ui.append(v); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+    const wait = () => new Promise<void>((r) => setTimeout(r, 30)); await wait(); const bd = await this.backdrop(s); await wait();
+    try {
+      const kit = new Kit(s.id); s.build(kit); const old = this.world; const w = new SiteWorld(kit, bd, save.localOutfit ? s.outfit : save.outfit, this.quality); this.world = w; this.site = s; w.setTime(this.time, this.renderer); this.map.controls.enabled = false; this.resize(); w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.querySelector('#auto')?.setAttribute('aria-pressed', 'false'); }; this.music.setWater(kit.falls.length ? 0.5 : kit.water === 'sea' ? 0.34 : 0.04);
+      (v.querySelector('i') as HTMLElement).style.width = '80%'; await wait(); await this.renderer.compileAsync(w.scene, w.camera).catch(() => undefined); old?.dispose(); /* hủy sau khi biên dịch để dùng lại shader */ this.labels.hidden = this.panel.hidden = this.card.hidden = true; this.renderHud();
+    } catch (e) { console.error(e); this.toast(`Không dựng được ${s.name}. Thử lại hoặc chọn nơi khác.`); }
+    this.frames = this.slow = 0; await wait(); v.style.opacity = '0'; setTimeout(() => v.remove(), 480); this.busy = false;
+  }
+  private leave(hash = true) { const s = this.site; this.world?.dispose(); this.world = null; this.site = null; this.composer?.dispose(); this.composer = null; this.say = null; this.hud.hidden = true; this.labels.hidden = this.panel.hidden = false; this.map.controls.enabled = true; this.renderer.toneMappingExposure = 1; if (hash) history.replaceState(null, '', location.pathname + location.search); this.resize(); this.map.setDots(SITES); if (s) { this.map.selected = -2; this.openCard(s); } this.renderPanel(); }
+  private renderHud() {
+    const s = this.site!, w = this.world!, u = this.hud; u.replaceChildren(); u.hidden = false; this.say = null; Object.assign(u.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
+    const ib = (ic: string, label: string, fn: (b: HTMLButtonElement) => void, id = '') => { const b = h('button', 'ib', icon(ic)); b.title = label; b.setAttribute('aria-label', label); if (id) b.id = id; b.onclick = () => fn(b); return b; };
+    const tl = h('div', 'hud tl'), t = h('div', 'title'), hn = h('h2'), sm = h('small'); hn.textContent = s.name; sm.textContent = provName(s.prov); t.append(hn, sm); tl.append(ib('map', 'Về bản đồ', () => this.leave()), t);
+    const tr = h('div', 'hud tr'); const auto = ib('walk', 'Tự động dẫn tham quan', (b) => { b.setAttribute('aria-pressed', String(w.toggleAuto())); }, 'auto'); auto.setAttribute('aria-pressed', 'false');
+    const menu = (b: HTMLButtonElement, items: [string, boolean, () => void][]) => { const o = u.querySelector('.menu'); o?.remove(); if (o && o.parentElement === b.parentElement && o.getAttribute('data-f') === b.title) return; const m = h('div', 'menu'); m.dataset.f = b.title; for (const [n, on, fn] of items) { const e = h('button'); e.textContent = n; e.setAttribute('role', 'menuitemradio'); e.setAttribute('aria-checked', String(on)); e.onclick = () => { m.remove(); fn(); }; m.append(e); } tr.append(m); };
+    const snd = ib('music', 'Nhạc nền', (b) => { save.sound = !save.sound; persist(); this.music.toggle(save.sound); b.setAttribute('aria-pressed', String(save.sound)); }); snd.setAttribute('aria-pressed', String(save.sound && this.music.on));
+    tr.append(auto, ib('sun', 'Thời gian trong ngày', (b) => menu(b, TIMES.map(([k, n]) => [n, this.time === k, () => { this.time = k; w.setTime(k, this.renderer); this.makeComposer(); }]))), ib('dress', 'Chọn trang phục', () => this.wardrobe()), snd, ib('gear', 'Chất lượng hình ảnh', (b) => menu(b, ([['auto', 'Tự động'], ['low', 'Nhẹ'], ['medium', 'Vừa'], ['high', 'Đẹp nhất']] as const).map(([k, n]) => [n, save.quality === k, () => { save.quality = k; persist(); this.quality = k === 'auto' ? this.guess() : k; void this.enter(s.id); }]))), ib('help', 'Hướng dẫn', () => this.help()));
+    const pad = h('div', 'hud pad'); for (const [k, code, n] of [['up', 'ArrowUp', 'Đi tới'], ['left', 'ArrowLeft', 'Sang trái'], ['down', 'ArrowDown', 'Đi lùi'], ['right', 'ArrowRight', 'Sang phải']]) { const b = h('button', '', icon(k)); b.dataset.k = k; b.setAttribute('aria-label', n); const off = () => { this.keys.delete(code); b.classList.remove('on'); }; b.onpointerdown = (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); this.keys.add(code); b.classList.add('on'); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = off; b.oncontextmenu = (e) => e.preventDefault(); pad.append(b); }
+    const j = h('div', 'hud jump'); j.append(ib('jump', 'Nhảy', () => { this.jumpReq = true; })); const sp = h('div', 'spots'); sp.id = 'spots'; u.append(tl, tr, pad, j, sp); for (const e of [tl, tr, pad, j, sp]) e.style.pointerEvents = 'auto'; this.renderSpots(); if (innerWidth <= 760) sp.hidden = true, tr.prepend(ib('list', 'Các điểm tham quan', () => { sp.hidden = !sp.hidden; }));
+    for (const i of save.seen[s.id] ?? []) if (w.kit.spots[i]) w.markSeen(w.kit.spots[i]);
+  }
+  private renderSpots() {
+    const e = document.getElementById('spots'), s = this.site, w = this.world; if (!e || !s || !w) return; e.replaceChildren(); const seen = new Set(save.seen[s.id] ?? []), t = h('h3'); t.append('Điểm tham quan', h('span', '', `${seen.size}/${w.kit.spots.length}`)); e.append(t);
+    w.kit.spots.forEach((q, i) => { const b = h('button', seen.has(i) ? 'ok' : '', `<i>${seen.has(i) ? icon('check') : ''}</i><span></span>`); b.querySelector('span')!.textContent = q.name; b.title = 'Đi nhanh tới đây'; b.onclick = () => { w.toggleAuto(false); this.jumpTo(q); }; e.append(b); });
+    const i = SITES.indexOf(s), nx = SITES[(i + 1) % SITES.length], d = h('div', 'nextb'), b = h('button', '', '<span></span>' + icon('right')); b.querySelector('span')!.textContent = `Đi tiếp: ${nx.name}`; b.onclick = () => this.enter(nx.id); d.append(b); e.append(d);
+  }
+  private jumpTo(q: Spot) { const w = this.world!, d = Math.hypot(q.x, q.z) || 1; w.body.y = q.y; let best: [number, number] = [q.x, q.z]; for (const a of [0, 40, -40, 90, -90, 180]) { const r = (a * Math.PI) / 180, bx = q.x / d, bz = d < 2 ? 1 : q.z / d, x = q.x + (bx * Math.cos(r) + bz * Math.sin(r)) * 1.9, z = q.z + (-bx * Math.sin(r) + bz * Math.cos(r)) * 1.9; if (w.body.free(x, z, q.y)) { best = [x, z]; break; } } w.body.x = best[0]; w.body.z = best[1]; w.body.y = q.y; w.body.y = w.body.support(best[0], best[1], q.y); w.heading = Math.atan2(q.x - best[0], q.z - best[1]); w.yaw = w.heading + Math.PI; }
+  private near(q: Spot | null) {
+    this.say?.remove(); this.say = null; try { speechSynthesis?.cancel(); } catch { /* không hỗ trợ */ } if (!q || !this.site || !this.world) return; const i = this.world.kit.spots.indexOf(q), id = this.site.id, seen = (save.seen[id] ??= []);
+    if (!seen.includes(i)) { seen.push(i); persist(); this.world.markSeen(q); this.renderSpots(); if (seen.length === this.world.kit.spots.length) this.toast(`Đã thăm hết ${this.site.name}`); }
+    const e = h('div', 'say'), t = h('h3'), p = h('p'); e.setAttribute('role', 'status'); t.textContent = q.name; p.textContent = q.text; e.append(t, p); const vi = 'speechSynthesis' in window ? speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('vi')) : undefined;
+    if (vi) { const b = h('button', 'ib', icon('speak')); b.setAttribute('aria-label', 'Đọc thuyết minh'); b.onclick = () => { speechSynthesis.cancel(); const z = new SpeechSynthesisUtterance(`${q.name}. ${q.text}`); z.voice = vi; z.lang = vi.lang; speechSynthesis.speak(z); }; e.append(b); } e.style.pointerEvents = 'auto'; this.hud.append(e); this.say = e;
+  }
+  // ---------------------------------------------------------------- hộp thoại
+  private dialog(title: string) { const d = h('div', 'dlg'), b = h('div'), t = h('h2'), x = h('button', 'x', icon('close')); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', title); t.textContent = title; x.setAttribute('aria-label', 'Đóng'); const close = () => { d.remove(); }; x.onclick = close; d.onclick = (e) => { if (e.target === d) close(); }; b.append(x, t); d.append(b); this.keys.clear(); this.ui.append(d); x.focus(); return { b, close }; }
+  private thumbs = new Map<string, string>();
+  private portraits() {
+    if (this.thumbs.size) return; const w = 240, ht = 320, r = this.renderer, rt = new THREE.WebGLRenderTarget(w, ht, { samples: 4 }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, w / ht, 0.1, 20); cam.position.set(0.9, 1.25, 4.4); cam.lookAt(0, 0.93, 0); const l = new THREE.DirectionalLight(0xfff0dc, 3); l.position.set(2, 3, 4); sc.add(l, new THREE.HemisphereLight(0xe8f4ff, 0xb09a78, 2)); const cv = h('canvas'), c = cv.getContext('2d')!, px = new Uint8Array(w * ht * 4); cv.width = w; cv.height = ht; const ex = r.toneMappingExposure; r.toneMappingExposure = 1;
+    for (const o of OUTFITS) { const ch = new Character(o); ch.root.rotation.y = 0.12; for (let i = 0; i < 6; i++) ch.update(0.1, 0); sc.add(ch.root); r.setRenderTarget(rt); r.setClearColor(0, 0); r.clear(); r.render(sc, cam); r.readRenderTargetPixels(rt, 0, 0, w, ht, px); const im = c.createImageData(w, ht); for (let y = 0; y < ht; y++) for (let x = 0; x < w * 4; x++) { const v = px[(ht - 1 - y) * w * 4 + x]; im.data[y * w * 4 + x] = x % 4 === 3 ? v : 255 * Math.pow(v / 255, 1 / 2.2); } c.putImageData(im, 0, 0); this.thumbs.set(o.id, cv.toDataURL()); sc.remove(ch.root); ch.dispose(); } r.setRenderTarget(null); r.toneMappingExposure = ex; rt.dispose();
+  }
+  private wardrobe() {
+    this.portraits(); const { b, close } = this.dialog('Trang phục Việt Nam'); const cur = this.world!.hero.outfit.id, l = h('label', 'chk', '<input type="checkbox" id="loc"><span>Tự đổi trang phục theo vùng khi đến nơi mới</span>'), ck = l.querySelector('input')!; ck.checked = save.localOutfit; ck.onchange = () => { save.localOutfit = ck.checked; persist(); }; const g = h('div', 'wear');
+    for (const o of OUTFITS) { const e = h('button'), im = h('img'); im.src = this.thumbs.get(o.id)!; im.alt = ''; const s = h('span'); s.append(o.name); const m = h('small'); m.textContent = o.region; s.append(m); e.title = o.note; e.setAttribute('aria-pressed', String(o.id === cur)); e.append(im, s); e.onclick = () => { save.outfit = o.id; save.localOutfit = false; persist(); this.world!.setOutfit(o.id); close(); }; g.append(e); } b.append(l, g);
+  }
+  private help() { const { b } = this.dialog('Cách tham quan'); b.append(h('div', 'keys', '<kbd>↑ ↓ ← →</kbd><span>Di chuyển nhân vật (hoặc W A S D, hoặc các nút mũi tên trên màn hình)</span><kbd>Shift</kbd><span>Giữ để chạy</span><kbd>Phím cách</kbd><span>Nhảy</span><kbd>Kéo chuột</kbd><span>Xoay góc nhìn, vuốt trên màn hình cảm ứng</span><kbd>Cuộn</kbd><span>Lại gần hoặc ra xa, chụm hai ngón trên cảm ứng</span><kbd>Hoa sen</kbd><span>Bước vào vòng sáng có hoa sen để nghe thuyết minh</span>')); }
+  private about() { const { b } = this.dialog('Nguồn dữ liệu và giới hạn'); const d = h('div'); d.style.display = 'grid'; d.style.gap = '12px'; d.innerHTML = '<p><b>Mô hình là bản dựng cách điệu.</b> Công trình được dựng lại theo đặc điểm kiến trúc đã biết, không phải bản quét hay số đo thực địa. Khoảng cách giữa các công trình được rút ngắn để đi bộ thuận tiện.</p><p><b>Núi non xung quanh là địa hình thật</b>, lấy từ dữ liệu độ cao Terrain Tiles (Mapzen/Tilezen, tổng hợp SRTM, GMTED, ETOPO1), thu nhỏ theo góc nhìn và tăng chiều cao 1,6 lần.</p><p><b>Ranh giới tỉnh</b> lấy từ Natural Earth, gộp thành 34 đơn vị theo Nghị quyết 202/2025/QH15. Đường ranh giới đã đơn giản hoá, không dùng cho mục đích pháp lý.</p><p><b>Toạ độ</b> đối chiếu một phần với Wikidata (CC0). Bộ địa điểm là tuyển chọn tiêu biểu, chưa phải toàn bộ di tích đã xếp hạng của cả nước.</p>'; b.append(d); }
+  private toast(t: string) { this.ui.querySelector('.toast')?.remove(); const e = h('div', 'toast'); e.setAttribute('role', 'status'); e.textContent = t; this.ui.append(e); setTimeout(() => e.remove(), 3200); }
+  // ---------------------------------------------------------------- điều khiển
+  private bind() {
+    addEventListener('resize', () => this.resize()); addEventListener('hashchange', () => this.route()); addEventListener('blur', () => this.keys.clear());
+    addEventListener('keydown', (e) => { const f = e.target instanceof HTMLInputElement; if (e.code === 'Escape') { const d = this.ui.querySelector('.dlg'); if (d) d.remove(); else if (!this.card.hidden) this.card.hidden = true; return; } if (f || !this.world || this.ui.querySelector('.dlg')) return; if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); if (e.code === 'Space' && !e.repeat) this.jumpReq = true; this.keys.add(e.code); if (save.sound && !this.music.on) this.music.toggle(true); });
+    addEventListener('keyup', (e) => this.keys.delete(e.code)); const pt = new Map<number, [number, number]>(); let pinch = 0;
+    this.canvas.addEventListener('pointerdown', (e) => { if (!this.world) return; pt.set(e.pointerId, [e.clientX, e.clientY]); try { this.canvas.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ } pinch = 0; this.hud.querySelector('.menu')?.remove(); if (save.sound && !this.music.on) this.music.toggle(true); });
+    this.canvas.addEventListener('pointermove', (e) => { const p = pt.get(e.pointerId); if (!p || !this.world) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 1) this.world.drag(dx, dy); else { const [a, b] = [...pt.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.world.zoom((pinch - d) / 220); pinch = d; } });
+    for (const n of ['pointerup', 'pointercancel'] as const) this.canvas.addEventListener(n, (e) => { pt.delete(e.pointerId); pinch = 0; });
+    this.canvas.addEventListener('wheel', (e) => { if (!this.world) return; e.preventDefault(); this.world.zoom(e.deltaY * 0.0011); }, { passive: false });
+    // dùng cho kiểm thử tự động
+    (window as unknown as { vn3d: unknown }).vn3d = { app: this, sites: SITES };
+  }
+}
