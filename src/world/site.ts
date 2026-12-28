@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import { canvasTex } from './textures.ts';
 import type { Kit, Spot } from '../kit/kit.ts';
 import { rng } from '../core/random.ts';
-import { Character, outfitById } from './character.ts';
+import { Character, outfitById, type Act } from './character.ts';
 import { PRESET, Sky, loadSky, skyTex, sunDir, type TimeOfDay } from './env.ts';
 import { tex } from './pbr.ts';
+import { Animals } from './animals.ts';
+import { crowd } from '../kit/crowd.ts';
+import { placeFauna } from '../kit/fauna.ts';
 import { Body } from './player.ts';
 import { findPath } from './path.ts';
 import { buckets, material, realize, wind, type Backdrop, type Built } from './realize.ts';
@@ -12,8 +15,10 @@ import { Kit as KitClass } from '../kit/kit.ts';
 
 export type Quality = 'low' | 'medium' | 'high';
 export const QUALITY: Record<Quality, { tex: number; shadow: number; grass: number; plants: number; dpr: number; npc: number }> = {
-  low: { tex: 1024, shadow: 1024, grass: 0, plants: 0.6, dpr: 1, npc: 3 }, medium: { tex: 2048, shadow: 2048, grass: 7000, plants: 1, dpr: 1.5, npc: 8 }, high: { tex: 4096, shadow: 4096, grass: 16000, plants: 1, dpr: 2, npc: 14 },
+  low: { tex: 1024, shadow: 1024, grass: 0, plants: 0.6, dpr: 1, npc: 8 }, medium: { tex: 2048, shadow: 2048, grass: 7000, plants: 1, dpr: 1.5, npc: 18 }, high: { tex: 4096, shadow: 4096, grass: 16000, plants: 1, dpr: 2, npc: 30 },
 };
+interface Walker { c: Character; act: Act; walk: boolean; r: number; hx: number; hz: number; tx: number; tz: number; v: number; wait: number; vm: number; skip: number }
+const FM = new THREE.Matrix4(), FR = new THREE.Frustum(), SP = new THREE.Sphere();
 export interface Input { x: number; y: number; run: boolean; jump: boolean }
 
 export class SiteWorld {
@@ -21,10 +26,10 @@ export class SiteWorld {
   kit: Kit; built: Built; body: Body; hero: Character; yaw = 0; pitch = 0.2; dist = 5.6; near: Spot | null = null; heading = 0; speed = 0;
   onNear: (s: Spot | null) => void = () => {}; auto: { i: number; wait: number; stuck: number; tries: number; way: [number, number, number][] | null; at: number } | null = null; onAuto: (s: Spot | null) => void = () => {}; onUserMove: () => void = () => {};
   private sky = new Sky(); private sun = new THREE.DirectionalLight(0xffffff, 3); private hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1);
-  private t = 0; private markers: { g: THREE.Group; s: Spot; seen: boolean }[] = []; private npcs: { c: Character; act: 'idle' | 'wave' | 'sit' }[] = []; private pts: THREE.PointLight[] = [];
-  private grass: THREE.InstancedMesh | null = null; private gAt = new THREE.Vector2(1e9, 1e9); private gPos: Float32Array = new Float32Array(0); private camPos = new THREE.Vector3(); private look = new THREE.Vector3(); private idleT = 0; private held = 0; private curD = 5.6; private env: THREE.WebGLRenderTarget | null = null; private time: TimeOfDay = 'day'; private q: Quality;
+  private t = 0; private markers: { g: THREE.Group; s: Spot; seen: boolean }[] = []; private npcs: Walker[] = []; private animals: Animals | null = null; private pts: THREE.PointLight[] = [];
+  private grass: THREE.InstancedMesh | null = null; private gAt = new THREE.Vector2(1e9, 1e9); private gPos: Float32Array = new Float32Array(0); private camPos = new THREE.Vector3(); private look = new THREE.Vector3(); private idleT = 0; private held = 0; private frame = 0; private curD = 5.6; private env: THREE.WebGLRenderTarget | null = null; private time: TimeOfDay = 'day'; private q: Quality;
 
-  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality) {
+  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality, kind = '', local = '', dataUrl = '') {
     this.q = q;
     this.kit = kit.settle(); const Q = QUALITY[q]; this.built = realize(kit, bd, Q); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
     if (!kit.cave) this.scene.add(this.sky.mesh);
@@ -32,11 +37,30 @@ export class SiteWorld {
     this.body = new Body(kit, this.built.height); const st = kit.start; this.body.spawn(st.x, st.z, st.y); this.heading = (st.r * Math.PI) / 180; this.yaw = this.heading + Math.PI;
     this.hero = new Character(outfitById(outfit)); this.scene.add(this.hero.root);
     for (const s of kit.spots) this.markers.push({ g: this.marker(s), s, seen: false });
-    kit.npcs.slice(0, Q.npc).forEach((n) => { const ch = new Character(outfitById(n.outfit)); ch.root.position.set(n.x, n.y, n.z); ch.root.rotation.y = n.r; this.scene.add(ch.root); this.npcs.push({ c: ch, act: n.act }); });
+    crowd(kit, kind, local, Q.npc).forEach((n, i) => { const c = new Character(outfitById(n.outfit)), y = n.y ?? this.body.support(n.x, n.z, this.built.height(n.x, n.z) + 0.6); c.root.position.set(n.x, y, n.z); c.root.rotation.y = n.r; this.scene.add(c.root); this.npcs.push({ c, act: n.act, walk: !!n.walk, r: n.r, hx: n.x, hz: n.z, tx: n.x, tz: n.z, v: 0, wait: (i % 5) * 0.8, vm: 0.95 + ((i * 37) % 40) / 100, skip: 0 }); });
+    if (dataUrl) { this.animals = new Animals(kit, this.built.height); this.scene.add(this.animals.group); void this.animals.load(dataUrl + 'animals/', placeFauna(kit, kind)); }
     for (let i = 0; i < (kit.cave ? 6 : 3 /* số đèn cố định để mọi cảnh dùng chung shader đã biên dịch */); i++) { const p = new THREE.PointLight(0xffffff, 0, kit.cave ? 60 : 16, 1.7); this.pts.push(p); this.scene.add(p); }
     if (Q.grass && kit.grassy > 0) this.makeGrass(Math.round(Q.grass * Math.min(1.4, kit.grassy)));
     this.place(0, true);
   }
+  /** Người qua lại: đi dạo giữa các điểm thoáng, tránh vật cản và nhường người chơi; ở xa cập nhật thưa hơn. */
+  private people(dt: number) {
+    const b = this.body, cam = this.camera.position; FM.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse); FR.setFromProjectionMatrix(FM); this.frame++;
+    for (let i = 0; i < this.npcs.length; i++) {
+      const n = this.npcs[i], p = n.c.root.position, d = Math.hypot(p.x - b.x, p.z - b.z), dc = Math.hypot(p.x - cam.x, p.z - cam.z); SP.center.set(p.x, p.y + 0.9, p.z); SP.radius = 1.3; const seen = dc < 130 && (FR.intersectsSphere(SP) || d < 8); n.c.root.visible = seen; n.skip += dt;
+      const every = dc < 16 ? 1 : dc < 40 ? 2 : 4; if (!seen && dc > 40 && !n.walk) continue; if ((this.frame + i) % (seen ? every : 6)) continue; const h = Math.min(0.2, n.skip); n.skip = 0; let sp = 0;
+      if (n.walk) {
+        if (n.wait > 0) n.wait -= h; else {
+          const dx = n.tx - p.x, dz = n.tz - p.z, l = Math.hypot(dx, dz);
+          if (l < 0.4) { n.wait = Math.random() < 0.4 ? 2 + Math.random() * 6 : 0; for (let k = 0; k < 12; k++) { const a = Math.random() * 6.283, q = 5 + Math.random() * 16, x = p.x + Math.sin(a) * q, z = p.z + Math.cos(a) * q; if (Math.hypot(x - n.hx, z - n.hz) < 30 && this.clear(p.x, p.z, p.y, x, z)) { n.tx = x; n.tz = z; break; } } }
+          else { let a = Math.atan2(dx, dz); if (d < 1.6) { const c = Math.atan2(p.x - b.x, p.z - b.z); a += Math.sin(c - a) * 1.2; } let e = a - n.r; e = Math.atan2(Math.sin(e), Math.cos(e)); n.r += Math.max(-1, Math.min(1, e * 1.4)) * Math.min(1, h * 3.2); const st = n.vm * Math.max(0.2, Math.cos(e)) * h, x = p.x + Math.sin(n.r) * st, z = p.z + Math.cos(n.r) * st; if (this.kit.wall(x, z, 0.3) || d < 0.6) { n.tx = p.x; n.tz = p.z; n.wait = 0.6; } else { p.x = x; p.z = z; sp = n.vm; } }
+        }
+        p.y += (this.body.support(p.x, p.z, p.y) - p.y) * Math.min(1, h * 12); n.c.root.rotation.y = n.r;
+      } else if (n.act !== 'talk' && n.act !== 'sweep' && d < 4) { let e = Math.atan2(b.x - p.x, b.z - p.z) - n.c.root.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); if (Math.abs(e) < 2) n.c.root.rotation.y += e * Math.min(1, h * 2); }
+      if (!seen) continue; n.v += (sp - n.v) * Math.min(1, h * 6); n.c.lod(dc); n.c.shadow(dc < 34); n.c.update(h, n.v, n.act === 'idle' && !n.walk && d < 3.4 ? 'wave' : n.act);
+    }
+  }
+  private clear(x0: number, z0: number, y0: number, x1: number, z1: number) { const l = Math.hypot(x1 - x0, z1 - z0), pv = this.kit.paves.length > 0; let g = y0; for (let s = 0.8; s <= l; s += 0.8) { const x = x0 + ((x1 - x0) * s) / l, z = z0 + ((z1 - z0) * s) / l, h = this.body.support(x, z, g); if (h < -0.15 || Math.abs(h - g) > 0.4 || Math.hypot(x, z) > this.kit.radius || this.kit.wall(x, z, 0.5) || (pv && s > l - 0.9 && !this.kit.paved(x, z, 0.3) && Math.random() < 0.7)) return false; g = h; } return true; }
   setOutfit(id: string) { this.scene.remove(this.hero.root); this.hero.dispose(); this.hero = new Character(outfitById(id)); this.scene.add(this.hero.root); }
   async setTime(p: TimeOfDay, renderer: THREE.WebGLRenderer) {
     await loadSky(p).catch(() => undefined);
@@ -84,11 +108,11 @@ export class SiteWorld {
     if (sp > 0) { const want = Math.atan2(dirX, dirZ); let d = want - this.heading; d = Math.atan2(Math.sin(d), Math.cos(d)); this.heading += d * Math.min(1, dt * 11); this.idleT += dt; }
     this.hero.root.position.set(b.x, b.y, b.z); this.hero.root.rotation.y = this.heading; this.hero.update(dt, this.speed, 'idle', !b.grounded && Math.abs(b.vy) > 2);
     if (this.auto && sp) { let d = this.heading + Math.PI - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * dt * 1.1; }
-    for (const n of this.npcs) { const p = n.c.root.position, d = Math.hypot(p.x - b.x, p.z - b.z); n.c.root.visible = d < 90; if (d < 45) n.c.update(dt, 0, n.act === 'idle' && d < 5 ? 'wave' : n.act); }
+    this.people(dt); this.hero.lod(this.dist);
     for (const f of this.built.anim) f(this.t, dt); this.sky.mat.uniforms.t.value = this.t; this.updateGrass();
     let best: Spot | null = null, bd = 2.7; for (const m of this.markers) { const f = m.g.getObjectByName('f')!; f.rotation.y = this.t * 0.8; f.position.y = 1.55 + Math.sin(this.t * 2 + m.s.x) * 0.1; const d = Math.hypot(m.s.x - b.x, m.s.z - b.z); if (d < bd && Math.abs(m.s.y - b.y) < 4) { bd = d; best = m.s; } } if (best !== this.near) { this.near = best; this.onNear(best); }
     if (this.pts.length) { const l = this.kit.lamps.map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), k = this.kit.cave ? 34 : this.time === 'night' ? 9 : 4; this.pts.forEach((p, i) => { const e = l[i]; if (!e) return; p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k; }); }
-    this.place(dt, false); this.camera.updateMatrixWorld(); this.built.plants.update(this.camera, b.x, b.z);
+    this.place(dt, false); this.camera.updateMatrixWorld(); this.built.plants.update(this.camera, b.x, b.z); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
   }
   private place(dt: number, snap: boolean) {
     const b = this.body, tx = b.x, ty = b.y + 1.45, tz = b.z, cp = Math.cos(this.pitch), dx = Math.sin(this.yaw) * cp, dy = Math.sin(this.pitch), dz = Math.cos(this.yaw) * cp; let d = b.ray(tx, ty, tz, dx, dy, dz, this.dist); d = Math.max(1.1, d - 0.25); if (this.kit.cave) { const c = this.kit.cave; while (d > 1.2 && Math.hypot((tx + dx * d) / c.r, (tz + dz * d) / (c.r * c.long), (ty + dy * d) / c.h) > 0.86) d -= 0.2; } this.curD = snap || d < this.curD ? d : this.curD + (d - this.curD) * Math.min(1, dt * 4);
@@ -96,7 +120,7 @@ export class SiteWorld {
     this.camera.position.lerp(this.camPos, snap ? 1 : Math.min(1, dt * 14)); this.look.set(tx, ty + 0.15, tz); this.camera.lookAt(this.look);
     const s = sunDir(this.time), snapTo = (v: number) => Math.round(v / 2) * 2, px = snapTo(b.x - dx * 14), pz = snapTo(b.z - dz * 14); this.sun.target.position.set(px, b.y, pz); this.sun.position.set(px + s.x * 150, b.y + s.y * 150, pz + s.z * 150);
   }
-  dispose() { this.built.dispose(); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.grass?.geometry.dispose(); this.sky.mesh.geometry.dispose(); }
+  dispose() { this.built.dispose(); this.animals?.dispose(); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.grass?.geometry.dispose(); this.sky.mesh.geometry.dispose(); }
 }
 /** Bản đồ phản chiếu bầu trời, tính một lần cho mỗi buổi rồi dùng lại ở mọi cảnh. */
 const envs = new Map<TimeOfDay, THREE.WebGLRenderTarget>();

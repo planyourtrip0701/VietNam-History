@@ -131,6 +131,8 @@ export class Character {
   }
   /** Chọn mức chi tiết theo khoảng cách tới camera. */
   lod(d: number) { const f = d > 9; if (this.far.visible !== f) { this.far.visible = f; this.near.visible = !f; } }
+  private sh = true;
+  shadow(on: boolean) { if (on === this.sh) return; this.sh = on; this.root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; if (m.userData.cs === undefined) m.userData.cs = m.castShadow; m.castShadow = on && m.userData.cs; }); }
   /** speed: m/s. Bước chân khớp quãng đường vì nhịp đi tính theo tốc độ thật của bản ghi. */
   update(dt: number, speed: number, act: Act = 'idle', air = false) {
     this.seed += dt; const C = MOTION.clips, s = this.h / 1.68, k = (c: number, r: number) => (dt ? c + (r - c) * Math.min(1, dt * 7) : r);

@@ -244,6 +244,10 @@ export class Kit {
     }
     return null;
   }
+  /** Có tường, cột hay thân cây chắn hay không (không tính mặt sàn đi lên được). */
+  wall(x: number, z: number, pad = 0.5) { for (const b of this.boxes) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; } for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true; return false; }
+  /** Độ cao mặt đứng được: mặt đất hoặc sàn, thềm trên đó. */
+  stand(x: number, z: number) { let h = this.ground(x, z); for (const f of this.floors) { const dx = x - f.x, dz = z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; h = Math.max(h, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } return h; }
   blocked(x: number, z: number, pad = 1) {
     for (const b of [...this.boxes, ...this.floors]) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; }
     for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true;
