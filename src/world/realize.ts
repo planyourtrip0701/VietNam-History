@@ -3,9 +3,11 @@ import { fbm, rng, smooth } from '../core/random.ts';
 import type { Biome, Bucket, Kit, Mat, Pave } from '../kit/kit.ts';
 import { canvasTex, flagTex, signTex } from './textures.ts';
 import { LAYER, LGAIN, LSIZE, NOISE2, ground as GR, packedNormal, tex } from './pbr.ts';
+import { facade } from './facade.ts';
 import { fallMaterial, waterMaterial } from './env.ts';
 import { PlantField } from './field.ts';
 
+const D2 = Math.PI / 180;
 export const INNER = 200, OUTER = 1300;
 export const wind = { value: 0 };
 export interface Backdrop { n: number; size: number; elev: number; data: Int16Array; sat?: THREE.Texture | null }
@@ -14,7 +16,8 @@ export type HeightFn = (x: number, z: number) => number;
 /** Địa hình thật xung quanh, thu nhỏ đồng dạng 1/10 nên góc nhìn từ tâm vẫn đúng. */
 export function heightField(kit: Kit, bd: Backdrop | null): HeightFn {
   const R0 = Math.min(kit.radius * 1.15, 165), low = !bd || bd.elev < 40;
-  const far = (x: number, z: number) => {
+  const nc = Math.cos(kit.north * D2), ns = Math.sin(kit.north * D2);
+  const far = (x0: number, z0: number) => { const x = x0 * nc - z0 * ns, z = x0 * ns + z0 * nc;
     if (!bd || !kit.backdrop) return kit.water === 'sea' ? -5 : 0;
     const u = ((x * 10) / bd.size + 0.5) * (bd.n - 1), v = ((z * 10) / bd.size + 0.5) * (bd.n - 1), i = Math.max(0, Math.min(bd.n - 2, Math.floor(u))), j = Math.max(0, Math.min(bd.n - 2, Math.floor(v)));
     const a = Math.min(1, Math.max(0, u - i)), b = Math.min(1, Math.max(0, v - j)), at = (p: number, q: number) => bd.data[q * bd.n + p];
@@ -73,6 +76,7 @@ export function material(m: Mat): THREE.MeshStandardMaterial {
   if (m === 'glow') q = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.6 });
   else if (m === 'glass') q = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.35, envMapIntensity: 1.6 });
   else if (m === 'gold' || m === 'metal') q = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: m === 'gold' ? 0.34 : 0.45, metalness: m === 'gold' ? 0.72 : 0.6, envMapIntensity: 1.5 });
+  else if (m === 'nha1' || m === 'nha2' || m === 'nha3') { const [c, n] = facade(m); q = new THREE.MeshStandardMaterial({ vertexColors: true, map: c, normalMap: n, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1 }); q.onBeforeCompile = (s) => { packedNormal(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vColor.rgb*1.18,sampledDiffuseColor.a);diffuseColor.a=1.;'); }; q.customProgramCacheKey = () => 'nha'; }
   else {
     const file = m === 'smooth' ? 'plaster' : m, mp = tex(`${file}_c.jpg`).clone(), nm = tex(`${file}_n.jpg`, false).clone(), k = 1 / MSIZE[m]; mp.repeat.setScalar(k); nm.repeat.setScalar(k);
     q = new THREE.MeshStandardMaterial({ vertexColors: true, map: mp, normalMap: nm, normalScale: new THREE.Vector2(1, 1).multiplyScalar(m === 'smooth' ? 0.25 : m === 'plaster' ? 0.7 : 1.1), roughness: m === 'smooth' ? 0.6 : 1 });
@@ -120,9 +124,9 @@ export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants:
     const map = groundCanvas(kit, q.tex), ids = paveIds(kit); own.push(g, map, ids);
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: 1 }); own.push(m);
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uGC: { value: GR.c }, uGN: { value: GR.n }, uId: { value: ids }, uSat: { value: bd?.sat ?? null }, uL: { value: new THREE.Vector4(lA, lB, shore, bd?.sat && kit.backdrop ? 1 : 0) }, uF: { value: farC }, uK: { value: new THREE.Vector3(kit.steepRock ? 1 : 0, bd ? 10 / bd.size : 0, kit.backdrop ? 1 : 0) } });
+      Object.assign(s.uniforms, { uGC: { value: GR.c }, uGN: { value: GR.n }, uId: { value: ids }, uSat: { value: bd?.sat ?? null }, uL: { value: new THREE.Vector4(lA, lB, shore, bd?.sat && kit.backdrop ? 1 : 0) }, uF: { value: farC }, uN: { value: new THREE.Vector2(Math.cos(kit.north * D2), Math.sin(kit.north * D2)) }, uK: { value: new THREE.Vector3(kit.steepRock ? 1 : 0, bd ? 10 / bd.size : 0, kit.backdrop ? 1 : 0) } });
       s.vertexShader = 'varying vec3 vWp;varying vec3 vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=position;vWn=normal;');
-      s.fragmentShader = `varying vec3 vWp;varying vec3 vWn;uniform sampler2DArray uGC,uGN;uniform sampler2D uId,uSat;uniform vec4 uL;uniform vec3 uF,uK;const float LS[14]=float[14](${LSIZE.map((v) => v.toFixed(2)).join()});const vec3 LG[14]=vec3[14](${LGAIN.map((v) => `vec3(${v.map((q) => q.toFixed(2)).join()})`).join()});${NOISE2}
+      s.fragmentShader = `varying vec3 vWp;varying vec3 vWn;uniform sampler2DArray uGC,uGN;uniform sampler2D uId,uSat;uniform vec4 uL;uniform vec2 uN;uniform vec3 uF,uK;const float LS[14]=float[14](${LSIZE.map((v) => v.toFixed(2)).join()});const vec3 LG[14]=vec3[14](${LGAIN.map((v) => `vec3(${v.map((q) => q.toFixed(2)).join()})`).join()});${NOISE2}
 vec2 lp(float l,vec2 p){return p/LS[int(l)];}
 vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
 ` + s.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', `
@@ -131,7 +135,7 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
  float wB=smoothstep(.46,.66,mac+(dot(cB,vec3(.33))-dot(cA,vec3(.33)))*1.2)*.85;vec3 gc=mix(cA,cB,wB)*vColor.rgb;
  float st=smoothstep(uK.x>.5?.86:.8,uK.x>.5?.62:.55,wn.y+(mac-.5)*.12);vec2 rp=abs(wn.x)>abs(wn.z)?vWp.zy:vWp.xy;vec3 rk=texture(uGC,vec3(lp(4.,rp),4.)).rgb*LG[4];gc=mix(gc,rk,st);
  float sh=uL.z*smoothstep(-.04,-.42,vWp.y+(mac-.5)*.3)*(1.-st*.8),wet=uL.z*smoothstep(-.3,-.62,vWp.y);vec3 sd=texture(uGC,vec3(lp(13.,P),13.)).rgb*LG[13];gc=mix(gc,sd,sh)*mix(1.,.55,wet);
- float fr=smoothstep(130.,270.,D)*uK.z;if(fr>0.){vec3 sc=uL.w>.5?texture2D(uSat,vec2(P.x*uK.y+.5,.5-P.y*uK.y)).rgb*vec3(.6,.66,.55):uF*(.8+mac*.5);float dl=dot(texture(uGC,vec3(P/38.,1.)).rgb,vec3(.33))/.075;gc=mix(gc,sc*mix(1.,clamp(dl,.55,1.6),.55*(1.-smoothstep(500.,1100.,D))),fr);}
+ float fr=smoothstep(130.,270.,D)*uK.z;if(fr>0.){vec3 sc=uL.w>.5?texture2D(uSat,vec2((P.x*uN.x-P.y*uN.y)*uK.y+.5,.5-(P.x*uN.y+P.y*uN.x)*uK.y)).rgb*vec3(.6,.66,.55):uF*(.8+mac*.5);float dl=dot(texture(uGC,vec3(P/38.,1.)).rgb,vec3(.33))/.075;gc=mix(gc,sc*mix(1.,clamp(dl,.55,1.6),.55*(1.-smoothstep(500.,1100.,D))),fr);}
  vec4 pv=D<200.*1.42?texture2D(map,vMapUv):vec4(0.);float pid=floor(texture2D(uId,vec2(vMapUv.x,1.-vMapUv.y)).r*255.+.5)-1.;float pa=smoothstep(.1,.9,pv.a);float nl=uL.x,nk=1.;
  if(pid>=0.&&pa>0.){vec3 pc=pv.rgb/max(pv.a,.001);if(pid<13.5){vec3 q=texture(uGC,vec3(lp(pid,P),pid)).rgb;pc*=q*LG[int(pid)]*mix(.72,1.12,smoothstep(.25,.7,ns(P*.18)*.6+ns(P*1.1)*.4));}else pc*=.55+1.1*dot(cA,vec3(.33))/.13*.5;gc=mix(gc,pc,pa);if(pa>.5&&pid<13.5){nl=pid;st=0.;sh=0.;}}
  vec3 nt;vec2 np=P;if(st>.5){nl=4.;np=rp;}else if(sh>.5)nl=13.;nt=texture(uGN,vec3(lp(nl,np),nl)).rgb;float nf=(1.-smoothstep(60.,170.,length(vWp-cameraPosition)));diffuseColor.rgb=gc;`)
@@ -196,7 +200,7 @@ function distant(kit: Kit, height: HeightFn, g: THREE.Group, own: { dispose(): v
   const r = rng(kit.id.length * 911), m4 = new THREE.Matrix4(), c = new THREE.Color(), qu = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), city = kit.biome === 'city', bdx = bd; void bdx;
   const place = (n: number, r0: number, r1: number) => { const o: [number, number, number][] = []; for (let i = 0; i < n * 2 && o.length < n; i++) { const a = r() * 6.283, d = r0 + (r1 - r0) * r() ** 0.8, x = Math.sin(a) * d, z = Math.cos(a) * d, h = height(x, z); if (h > (kit.water === 'none' ? -1e9 : 0)) o.push([x, h, z]); } return o; };
   if (city) {
-    const pts = place(kit.skyline ? 620 : 300, 172, 640), e = new THREE.BoxGeometry(1, 1, 1); e.translate(0, 0.5, 0); const wt = canvasTex('win', 256, (k, s, q) => { k.fillStyle = '#eee'; k.fillRect(0, 0, s, s); for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { k.fillStyle = q() < 0.5 ? '#7f96a4' : '#97a9b2'; k.fillRect(i * 42.6 + 8, j * 32 + 8, 26, 18); } }), m = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.8 }), im = new THREE.InstancedMesh(e, m, pts.length); own.push(e, m, im);
+    const pts = place(kit.skyline ? 560 : 260, kit.real ? 245 : 172, 640), e = new THREE.BoxGeometry(1, 1, 1); e.translate(0, 0.5, 0); const wt = canvasTex('win', 256, (k, s, q) => { k.fillStyle = '#eee'; k.fillRect(0, 0, s, s); for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { k.fillStyle = q() < 0.5 ? '#7f96a4' : '#97a9b2'; k.fillRect(i * 42.6 + 8, j * 32 + 8, 26, 18); } }), m = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.8 }), im = new THREE.InstancedMesh(e, m, pts.length); own.push(e, m, im);
     const cs = [0xf0e2c4, 0xe6cfa0, 0xdcd8cc, 0xe8c0a0, 0xc9d6d6, 0xf2efe6, 0xd9b48c]; pts.forEach(([x, y, z], i) => { const t = r() < kit.skyline, s = 8 + r() * 12; m4.compose(new THREE.Vector3(x, y - 1, z), qu.setFromAxisAngle(up, Math.round(r() * 4) * 0.3), new THREE.Vector3(s, t ? 34 + r() * 50 : 7 + r() * 13, s * (0.8 + r() * 0.6))); im.setMatrixAt(i, m4); im.setColorAt(i, c.set(t ? 0xb9ccd4 : cs[Math.floor(r() * cs.length)])); }); im.computeBoundingSphere(); g.add(im);
   }
 }

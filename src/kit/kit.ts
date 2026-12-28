@@ -7,7 +7,7 @@ import { fbm, hash, rng, smooth, type Rng } from '../core/random.ts';
  * nên chạy được trong Node để kiểm thử; `realize.ts` mới biến nó thành mesh.
  * Đơn vị: mét. Trục +x = đông, +z = nam. Mặt trước công trình quay về +z.
  */
-export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | 'glow' | 'glass' | 'smooth';
+export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | 'glow' | 'glass' | 'smooth' | 'nha1' | 'nha2' | 'nha3';
 export type Pave = 'brick' | 'stone' | 'dirt' | 'sand' | 'asphalt' | 'grass' | 'rice' | 'riceripe' | 'concrete' | 'tea' | 'flower' | 'salt' | 'wood';
 export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 'banana' | 'mangrove' | 'melaleuca' | 'frangipani' | 'flame' | 'peach' | 'bush' | 'hedge' | 'tea' | 'rice' | 'lotus' | 'reed' | 'cactus' | 'buckwheat';
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
@@ -59,6 +59,8 @@ export class Kit {
   cave: { r: number; h: number; color: number; long: number } | null = null;
   /** Tỉ lệ nhà cao tầng ở phông nền đô thị. */
   skyline = 0;
+  /** Góc bắc thật so với trục cảnh (độ) và đã có mặt bằng thật quanh cảnh hay chưa. */
+  north = 0; real = false;
   mist = 0; grassy = 1; steepRock = false;
   /** Bỏ phần địa hình thật ở xa (đảo giữa biển, trong hang). */
   backdrop = true;

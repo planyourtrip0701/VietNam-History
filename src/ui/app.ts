@@ -10,6 +10,7 @@ import { ARCHIPELAGOS, VietnamMap, project } from '../map/map.ts';
 import { Kit, type Spot } from '../kit/kit.ts';
 import { QUALITY, SiteWorld, type Quality } from '../world/site.ts';
 import { Character, OUTFITS } from '../world/character.ts';
+import { applyOsm, type OsmPlan } from '../kit/osm.ts';
 import { loadPbr } from '../world/pbr.ts';
 import { loadSky } from '../world/env.ts';
 import { loadPeople } from '../world/people.ts';
@@ -31,7 +32,7 @@ const PDOCS = PROVINCES.map((p) => ({ key: p.id, name: p.name, extra: p.old.join
 export class App {
   private ui = document.getElementById('ui')!; private canvas = document.getElementById('gl') as HTMLCanvasElement;
   private renderer!: THREE.WebGLRenderer; private composer: EffectComposer | null = null; private map!: VietnamMap; private world: SiteWorld | null = null; private site: Site | null = null;
-  private quality: Quality = 'medium'; private time: TimeOfDay = 'day'; private keys = new Set<string>(); private music = new Music(); private jumpReq = false;
+  private plans = new Set<string>(); private quality: Quality = 'medium'; private time: TimeOfDay = 'day'; private keys = new Set<string>(); private music = new Music(); private jumpReq = false;
   private panel = h('aside', 'panel'); private labels = h('div', 'labels'); private card = h('section', 'card'); private pins: { el: HTMLElement; v: THREE.Vector3 }[] = []; private names: { el: HTMLElement; v: THREE.Vector3; big?: boolean; pri?: number }[] = []; private hud = h('div'); private query = ''; private say: HTMLElement | null = null; private last = 0; private slow = 0; private frames = 0; private terrain: Record<string, { ids: string[]; elev: number[]; n: number; size: number }> = {}; private busy = false;
 
   async boot() {
@@ -41,7 +42,7 @@ export class App {
     } catch { document.getElementById('boot-t')!.textContent = 'Trình duyệt này chưa bật WebGL nên không hiển thị được cảnh 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome, Edge, Safari bản mới.'; return; }
     this.quality = save.quality === 'auto' ? this.guess() : save.quality; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.toneMapping = THREE.NeutralToneMapping; bar.style.width = '30%';
     this.map = new VietnamMap(this.canvas);
-    try { const [, t] = await Promise.all([this.map.load(DATA), fetch(DATA + 'terrain/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), loadPeople(DATA + 'people/'), loadPbr(DATA + 'tex/'), loadSky(this.time, DATA + 'sky/')]); this.terrain = t; } catch (e) { document.getElementById('boot-t')!.textContent = `Không tải được dữ liệu bản đồ (${(e as Error).message}). Kiểm tra mạng rồi tải lại trang.`; return; }
+    try { const [, t] = await Promise.all([this.map.load(DATA), fetch(DATA + 'terrain/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), loadPeople(DATA + 'people/'), loadPbr(DATA + 'tex/'), loadSky(this.time, DATA + 'sky/'), fetch(DATA + 'osm/index.json').then(async (r) => { if (r.ok) this.plans = new Set(await r.json()); }).catch(() => undefined)]); this.terrain = t; } catch (e) { document.getElementById('boot-t')!.textContent = `Không tải được dữ liệu bản đồ (${(e as Error).message}). Kiểm tra mạng rồi tải lại trang.`; return; }
     bar.style.width = '85%'; this.map.setDots(SITES); this.map.onPick = (i) => this.openProv(PROVINCES[i].id);
     this.ui.append(this.labels, this.panel, this.card, this.hud); this.card.hidden = true; this.hud.hidden = true; this.makeLabels(); this.resize(); this.map.home(true); this.renderPanel(); this.bind();
     this.renderer.setAnimationLoop((t) => this.frame(t)); await document.fonts?.ready; this.route(); const b = document.getElementById('boot')!; b.style.opacity = '0'; setTimeout(() => b.remove(), 550);
@@ -105,11 +106,12 @@ export class App {
   // ---------------------------------------------------------------- vào địa điểm
   private route() { const id = location.hash.slice(1); if (id && byId(id)) void this.enter(id); else if (!id && this.world) this.leave(false); }
   private async backdrop(s: Site): Promise<Backdrop | null> { const t = this.terrain[s.prov], i = t?.ids.indexOf(s.id) ?? -1; if (i < 0) return null; try { const [b, sat] = await Promise.all([fetchBin(`${DATA}terrain/${s.prov}.json`), new THREE.TextureLoader().loadAsync(`${DATA}sat/${s.id}.jpg`).catch(() => null)]), a = new Int16Array(b), n = t.n; if (sat) { sat.colorSpace = THREE.SRGBColorSpace; sat.anisotropy = 8; } return { sat, n, size: t.size, elev: t.elev[i], data: a.slice(i * n * n, (i + 1) * n * n) }; } catch { return null; } }
+  private async plan(id: string): Promise<OsmPlan | null> { if (!this.plans.has(id)) return null; try { const r = await fetch(`${DATA}osm/${id}.json`); return r.ok ? await r.json() : null; } catch { return null; } }
   async enter(id: string) {
     const s = byId(id); if (!s || this.busy) return; this.busy = true; this.keys.clear(); const v = h('div', 'veil'), t = h('h2'), p = h('p'); t.textContent = s.name; p.textContent = s.intro; v.append(t, p, h('div', 'bar', '<i style="width:35%"></i>')); this.ui.append(v); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
     const wait = () => new Promise<void>((r) => setTimeout(r, 30)); await wait(); const bd = await this.backdrop(s); await wait();
     try {
-      const kit = new Kit(s.id); s.build(kit); const old = this.world; const w = new SiteWorld(kit, bd, save.localOutfit ? s.outfit : save.outfit, this.quality); this.world = w; this.site = s; await w.setTime(this.time, this.renderer); this.map.controls.enabled = false; this.resize(); w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.querySelector('#auto')?.setAttribute('aria-pressed', 'false'); }; this.music.setWater(kit.falls.length ? 0.5 : kit.water === 'sea' ? 0.34 : 0.04);
+      const kit = new Kit(s.id); s.build(kit); const plan = await this.plan(s.id); if (plan) applyOsm(kit, plan); const old = this.world; const w = new SiteWorld(kit, bd, save.localOutfit ? s.outfit : save.outfit, this.quality); this.world = w; this.site = s; await w.setTime(this.time, this.renderer); this.map.controls.enabled = false; this.resize(); w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.querySelector('#auto')?.setAttribute('aria-pressed', 'false'); }; this.music.setWater(kit.falls.length ? 0.5 : kit.water === 'sea' ? 0.34 : 0.04);
       (v.querySelector('i') as HTMLElement).style.width = '80%'; await wait(); await this.renderer.compileAsync(w.scene, w.camera).catch(() => undefined); old?.dispose(); /* hủy sau khi biên dịch để dùng lại shader */ this.labels.hidden = this.panel.hidden = this.card.hidden = true; this.renderHud();
     } catch (e) { console.error(e); this.toast(`Không dựng được ${s.name}. Thử lại hoặc chọn nơi khác.`); }
     this.frames = this.slow = 0; await wait(); v.style.opacity = '0'; setTimeout(() => v.remove(), 480); this.busy = false;
