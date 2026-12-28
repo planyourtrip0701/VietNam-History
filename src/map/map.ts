@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { PROVINCES } from '../data/provinces.ts';
+import { fetchBin } from '../core/bin.ts';
 
 interface Grid { west: number; north: number; step: number; cols: number; rows: number }
 export const project = (lon: number, lat: number): [number, number] => [(lon - 107) * 9.6, (15.6 - lat) * 10];
@@ -35,8 +36,7 @@ export class VietnamMap {
     dom.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) { const i = this.pick(e.clientX, e.clientY); if (i >= 0) this.onPick(i); } down = null; });
   }
   async load(base: string) {
-    const bin = async (f: string) => { const r = await fetch(base + f); if (!r.ok) throw new Error(`Không tải được ${f}`); return r.arrayBuffer(); };
-    const [g, d, o, p] = await Promise.all([fetch(base + 'vietnam-dem.json').then((r) => r.json()), bin('vietnam-dem.bin'), bin('vietnam-owner.bin'), fetch(base + 'provinces.json').then((r) => r.json())]);
+    const [g, d, o, p] = await Promise.all([fetch(base + 'vietnam-dem.json').then((r) => r.json()), fetchBin(base + 'vietnam-dem-h.json'), fetchBin(base + 'vietnam-owner.json'), fetch(base + 'provinces.json').then((r) => r.json())]);
     this.grid = g; this.dem = new Int16Array(d); this.owner = new Uint8Array(o); this.geo = p; this.build();
   }
   private order() { return Object.keys(this.geo); }

@@ -12,6 +12,7 @@ import { QUALITY, SiteWorld, type Quality } from '../world/site.ts';
 import { Character, OUTFITS } from '../world/character.ts';
 import type { TimeOfDay } from '../world/env.ts';
 import type { Backdrop } from '../world/realize.ts';
+import { fetchBin } from '../core/bin.ts';
 import { search } from '../core/text.ts';
 import { persist, save } from '../core/store.ts';
 import { Music } from '../core/audio.ts';
@@ -100,7 +101,7 @@ export class App {
 
   // ---------------------------------------------------------------- vào địa điểm
   private route() { const id = location.hash.slice(1); if (id && byId(id)) void this.enter(id); else if (!id && this.world) this.leave(false); }
-  private async backdrop(s: Site): Promise<Backdrop | null> { const t = this.terrain[s.prov], i = t?.ids.indexOf(s.id) ?? -1; if (i < 0) return null; try { const r = await fetch(`${DATA}terrain/${s.prov}.bin`); if (!r.ok) return null; const a = new Int16Array(await r.arrayBuffer()), n = t.n; return { n, size: t.size, elev: t.elev[i], data: a.slice(i * n * n, (i + 1) * n * n) }; } catch { return null; } }
+  private async backdrop(s: Site): Promise<Backdrop | null> { const t = this.terrain[s.prov], i = t?.ids.indexOf(s.id) ?? -1; if (i < 0) return null; try { const a = new Int16Array(await fetchBin(`${DATA}terrain/${s.prov}.json`)), n = t.n; return { n, size: t.size, elev: t.elev[i], data: a.slice(i * n * n, (i + 1) * n * n) }; } catch { return null; } }
   async enter(id: string) {
     const s = byId(id); if (!s || this.busy) return; this.busy = true; this.keys.clear(); const v = h('div', 'veil'), t = h('h2'), p = h('p'); t.textContent = s.name; p.textContent = s.intro; v.append(t, p, h('div', 'bar', '<i style="width:35%"></i>')); this.ui.append(v); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
     const wait = () => new Promise<void>((r) => setTimeout(r, 30)); await wait(); const bd = await this.backdrop(s); await wait();

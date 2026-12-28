@@ -4,13 +4,13 @@
     node --no-warnings scripts/export_sites.ts > /tmp/sites.json
     python3 scripts/build_terrain.py --sites /tmp/sites.json --cache <thư mục tạm>
 
-Mỗi tỉnh một tệp .bin: các ô N×N Int16 (mét), hàng 0 ở phía bắc, cạnh SIZE mét.
+Mỗi tỉnh một tệp JSON chứa chuỗi base64: các ô N×N Int16 (mét), hàng 0 ở phía bắc, cạnh SIZE mét.
 Đồng thời báo địa điểm có tọa độ nằm ngoài tỉnh của nó.
 """
 import argparse, json, math, pathlib, sys
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from build_map import Dem, OUT
+from build_map import OUT, Dem, dump, load
 
 N, SIZE = 97, 24000
 
@@ -24,10 +24,10 @@ def main():
     (OUT / "terrain").mkdir(exist_ok=True); index = {}
     for p in sorted({s["prov"] for s in sites}):
         idx = [i for i, s in enumerate(sites) if s["prov"] == p]
-        (OUT / "terrain" / f"{p}.bin").write_bytes(z[idx].round().astype("<i2").tobytes())
+        dump(OUT / "terrain" / f"{p}.json", z[idx].round().astype("<i2"))
         index[p] = {"ids": [sites[i]["id"] for i in idx], "elev": [int(z[i, N // 2, N // 2]) for i in idx], "n": N, "size": SIZE}
     (OUT / "terrain" / "index.json").write_text(json.dumps(index, separators=(",", ":")))
-    own = np.fromfile(OUT / "vietnam-owner.bin", np.uint8); m = json.loads((OUT / "vietnam-dem.json").read_text()); own = own.reshape(m["rows"], m["cols"])
+    own = load(OUT / "vietnam-owner.json", np.uint8); m = json.loads((OUT / "vietnam-dem.json").read_text()); own = own.reshape(m["rows"], m["cols"])
     keys = list(json.loads((OUT / "provinces.json").read_text()))
     for s in sites:
         r, c = round((m["north"] - s["lat"]) / m["step"]), round((s["lon"] - m["west"]) / m["step"])

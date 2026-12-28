@@ -6,7 +6,7 @@ Nguồn: Natural Earth 10m admin-1 (public domain); Terrain Tiles trên AWS (Map
 Dùng: python3 scripts/build_map.py --cache <thư mục tạm>
 Cần: numpy pillow shapely pyshp
 """
-import argparse, io, json, math, pathlib, urllib.request, zipfile
+import argparse, base64, io, json, math, pathlib, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, shapefile
 from PIL import Image
@@ -16,6 +16,16 @@ from shapely.ops import unary_union
 OUT = pathlib.Path(__file__).resolve().parent.parent / "public" / "data"
 NE0 = "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip"
 NE = "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_1_states_provinces.zip"
+
+def dump(path, a):
+    """Ghi mảng nhị phân thành JSON một chuỗi base64, vì có nơi lưu trữ web không phục vụ tệp .bin."""
+    path.write_text('["' + base64.b64encode(a.tobytes()).decode() + '"]')
+
+
+def load(path, dtype):
+    return np.frombuffer(base64.b64decode(json.loads(path.read_text())[0]), dtype)
+
+
 TILE = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 # Khung lưới độ cao: tây, đông, nam, bắc, bước (độ)
 W, E, S, N, STEP = 101.5, 110.0, 8.0, 23.75, 0.025
@@ -99,7 +109,7 @@ def main():
     dem = Dem(cache, 8); d = STEP / 4
     for dx in (-d, d):
         for dy in (-d, d): h += dem.sample(LON + dx, LAT + dy) / 4
-    np.clip(np.round(h), -200, 9000).astype("<i2").tofile(OUT / "vietnam-dem.bin")
+    dump(OUT / "vietnam-dem-h.json", np.clip(np.round(h), -200, 9000).astype("<i2"))
     # Lưới chủ thể: chỉ số tỉnh, 254 = nước láng giềng, 255 = biển. Đảo nhỏ không có trong
     # Natural Earth được gán về tỉnh gần nhất.
     import shapely
@@ -115,7 +125,7 @@ def main():
     for a, b in rest:
         if LON[a, b] < 103.3 and LAT[a, b] < 14: own[a, b] = 254; continue
         dist = [g.distance(pts[a, b]) for g in geoms]; own[a, b] = int(np.argmin(dist))
-    own.tofile(OUT / "vietnam-owner.bin")
+    dump(OUT / "vietnam-owner.json", own)
     (OUT / "vietnam-dem.json").write_text(json.dumps(dict(west=W, north=N, step=STEP, cols=len(lon), rows=len(lat))))
     print(len(out), h.shape, float(h.max()))
 
