@@ -21,14 +21,14 @@ const DATA = new URL('./data/', document.baseURI).href;
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 const TIMES: [TimeOfDay, string][] = [['dawn', 'Bình minh'], ['day', 'Ban ngày'], ['dusk', 'Hoàng hôn'], ['night', 'Ban đêm']];
 const provName = (id: string) => PROVINCES.find((p) => p.id === id)!.name;
-const DOCS = SITES.map((s) => ({ key: s.id, name: s.name, extra: `${s.alias ?? ''} ${provName(s.prov)} ${PROVINCES.find((p) => p.id === s.prov)!.old.join(' ')} ${KINDS[s.kind]}` }));
+const DOCS = SITES.map((s) => ({ key: s.id, name: s.name, extra: `${s.alias ?? ''} ${provName(s.prov)} ${PROVINCES.find((p) => p.id === s.prov)!.old.join(' ')} ${KINDS[s.kind]} ${s.intro}` }));
 const PDOCS = PROVINCES.map((p) => ({ key: p.id, name: p.name, extra: p.old.join(' ') }));
 
 export class App {
   private ui = document.getElementById('ui')!; private canvas = document.getElementById('gl') as HTMLCanvasElement;
   private renderer!: THREE.WebGLRenderer; private composer: EffectComposer | null = null; private map!: VietnamMap; private world: SiteWorld | null = null; private site: Site | null = null;
   private quality: Quality = 'medium'; private time: TimeOfDay = 'day'; private keys = new Set<string>(); private music = new Music(); private jumpReq = false;
-  private panel = h('aside', 'panel'); private labels = h('div', 'labels'); private card = h('section', 'card'); private pins: { el: HTMLElement; v: THREE.Vector3 }[] = []; private names: { el: HTMLElement; v: THREE.Vector3; big?: boolean }[] = []; private hud = h('div'); private query = ''; private say: HTMLElement | null = null; private last = 0; private slow = 0; private frames = 0; private terrain: Record<string, { ids: string[]; elev: number[]; n: number; size: number }> = {}; private busy = false;
+  private panel = h('aside', 'panel'); private labels = h('div', 'labels'); private card = h('section', 'card'); private pins: { el: HTMLElement; v: THREE.Vector3 }[] = []; private names: { el: HTMLElement; v: THREE.Vector3; big?: boolean; pri?: number }[] = []; private hud = h('div'); private query = ''; private say: HTMLElement | null = null; private last = 0; private slow = 0; private frames = 0; private terrain: Record<string, { ids: string[]; elev: number[]; n: number; size: number }> = {}; private busy = false;
 
   async boot() {
     const bar = document.getElementById('boot-b')!;
@@ -63,13 +63,13 @@ export class App {
   }
   // ---------------------------------------------------------------- bản đồ
   private makeLabels() {
-    PROVINCES.forEach((p, i) => { const el = h('div', 'lb'); el.textContent = p.name; this.labels.append(el); this.names.push({ el, v: this.map.centers[i] }); });
+    PROVINCES.forEach((p, i) => { const el = h('div', 'lb'); el.textContent = p.name; this.labels.append(el); this.names.push({ el, v: this.map.centers[i], pri: ['ha-noi', 'ho-chi-minh'].includes(p.id) ? 2 : p.city ? 1 : 0 }); });
     for (const a of ARCHIPELAGOS) { const el = h('button', 'lb sea isle'); el.textContent = a.name; el.append(h('br'), `(${a.sub})`); el.onclick = () => this.openCard(byId(a.id)!); const [x, z] = project(a.lon, a.lat - 1.2); this.labels.append(el); this.names.push({ el, v: new THREE.Vector3(x, 0, z), big: true }); }
     for (const [t, lo, la] of [['Biển Đông', 111.8, 13.6], ['Vịnh Bắc Bộ', 107.6, 19.4], ['Vịnh Thái Lan', 102.9, 9.4]] as const) { const el = h('div', 'lb sea big'); el.textContent = t; const [x, z] = project(lo, la); this.labels.append(el); this.names.push({ el, v: new THREE.Vector3(x, 0, z), big: true }); }
   }
   private placeLabels() {
     const w = innerWidth, ht = innerHeight, m = w <= 760, L = m ? 0 : 384, used: [number, number, number][] = [], sel = this.map.selected, near = this.map.camera.position.y;
-    const order = this.names.map((n, i) => ({ n, i })).sort((a, b) => Number(b.i === this.map.hover || b.i === sel) - Number(a.i === this.map.hover || a.i === sel) || Number(!!b.n.big) - Number(!!a.n.big));
+    const order = this.names.map((n, i) => ({ n, i })).sort((a, b) => Number(b.i === this.map.hover || b.i === sel) - Number(a.i === this.map.hover || a.i === sel) || Number(!!b.n.big) - Number(!!a.n.big) || (b.n.pri ?? 0) - (a.n.pri ?? 0));
     for (const { n, i } of order) { const [x, y, ok] = this.map.screen(n.v, w, ht), half = n.el.textContent!.length * (n.big ? 3 : 4.2) + 6; const hit = !ok || x < L + 8 || x > w - 8 || y < 8 || y > ht || used.some(([a, b, c]) => Math.abs(a - x) < c + half && Math.abs(b - y) < 17); n.el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; const show = !hit && (n.big || sel < 0 || i !== sel || near > 60); n.el.classList.toggle('off', !show); if (show) used.push([x, y, half]); }
     const taken: [number, number][] = []; for (const p of this.pins) { const [x, y, ok] = this.map.screen(p.v, w, ht); p.el.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.el.hidden = !ok; const q = taken.some(([a, b]) => Math.abs(a - x) < 150 && Math.abs(b - y) < 46); p.el.classList.toggle('quiet', q); if (!q) taken.push([x, y]); }
   }

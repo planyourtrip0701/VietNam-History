@@ -8,4 +8,6 @@ export interface Site {
   build: (k: Kit) => void;
 }
 type Args = [id: string, name: string, lat: number, lon: number, kind: Kind, era: string, outfit: string, intro: string, build: (k: Kit) => void, extra?: Partial<Site>];
-export const region = (prov: string, list: Args[]): Site[] => list.map(([id, name, lat, lon, kind, era, outfit, intro, build, extra]) => ({ id, name, prov, lat, lon, kind, era, outfit, intro, build, ...extra }));
+/** Mật độ nhà cao tầng thấy được từ xa ở các đô thị lớn. */
+const SKYLINE: Record<string, number> = { 'ho-chi-minh': 0.13, 'ha-noi': 0.07, 'da-nang': 0.09, 'hai-phong': 0.05, 'khanh-hoa': 0.06, 'can-tho': 0.03 };
+export const region = (prov: string, list: Args[]): Site[] => list.map(([id, name, lat, lon, kind, era, outfit, intro, build, extra]) => ({ id, name, prov, lat, lon, kind, era, outfit, intro, build: (k: Kit) => { k.skyline = SKYLINE[prov] ?? 0; build(k); }, ...extra }));

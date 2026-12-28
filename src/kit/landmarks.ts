@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { C, type Kit } from './kit.ts';
 import * as A from './arch.ts';
 import { boulder, karst } from './nature.ts';
+import { fbm, smooth } from '../core/random.ts';
 
 type P3 = [number, number, number];
+const lerp3 = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const { roof, hall, column, plinth, wall, statue } = A;
 
 // ---------------------------------------------------------------- Hà Nội
@@ -140,3 +142,15 @@ export function chienHao(k: Kit, p: [number, number][], w = 1.8, depth = 1.5) { 
 export function dap(k: Kit, L = 90, h = 24, gates = 8) { const s = L / gates; k.slab('stone', 0xb9b7ae, [[-3, 0], [16, 0], [3, h * 0.82], [3, h], [-3, h]], L, 0, -6, 0, [], { ry: -90 }); k.floor(L, 6, h - 6, h - 6, 0, 0); k.solid(L, 9, h - 7, 0, 8); for (let i = 0; i <= gates; i++) { k.box('stone', 0xcac8be, 1.6, h * 0.9, 14, (i - gates / 2) * s, -6, 7); k.box('stone', 0xd8d6cc, 2, 6, 5, (i - gates / 2) * s, h - 6, 0); if (i < gates) k.fall(s - 2, h * 0.9, (i - gates / 2 + 0.5) * s, -6, 9.5); } k.box('stone', 0xd8d6cc, L, 0.8, 5, 0, h, 0); }
 export function hoaSenThap(k: Kit) { k.ring(8, 7, () => { k.sheet('glass', 0xf08fb0, 8, 8, (u, v) => { const t = u * 2 - 1, w = Math.sin(v * Math.PI * 0.9 + 0.2) * 4; return [t * w, v * 13, v * v * 3.4 + (1 - t * t) * 1.6 * v]; }); }); k.ring(8, 4, () => k.sheet('glass', 0xf8b8cc, 6, 7, (u, v) => { const t = u * 2 - 1; return [t * Math.sin(v * 2.9 + 0.15) * 2.8, v * 15, v * 2 + (1 - t * t) * v]; }), 22); k.cyl('stone', 0xd8d3c6, 13, 13.6, 1.2, 0, -0.4, 0, 40); k.post(0, 0, 9, 14); }
 export { wall, column };
+
+/** Núi Mắt Thần: khối núi đá vôi có lỗ tròn xuyên qua, tâm lỗ cao 26 m. */
+export function nuiThung(k: Kit) {
+  k.sheet('rock', 0xffffff, 72, 28, (u, v) => {
+    const a = u * 6.2832, t = v * 6.2832, s = Math.sin(a), c = Math.cos(a), dn = Math.max(0, -c);
+    const n = fbm(s * 2.2 + 4, c * 2.2, Math.sin(t) * 1.2 + 9, 4), rib = fbm(s * 7, c * 7 + 3, Math.cos(t) * 2, 3);
+    const inner = 11 + n * 2.2, outer = 25 + 20 * Math.abs(s) ** 1.6 + 12 * dn + n * 11 + rib * 3;
+    const mid = (inner + outer) / 2, half = (outer - inner) / 2, r = mid - half * Math.cos(t), z = Math.sin(t) * (8 + 8 * dn + 4 * Math.abs(s)) * (1 + rib * 0.4);
+    return [s * r, 26 + c * r, z];
+  }, [18, 9], (p, ny) => { const g = smooth(0.15, 0.7, ny + fbm(p[0] * 0.15, p[1] * 0.15, p[2] * 0.15, 3) * 0.6); return lerp3([0.62, 0.61, 0.57], [0.3, 0.42, 0.2], g); });
+  k.solid(76, 14, 10);
+}

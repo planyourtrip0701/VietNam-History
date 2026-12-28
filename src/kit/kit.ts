@@ -57,6 +57,8 @@ export class Kit {
   water: 'none' | 'local' | 'sea' = 'none';
   waterColor = 0x2f7f86;
   cave: { r: number; h: number; color: number; long: number } | null = null;
+  /** Tỉ lệ nhà cao tầng ở phông nền đô thị. */
+  skyline = 0;
   mist = 0; grassy = 1; steepRock = false;
   /** Bỏ phần địa hình thật ở xa (đảo giữa biển, trong hang). */
   backdrop = true;
@@ -195,7 +197,7 @@ export class Kit {
 
   // ---------- địa hình ----------
   ground(x: number, z: number): number { let h = 0; for (const f of this.heights) h = f(x, z, h); return h; }
-  rough(amp: number, freq = 0.02, keep = 0) { const s = this.rand() * 100; this.heights.push((x, z, h) => h + fbm(x * freq + s, 0, z * freq) * amp * (keep ? smooth(keep, keep * 2, Math.hypot(x, z)) : 1)); }
+  rough(amp: number, freq = 0.02, keep = 0) { const s = this.rand() * 100; this.heights.push((x, z, h) => h + Math.max(-0.45, fbm(x * freq + s, 0, z * freq) * amp) * (keep ? smooth(keep, keep * 2, Math.hypot(x, z)) : 1)); }
   hill(x: number, z: number, r: number, h: number, p = 1) {
     this.heights.push((a, b, y) => { const t = Math.hypot(a - x, b - z) / r; return t < 1 ? y + h * Math.pow(0.5 + 0.5 * Math.cos(Math.PI * t), p) : y; });
   }
@@ -276,12 +278,12 @@ export class Kit {
   }
   /** Thêm lùm cây, bụi thấp ở vành ngoài theo đúng loài cây của cảnh để không gian không trống, chừa tầm nhìn vào công trình. */
   private groves() {
-    if (this.cave) return; const n = { forest: 230, grass: 150, red: 140, mud: 90, city: 110, dry: 60, rock: 80, sand: 70 }[this.biome], big = new Set<Plant>(['round', 'pine', 'palm', 'areca', 'bamboo', 'flame', 'banana', 'melaleuca', 'mangrove', 'peach', 'frangipani']);
+    if (this.cave) return; const n = { forest: 560, grass: 380, red: 340, mud: 200, city: 260, dry: 130, rock: 170, sand: 200 }[this.biome], big = new Set<Plant>(['round', 'pine', 'palm', 'areca', 'bamboo', 'flame', 'banana', 'melaleuca', 'mangrove', 'peach', 'frangipani']);
     const own = this.plants.filter((p) => big.has(p.kind)).map((p) => p.kind); if (own.length < 8) own.push('round', 'round', 'bamboo'); const S = this.start, L = Math.hypot(S.x, S.z) || 1, ux = S.x / L, uz = S.z / L;
     const open = (x: number, z: number) => { const a = x * ux + z * uz, b = Math.abs(x * uz - z * ux); return b < 26 && a > -34 && a < L + 26; };
-    for (let i = 0, t = 0; i < n && t < 400; t++) {
+    for (let i = 0, t = 0; i < n && t < 700; t++) {
       const a = this.rand() * 6.283, r = 40 + Math.sqrt(this.rand()) * 92, cx = Math.sin(a) * r, cz = Math.cos(a) * r, kind = own[Math.floor(this.rand() * own.length)], m = 3 + Math.floor(this.rand() * 6);
-      for (let j = 0; j < m; j++) { const x = cx + (this.rand() - 0.5) * 17, z = cz + (this.rand() - 0.5) * 17, low = j > m * 0.55; if (open(x, z) || Math.hypot(x, z) < 34 || Math.hypot(x, z) > 134 || this.ground(x, z) < 0.05 || this.paved(x, z, 2) || this.blocked(x, z, 2.2) || this.spots.some((s) => Math.hypot(s.x - x, s.z - z) < 6)) continue; this.tree(low ? 'bush' : kind, x, z, (low ? 0.8 : 0.85) + this.rand() * 0.4); i++; }
+      for (let j = 0; j < m; j++) { const x = cx + (this.rand() - 0.5) * 17, z = cz + (this.rand() - 0.5) * 17, low = j > m * 0.55; if (open(x, z) || Math.hypot(x, z) < 34 || Math.hypot(x, z) > 134 || this.ground(x, z) < -0.3 || this.paved(x, z, 2) || this.blocked(x, z, 2.2) || this.spots.some((s) => Math.hypot(s.x - x, s.z - z) < 6)) continue; this.tree(low ? 'bush' : kind, x, z, (low ? 1 : 1.15) + this.rand() * 0.6); i++; }
     }
   }
   /** Gọi sau khi dựng xong: đặt người và điểm tham quan không ghi độ cao lên mặt sàn cao nhất tại chỗ. */
@@ -289,7 +291,7 @@ export class Kit {
     this.groves();
     for (const s of [...this.spots, ...this.npcs]) { if (!s.auto) continue; if (s.auto === 2) s.y = this.ground(s.x, s.z); for (const f of this.floors) { const dx = s.x - f.x, dz = s.z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; s.y = Math.max(s.y, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } s.auto = 0; }
     // Cây rải ngẫu nhiên không được mọc đè lên điểm tham quan.
-    const hit = (p: { x: number; z: number }) => this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }
+    const S = this.start, hit = (p: { x: number; z: number }) => Math.hypot(S.x - p.x, S.z - p.z) < 6.5 || this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }
     return this;
   }
   sign(text: string, w: number, h: number, x: number, y: number, z: number, o: { r?: number; bg?: string; fg?: string; vertical?: boolean } = {}) {

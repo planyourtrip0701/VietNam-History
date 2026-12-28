@@ -15,12 +15,34 @@ export function trees(k: Kit, list: [Plant, number][], r0 = 34, r1 = 125) { for 
 
 export interface PagodaOpt { name: string; short?: string; hall?: [number, number]; tiers?: number; gate?: 'tam' | 'simple' | 'none'; stupa?: [r: number, n: number, h: number] | null; stupaC?: number; bell?: boolean; folk?: Folk; veg?: [Plant, number][]; roof?: number; wall?: number; side?: boolean; pond?: boolean; altar?: 'buddha' | 'hero' | 'ancestor'; biome?: Biome; back?: boolean; hill?: number; quanAm?: number; karst?: boolean; col?: number; pave?: Pave; dragon?: boolean }
 /** Chùa/đền theo trục nam–bắc: tam quan, sân, chính điện, hậu đường, tháp và gác chuông. */
+/** Kiểu cổng suy từ tên để các chùa, đền không giống hệt nhau: cổng gỗ ba gian, nghi môn tứ trụ, tam quan vôi hoặc gạch. */
+function gateOf(k: Kit, o: PagodaOpt) {
+  if (o.gate === 'simple') return [-1, 1].forEach((q) => k.at(q * 3.4, 0, 0, 0, () => A.pillar(k, 5.4)));
+  const v = [...o.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % 5, roof = o.roof ?? C.tile;
+  if (o.folk === 'nam' || o.folk === 'trung' || v === 0) return A.tamQuan(k, 14, { name: o.name, roof: o.roof, bell: true });
+  if (v === 1) { // cổng gỗ ba gian mở
+    k.box('stone', C.stone, 13.4, 0.16, 6.4); k.floor(13.4, 6.4, 0.16);
+    for (const x of [-5.6, -2.2, 2.2, 5.6]) for (const z of [-2.2, 2.2]) { k.cyl('stone', C.stone, 0.32, 0.36, 0.3, x, 0.16, z, 14); k.cyl('wood', C.wood, 0.2, 0.23, 3.5, x, 0.4, z, 14); k.post(x, z, 0.3, 4); }
+    for (const z of [-2.2, 2.2]) { k.box('wood', C.wood, 11.8, 0.3, 0.2, 0, 3.4, z); k.box('wood', C.wood, 11.8, 0.18, 0.14, 0, 2.9, z); }
+    k.at(0, 3.75, 0, 0, () => A.roof(k, 14.4, 7.4, 3, { color: roof })); k.sign(o.name, 3.8, 0.8, 0, 3.15, 2.42, { bg: '#7a1f16' }); return;
+  }
+  if (v === 2) { // nghi môn tứ trụ
+    for (const q of [-1, 1]) {
+      k.at(q * 2.9, 0, 0, 0, () => A.pillar(k, 7.4)); k.at(q * 7.6, 0, 0, 0, () => A.pillar(k, 5.6));
+      for (const [x, w] of [[3.85, 0.9], [6.7, 0.9]]) k.box('plaster', C.cream, w, 3.1, 0.5, q * x, 0, 0, { solid: true });
+      k.box('plaster', C.cream, 3.7, 0.9, 0.5, q * 5.25, 3.1, 0); k.at(q * 5.25, 4, 0, 0, () => A.roof(k, 4.4, 1.9, 0.9, { color: roof, orn: 'plain' })); k.box('plaster', 0xb8452e, 1.5, 0.5, 0.56, q * 5.25, 3.3, 0);
+    }
+    for (const y of [4.35, 5.7]) k.box('wood', C.wood, 5.2, 0.22, 0.24, 0, y, 0);
+    return k.sign(o.name, 4.2, 0.9, 0, 5.12, 0, { bg: '#8a1f16' });
+  }
+  A.tamQuan(k, 14, v === 3 ? { name: o.name, roof: o.roof, bell: true, color: 0xb86a48, mat: 'brick' } : { name: o.name, roof: o.roof, bell: true, color: 0xf3efe2, tiers: 1 });
+}
 export function pagoda(k: Kit, s: Spots, o: PagodaOpt) {
   k.biome = o.biome ?? 'grass'; const [w, d] = o.hall ?? [18, 12]; k.rough(1.2, 0.015, 60); if (o.hill) { k.hill(0, -78, 95, o.hill); k.hill(-90, -20, 60, o.hill * 0.6); k.flat(0, 0, 52, 0); }
   if (o.pond) k.pond(Math.max(26, w / 2 + 17), 30, 11, 9); k.start = { x: 0, z: 62, r: 180 };
   k.pave(0, 10, w + 22, 62, o.pave ?? 'brick'); k.path([[0, 100], [0, 40]], 6, 'stone'); k.pave(0, 24, 5, 34, 'stone');
   const roof = o.roof ? { color: o.roof } : undefined;
-  if (o.gate !== 'none') k.at(0, 0, 42, 0, () => (o.gate === 'simple' ? [-1, 1].forEach((q) => k.at(q * 3.4, 0, 0, 0, () => A.pillar(k, 5.4))) : A.tamQuan(k, 14, { name: o.name, roof: o.roof, bell: true })));
+  if (o.gate !== 'none') k.at(0, 0, 42, 0, () => gateOf(k, o));
   k.at(0, 0, 11, 0, () => A.court(k, w + 24, 62, o.gate === 'none' ? 14 : 24, 1.7));
   k.at(0, 0, 4, 0, () => A.hall(k, w, d, { name: o.short ?? o.name, altar: o.altar ?? 'buddha', tiers: o.tiers ?? 1, base: 0.9, roof, wall: o.wall, col: o.col, dragon: o.dragon }));
   if (o.back !== false) k.at(0, 0, -13, 0, () => A.hall(k, w * 0.85, 8, { name: 'HẬU ĐƯỜNG', altar: 'ancestor', base: 0.9, roof, wall: o.wall, col: o.col }));
@@ -50,10 +72,14 @@ export interface BeachOpt { dir?: number; palms?: number; rocks?: number; rockC?
 export function beach(k: Kit, s: Spots, o: BeachOpt = {}) {
   const a = ((o.dir ?? 90) * Math.PI) / 180, sx = Math.sin(a), sz = Math.cos(a), P = (d: number, t: number): XZ => [sx * d + sz * t, sz * d - sx * t]; k.biome = 'sand'; k.waterColor = o.water ?? 0x1f9fae; k.rough(1.5, 0.03, 10); if (o.hill) { const [x, z] = P(-70, 20); k.hill(x, z, 80, o.hill); const [u, v] = P(10, -120); k.hill(u, v, 60, o.hill * 0.8); } k.heights.push((_x, _z, h) => h + 1.4); k.coast(o.dir ?? 90, 40);
   const st = P(-4, 0); k.start = { x: st[0], z: st[1], r: o.dir ?? 90 }; k.path([P(-22, -110), P(-24, 0), P(-22, 110)], 5, 'stone'); o.extra?.(k);
-  for (let i = 0; i < Math.round((o.palms ?? 26) * 2.2); i++) { const [x, z] = P(-6 - k.rand() * 34, -115 + k.rand() * 230); if (Math.hypot(x - st[0], z - st[1]) > 7 && !k.paved(x, z, 1.5) && !k.blocked(x, z, 2)) k.tree('palm', x, z, 0.9); }
+  for (let i = 0; i < Math.round((o.palms ?? 26) * 3.4); i++) { const [x, z] = P(-6 - k.rand() * 34, -115 + k.rand() * 230); if (Math.hypot(x - st[0], z - st[1]) > 7 && !k.paved(x, z, 1.5) && !k.blocked(x, z, 2)) k.tree('palm', x, z, 0.9); }
   if (o.rocks) for (let i = 0; i < o.rocks; i++) { const [x, z] = P(34 + k.rand() * 20, (i % 2 ? 1 : -1) * (26 + k.rand() * 60)); N.boulder(k, x, z, 1.2 + k.rand() * 3, { color: o.rockC }); }
   (o.boats ?? ['fishing', 'fishing', 'basket', 'basket']).forEach((b, i) => { const [x, z] = P(68 + i * 9, -44 + i * 26); A.boat(k, b, x, z, i * 50 + 20); }); if (o.basket !== false) for (let i = 0; i < 3; i++) { const [x, z] = P(22, 12 + i * 3.4); k.on(x, z, i * 40, () => { k.lathe('thatch', 0xb08a50, [[0, 0], [0.6, 0.05], [0.95, 0.35], [1.05, 0.65], [0.95, 0.65], [0.5, 0.15], [0, 0.12]], 16); k.post(0, 0, 1, 0.8); }); }
   for (let i = 0; i < 4; i++) { const [x, z] = P(20, -14 - i * 7); k.on(x, z, 0, () => { k.cyl('wood', C.wood, 0.06, 0.06, 2.4); k.cyl('thatch', C.thatch, 0.05, 1.7, 0.8, 0, 2.1, 0, 14); k.box('wood', 0xe8dcc0, 0.7, 0.35, 1.8, 1.3, 0.1, 0, { rx: 6 }); }); }
+  // Ô màu, khăn tắm, chòi lá và cờ dây cho bãi biển có sức sống ngay từ điểm xuất phát.
+  for (let i = 0; i < 9; i++) { const [x, z] = P(9 + (i % 3) * 5, (i % 2 ? 1 : -1) * (7 + i * 3.1)); if (k.blocked(x, z, 2)) continue; const c = [0xe2503c, 0xf6c445, 0x2f9fb4, 0xf4f0e4][i % 4]; k.on(x, z, i * 40, () => { k.cyl('wood', 0xe8dcc0, 0.04, 0.04, 2.3); for (let j = 0; j < 8; j++) k.sheet('smooth', j % 2 ? 0xf8f4ea : c, 3, 3, (u, v) => { const a = ((j + u) / 8) * 6.2832; return [Math.sin(a) * v * 1.55, 2.45 - v * v * 0.55, Math.cos(a) * v * 1.55]; }); k.post(0, 0, 0.08, 2); k.box('smooth', c, 0.8, 0.03, 1.8, 1.5, 0.04, 0); k.box('smooth', 0xf8f4ea, 0.8, 0.035, 0.3, 1.5, 0.045, 0.5); }); }
+  { const [x, z] = P(-9, 15); if (!k.blocked(x, z, 4)) k.on(x, z, (o.dir ?? 90), () => { for (const a of [-2, 2]) for (const b of [-1.5, 1.5]) { k.cyl('wood', C.wood, 0.1, 0.12, 2.7, a, 0, b, 8); k.post(a, b, 0.15, 3); } k.box('wood', 0x9a7048, 4, 1, 0.5, 0, 0, 1.4, { solid: true }); k.at(0, 2.5, 0, 0, () => A.roof(k, 5.4, 4.4, 1.6, { mat: 'thatch', color: C.thatch, ridge: 0.3, orn: 'none' })); k.sign('NƯỚC DỪA', 2, 0.5, 0, 1.5, 1.7, { bg: '#1f7a6a' }); for (let i = 0; i < 6; i++) k.ball('smooth', 0x5f9a3a, 0.18, -1.5 + i * 0.5, 1.15, 1.4, 1.1, 10); }); }
+  for (let i = 0; i < 3; i++) { const [x, z] = P(27, -26 + i * 24); A.boat(k, 'basket', x + sx * 24, z + sz * 24, i * 60); }
   if (o.light) { const [x, z] = P(6, 70); k.flat(x, z, 9); k.on(x, z, 0, () => A.lighthouse(k, o.light!)); } if (o.village) { const [x, z] = P(-56, -10); N.hamlet(k, o.village, 6, 48, (q, i) => A.house(q, 8, 6, { mat: 'plaster', wall: [0x8fc0d0, 0xf0d890, 0xe8a890, 0xd8e0c8][i % 4], roofMat: 'tile', roofC: C.tile }), { x, z }); }
   trees(k, [['bush', 60], ['round', 24]], 55, 128); people(k, o.folk ?? 'trung', [P(8, 6), P(14, -10)]); put(k, s, [P(16, 0), P(18, 32), P(-22, -40), P(20, -44), P(-20, 45)]);
 }
@@ -90,7 +116,9 @@ export function cham(k: Kit, s: Spots, o: { towers: [x: number, z: number, w: nu
 }
 /** Công trình đô thị đơn lẻ trên quảng trường. */
 export function plaza(k: Kit, s: Spots, o: { build: Fn; w?: number; folk?: Folk; veg?: [Plant, number][]; fountain?: boolean; city?: boolean; z?: number; road?: boolean; front?: XZ[]; start?: number }) {
-  k.biome = o.city === false ? 'grass' : 'city'; k.rough(0.5, 0.02, 60); const w = o.w ?? 60; k.start = { x: 0, z: o.start ?? 58, r: 180 }; if (o.road !== false) { k.path([[-160, 76], [160, 76]], 12, 'asphalt'); k.path([[-w / 2 - 14, 76], [-w / 2 - 14, -120]], 9, 'asphalt'); k.path([[w / 2 + 14, 76], [w / 2 + 14, -120]], 9, 'asphalt'); } k.pave(0, 24, w, 80, 'stone'); k.at(0, 0, o.z ?? 0, 0, () => o.build(k));
+  k.biome = o.city === false ? 'grass' : 'city'; k.rough(0.5, 0.02, 60); const w = o.w ?? 60; k.start = { x: 0, z: o.start ?? 58, r: 180 }; if (o.road !== false) { k.path([[-160, 76], [160, 76]], 12, 'asphalt'); k.path([[-w / 2 - 14, 76], [-w / 2 - 14, -120]], 9, 'asphalt'); k.path([[w / 2 + 14, 76], [w / 2 + 14, -120]], 9, 'asphalt'); } k.pave(0, 24, w, 80, 'stone'); if ((o.start ?? 0) > 70) k.path([[0, o.start! + 40], [0, 60]], 11, 'stone'); k.at(0, 0, o.z ?? 0, 0, () => o.build(k));
+  // Bồn hoa hai bên trục chính để quảng trường không trống trải.
+  for (const q of [-1, 1]) for (const z of [23, 45, 56]) { const x = q * w * 0.2; if (k.blocked(x, z, 5)) continue; k.pave(x, z, 7, 6.4, 'flower'); for (let i = 0; i < 6; i++) for (const e of [-1, 1]) k.tree('hedge', x - 3 + i * 1.2, z + e * 3, 0.55); k.tree(z === 45 ? 'frangipani' : 'peach', x, z, 0.6); }
   if (o.fountain) { k.at(0, 0, 34, 0, () => { k.cyl('stone', C.stone, 6, 6.2, 0.8, 0, 0, 0, 28); k.cyl('glass', 0x7fd0dc, 5.4, 5.4, 0.1, 0, 0.75, 0, 28); k.lathe('stone', C.white, [[0.8, 0], [0.4, 1.4], [1.8, 1.9], [0.3, 2], [0.2, 3], [0.9, 3.3], [0, 3.4]], 16, 0, 0.7, 0); k.post(0, 0, 6.2, 2); }); } for (const q of [-1, 1]) for (let i = 0; i < 5; i++) { A.lampPost(k, q * (w * 0.32), 16 + i * 11); k.tree(i % 2 ? 'flame' : 'round', q * (w * 0.43), 14 + i * 11); k.tree('hedge', q * w * 0.36, 18 + i * 11); }
   trees(k, o.veg ?? [['round', 22], ['bush', 16]], 60, 126); people(k, o.folk ?? 'bac', [[8, 36], [-9, 28], [13, 50], [-4, 48]]); put(k, s, o.front ?? [[0, 20], [-w * 0.24, 34], [w * 0.24, 34], [0, 48]]);
 }

@@ -38,9 +38,9 @@ export class SiteWorld {
   }
   setOutfit(id: string) { this.scene.remove(this.hero.root); this.hero.dispose(); this.hero = new Character(outfitById(id)); this.scene.add(this.hero.root); }
   setTime(p: TimeOfDay, renderer: THREE.WebGLRenderer) {
-    this.time = p; const q = PRESET[p], cave = !!this.kit.cave; this.sky.set(p); this.sun.color.set(q.sunC); this.sun.intensity = cave ? 0 : q.sunI; this.hemi.color.set(cave ? 0xffe2ba : q.hemiS); this.hemi.groundColor.set(cave ? 0x53443a : q.hemiG); this.hemi.intensity = cave ? 0.55 : q.hemi;
-    renderer.toneMappingExposure = cave ? 1.1 : q.exp; const mist = this.kit.mist; this.scene.fog = cave ? new THREE.Fog(0x1a1410, 15, this.kit.cave!.r * this.kit.cave!.long * 2.8) : new THREE.Fog(q.fog, 120 / (1 + mist * 2), 1500 / (1 + mist * 1.6)); this.scene.background = cave ? new THREE.Color(0x120e0b) : null;
-    const s = new Sky(100); s.set(p); const sc = new THREE.Scene(); sc.add(s.mesh); const pm = new THREE.PMREMGenerator(renderer); this.env?.dispose(); this.env = pm.fromScene(sc, 0.02, 1, 300); this.scene.environment = this.env.texture; this.scene.environmentIntensity = cave ? 0.12 : q.env; pm.dispose(); s.mesh.geometry.dispose(); s.mat.dispose();
+    this.time = p; const q = PRESET[p], cave = !!this.kit.cave; this.sky.set(p); this.sun.color.set(q.sunC); this.sun.intensity = cave ? 0 : q.sunI; this.hemi.color.set(cave ? 0xffe2ba : q.hemiS); this.hemi.groundColor.set(cave ? 0x53443a : q.hemiG); this.hemi.intensity = cave ? 1.15 : q.hemi;
+    renderer.toneMappingExposure = cave ? 1.3 : q.exp; const mist = this.kit.mist; this.scene.fog = cave ? new THREE.Fog(0x1a1410, 15, this.kit.cave!.r * this.kit.cave!.long * 2.8) : new THREE.Fog(q.fog, 120 / (1 + mist * 2), 1500 / (1 + mist * 1.6)); this.scene.background = cave ? new THREE.Color(0x120e0b) : null;
+    this.env = envMap(p, renderer); this.scene.environment = this.env.texture; this.scene.environmentIntensity = cave ? 0.12 : q.env;
     const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } if (this.built.falls) this.built.falls.uniforms.light.value = night ? 0.35 : cave ? 0.5 : 0.95;
     material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' ? 0.55 : 1.8;
     this.pts.forEach((l) => { l.intensity = 0; });
@@ -83,7 +83,7 @@ export class SiteWorld {
     for (const n of this.npcs) { const p = n.c.root.position, d = Math.hypot(p.x - b.x, p.z - b.z); n.c.root.visible = d < 90; if (d < 45) n.c.update(dt, 0, n.act === 'idle' && d < 5 ? 'wave' : n.act); }
     for (const f of this.built.anim) f(this.t, dt); this.sky.mat.uniforms.t.value = this.t; this.updateGrass();
     let best: Spot | null = null, bd = 2.7; for (const m of this.markers) { const f = m.g.getObjectByName('f')!; f.rotation.y = this.t * 0.8; f.position.y = 1.55 + Math.sin(this.t * 2 + m.s.x) * 0.1; const d = Math.hypot(m.s.x - b.x, m.s.z - b.z); if (d < bd && Math.abs(m.s.y - b.y) < 4) { bd = d; best = m.s; } } if (best !== this.near) { this.near = best; this.onNear(best); }
-    if (this.pts.length) { const l = this.kit.lamps.map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), k = this.kit.cave ? 16 : this.time === 'night' ? 9 : 4; this.pts.forEach((p, i) => { const e = l[i]; if (!e) return; p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k; }); }
+    if (this.pts.length) { const l = this.kit.lamps.map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), k = this.kit.cave ? 34 : this.time === 'night' ? 9 : 4; this.pts.forEach((p, i) => { const e = l[i]; if (!e) return; p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k; }); }
     this.place(dt, false);
   }
   private place(dt: number, snap: boolean) {
@@ -92,6 +92,12 @@ export class SiteWorld {
     this.camera.position.lerp(this.camPos, snap ? 1 : Math.min(1, dt * 14)); this.look.set(tx, ty + 0.15, tz); this.camera.lookAt(this.look);
     const s = sunDir(this.time), snapTo = (v: number) => Math.round(v / 2) * 2, px = snapTo(b.x - dx * 14), pz = snapTo(b.z - dz * 14); this.sun.target.position.set(px, b.y, pz); this.sun.position.set(px + s.x * 150, b.y + s.y * 150, pz + s.z * 150);
   }
-  dispose() { this.built.dispose(); this.env?.dispose(); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.grass?.geometry.dispose(); this.sky.mesh.geometry.dispose(); }
+  dispose() { this.built.dispose(); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.grass?.geometry.dispose(); this.sky.mesh.geometry.dispose(); }
 }
+/** Bản đồ phản chiếu bầu trời, tính một lần cho mỗi buổi rồi dùng lại ở mọi cảnh. */
+const envs = new Map<TimeOfDay, THREE.WebGLRenderTarget>();
+const envMap = (p: TimeOfDay, renderer: THREE.WebGLRenderer) => {
+  let e = envs.get(p); if (e) return e; const s = new Sky(100); s.set(p); const sc = new THREE.Scene(); sc.add(s.mesh); const pm = new THREE.PMREMGenerator(renderer);
+  e = pm.fromScene(sc, 0.02, 1, 300); envs.set(p, e); pm.dispose(); s.mesh.geometry.dispose(); s.mat.dispose(); return e;
+};
 const beamTex = () => canvasTex('beam', 64, (c, s) => { const g = c.createLinearGradient(0, 0, 0, s); g.addColorStop(0, '#000'); g.addColorStop(1, '#fff'); c.fillStyle = g; c.fillRect(0, 0, s, s); }, false);
