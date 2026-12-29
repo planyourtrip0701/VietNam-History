@@ -91,7 +91,7 @@ export function lienHoan(k: Kit, z0: number, ts: Toa[], o: DienOpt = {}): number
   let z = z0; const cs: number[] = [];
   ts.forEach((t, i) => {
     const c = z - t.d / 2, p = ts[i - 1], n = ts[i + 1]; cs.push(c); z -= t.d; if (t.t === 'san') return;
-    const joinP = p && p.t !== 'san', joinN = n && n.t !== 'san', q = { ...o, ...t.o };
+    const joinP = p && p.t !== 'san', joinN = n && n.t !== 'san', q = { ...o, ...(t.t === 'ong' && p?.o?.base !== undefined ? { base: p.o.base } : {}), ...t.o };
     k.at(0, 0, c, 0, () => {
       if (t.t === 'ong') ongMuong(k, t.w, t.d, q);
       else dien(k, t.w, t.d, { steps: joinP ? 0 : undefined, ...(joinP ? { front: 'tuong' as const, gapF: p.t === 'ong' ? p.w - 0.3 : 3 } : {}), ...(joinN ? { gapB: n.t === 'ong' ? n.w - 0.3 : 3 } : {}), ...q });
