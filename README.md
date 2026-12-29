@@ -1,6 +1,6 @@
 # Việt Nam 3D
 
-Bản đồ 3D của Việt Nam với 34 tỉnh thành. Chọn một tỉnh (hoặc gõ tên vào ô tìm kiếm), chọn một địa điểm, rồi điều khiển nhân vật mặc trang phục Việt Nam đi bộ quanh mô hình 3D của nơi đó. Có 369 địa điểm, xếp từ Mũi Cà Mau ra tới Điện Biên, gồm cả Hoàng Sa và Trường Sa.
+Bản đồ 3D của Việt Nam với 34 tỉnh thành. Chọn một tỉnh (hoặc gõ tên vào ô tìm kiếm), chọn một địa điểm, rồi điều khiển nhân vật mặc trang phục Việt Nam đi bộ quanh mô hình 3D của nơi đó. Có 371 địa điểm, xếp từ Mũi Cà Mau ra tới Điện Biên, gồm cả Hoàng Sa và Trường Sa.
 
 ## Chạy
 
@@ -46,6 +46,7 @@ src/
            kit.ts (nguyên khối, địa hình, va chạm) · arch.ts (kiến trúc) · nature.ts (thiên nhiên)
            chua.ts (bộ phận chùa: toà gỗ, ống muống, hành lang, gác chuông, tháp, tượng) ·
            chua-bac.ts, chua-nui.ts, chua-nam.ts, chua-khmer.ts (từng ngôi chùa theo mặt bằng riêng)
+           hue.ts (bộ phận cung điện, lăng Huế) · hue-canh.ts, hue-khac.ts (từng di tích Huế)
            landmarks.ts (công trình riêng) · presets.ts (mẫu cảnh: chùa, bãi biển, núi, hang…)
            detail.ts (gờ chỉ, chạm khắc, đồ vật) · dress.ts (bày đồ vật theo loại địa điểm)
   world/   biến Kit thành cảnh three.js: realize, plants, env, character, player, path, site
@@ -56,7 +57,7 @@ scripts/   tạo dữ liệu bản đồ và địa hình
 tests/     dữ liệu, va chạm, và đi bộ thử ở mọi địa điểm
 ```
 
-Một địa điểm là một hàm nhận `Kit` rồi đặt khối, địa hình, cây, người. `Kit` không phụ thuộc WebGL nên test dựng được cả 369 cảnh trong Node, dùng đúng mô hình va chạm của game để tìm đường từ điểm xuất phát tới từng điểm tham quan.
+Một địa điểm là một hàm nhận `Kit` rồi đặt khối, địa hình, cây, người. `Kit` không phụ thuộc WebGL nên test dựng được cả 371 cảnh trong Node, dùng đúng mô hình va chạm của game để tìm đường từ điểm xuất phát tới từng điểm tham quan.
 
 Chi tiết nhỏ đặt trong `k.fine(() => …)`: chúng vào các ô 32 m riêng, chỉ vẽ khi camera ở gần (62 m ở mức Cao, 40 m ở mức Vừa, 18 m ở mức Thấp) và không được chứa vật cản hay gọi `k.rand`. Tượng người, thú dùng `k.figure(…)`.
 
@@ -120,12 +121,12 @@ Các script Python cần `numpy`, `pillow`, `shapely`, `pyshp`.
 
 ## Hiệu năng
 
-`src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.
+Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình (`src/world/path.ts`) nên không khựng ở cảnh lớn. `src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.
 
 ## Giới hạn cần biết
 
-- Đây là bộ chọn lọc 369 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
-- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; nhiều bãi biển, làng bản dùng chung mẫu cảnh. Chùa dựng riêng từng ngôi theo tư liệu công khai; nội thất và khoảng cách giữa các toà có chỗ phục dựng theo lối chùa cùng vùng, không phải bản đo vẽ.
+- Đây là bộ chọn lọc 371 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
+- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; nhiều bãi biển, làng bản dùng chung mẫu cảnh. Chùa và di tích Huế dựng riêng từng nơi theo tư liệu công khai; nội thất và khoảng cách giữa các toà có chỗ phục x bản đo vẽ.
 - Không dùng ảnh hay dữ liệu của Google Maps vì điều khoản sử dụng không cho phép.
 - Năm và số liệu được so tự động với bài Wikipedia ở những nơi có bài, phần lệch đã xem lại bằng tay. Các câu không chứa số và những nơi chưa có bài thì chưa kiểm. Một số nơi mới thêm chỉ biết tọa độ tới cấp xã, có ghi rõ trên thẻ. Cần rà soát trước khi dùng cho giảng dạy hoặc xuất bản.
 - Đường ranh giới tỉnh là gần đúng, không có giá trị pháp lý.

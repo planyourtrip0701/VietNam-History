@@ -198,10 +198,10 @@ export function cau(k: Kit, len: number, w: number, rise: number, o: { ngoi?: bo
     for (let i = 0; i < g; i++) { const t = (i + 0.5) / g, t0 = i / g, t1 = (i + 1) / g; k.at(0, y(t) + 2.35, (t - 0.5) * len, 90, () => A.roof(k, len / g + 0.35, w + 1.5, 1.05, { gable: true, color: NAU, orn: i === 2 ? 'plain' : 'none' })); void t0; void t1; } }
 }
 /** Nâng nền phía bắc của `z` lên `h` m thành một cấp, có tường kè đá, lan can và bậc lên ở giữa. */
-export function bacNen(k: Kit, z: number, h: number, o: { w?: number; sw?: number; rong?: boolean; mat?: Mat; color?: number; lan?: boolean } = {}) {
-  const w = o.w ?? 70, sw = o.sw ?? 7, y0 = k.ground(0, z + 4), m = o.mat ?? 'stone', c = o.color ?? 0x9c988a;
-  k.heights.push((X, Z, H) => H + h * (1 - smooth(z - 0.4, z + 0.4, Z)) * (1 - smooth(w / 2, w / 2 + 6 + h * 5, Math.abs(X))));
-  k.at(0, y0, z, 0, () => {
+export function bacNen(k: Kit, z: number, h: number, o: { w?: number; sw?: number; rong?: boolean; mat?: Mat; color?: number; lan?: boolean; x?: number } = {}) {
+  const x0 = o.x ?? 0, w = o.w ?? 70, sw = o.sw ?? 7, y0 = k.ground(x0, z + 4), m = o.mat ?? 'stone', c = o.color ?? 0x9c988a;
+  k.heights.push((X, Z, H) => H + h * (1 - smooth(z - 0.4, z + 0.4, Z)) * (1 - smooth(w / 2, w / 2 + 6 + h * 5, Math.abs(X - x0))));
+  k.at(x0, y0, z, 0, () => {
     k.box(m, c, w, h + 1.05, 0.9, 0, -1, 0.75); k.box(m, dim(c, 1.15), w + 0.2, 0.16, 1.15, 0, h - 0.06, 0.72); k.floor(sw, 3, h, h, 0, 0);
     const L = (w - sw) / 2; for (const s of [-1, 1]) k.solid(L, 1, h + 0.9, s * (sw / 2 + L / 2), 0.75);
     const d = k.stairs(sw, h, 1.2, 0, dim(c, 1.1), m);

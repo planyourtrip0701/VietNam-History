@@ -8,6 +8,8 @@ import { rng, hash } from '../src/core/random.ts';
 interface El { type: string; tags?: Record<string, string>; geometry?: { lat: number; lon: number }[]; lat?: number; lon?: number; members?: { role: string; geometry?: { lat: number; lon: number }[] }[] }
 /** Hướng đã biết chắc (độ, hướng thật mà mặt trước cảnh +z quay về: 180 nam, 90 đông, 270 tây). */
 const FACE: Record<string, number> = { 'ho-guom': 90, 'van-mieu': 188, 'ngo-mon': 143, 'dien-thai-hoa': 143, 'dinh-doc-lap': 56, 'nha-tho-duc-ba': 146, 'nha-hat-lon': 292, 'lang-bac': 90, 'nha-tho-lon': 270, 'cho-ben-thanh': 146, 'ubnd-thanh-pho': 146 };
+/** Lăng và Hoàng thành đã dựng riêng từng công trình: chỉ lấy đường, không lấy mặt bằng nhà kẻo trùng. */
+const NO_HOUSE = new Set(['ngo-mon', 'dien-thai-hoa', 'lang-tu-duc', 'lang-minh-mang', 'lang-khai-dinh', 'lang-thieu-tri', 'lang-dong-khanh', 'dan-nam-giao']);
 const src = process.argv[2], only = process.argv.slice(3), W: Record<string, number> = { motorway: 16, trunk: 16, primary: 14, secondary: 12, tertiary: 9, residential: 6, unclassified: 6, living_street: 5, service: 4.5, pedestrian: 6, track: 3, footway: 2.4, path: 1.8, steps: 2.4, cycleway: 2.4 };
 mkdirSync('public/data/osm', { recursive: true }); let done = 0, nb = 0; const index: string[] = [];
 for (const f of readdirSync(src)) {
@@ -38,6 +40,7 @@ for (const f of readdirSync(src)) {
     const p = q.p.map(inv); for (let i = 0; i < p.length - 1; i++) { const n = Math.max(1, Math.ceil(Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) / 6)); for (let j = 0; j < n; j++) { const x = p[i][0] + ((p[i + 1][0] - p[i][0]) * j) / n, z = p[i][1] + ((p[i + 1][1] - p[i][1]) * j) / n; if (Math.hypot(x, z) > 198 || kit.ground(x, z) < -0.2 || (kit.ground(x, z) > 9) || (taken(x, z) && !kit.paved(x, z, 0.5))) flush(); else cur.push(d10(x), d10(z)); } } flush(); }
   for (const q of tr) { const [x, z] = inv(q); if (Math.hypot(x, z) < 195 && !taken(x, z) && plan.t.length < 500) plan.t.push(d10(x), d10(z)); }
   for (const p of wd) plan.w.push(p.map(inv).flatMap((q) => [d10(Math.max(-260, Math.min(260, q[0]))), d10(Math.max(-260, Math.min(260, q[1])))]));
+  if (NO_HOUSE.has(id)) plan.b.length = 0;
   plan.b.sort((a, b) => Math.hypot(a[2], a[3]) - Math.hypot(b[2], b[3])); if (plan.b.length > 260) plan.b.length = 260; if (plan.b.length < 3 && plan.r.length < 2) continue;
   { const f = `public/data/osm/${s.prov}.json`, o = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}; o[id] = plan; writeFileSync(f, JSON.stringify(o)); } index.push(id); done++; nb += plan.b.length; if (only.length || process.env.V) console.log(id, 'xoay', plan.a, 'nhà', plan.b.length, 'đường', plan.r.length, 'cây', plan.t.length / 2);
 }
