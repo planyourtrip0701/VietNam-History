@@ -19,6 +19,8 @@ export type DynKind = 'bob' | 'spin' | 'sail';
 export interface Bucket { pos: number[]; nor: number[]; uv: number[]; col: number[] }
 export interface Box { x: number; z: number; hw: number; hd: number; c: number; s: number; y0: number; y1: number }
 export interface Floor { x: number; z: number; hw: number; hd: number; c: number; s: number; y0: number; y1: number }
+/** Gian trong nhà đi vào được: khung hộp để biết nhân vật đang ở trong, và điểm đứng thử của kiểm thử. */
+export interface Room { x: number; z: number; hw: number; hd: number; c: number; s: number; y0: number; y1: number; name: string; tx: number; tz: number }
 export interface Spot { x: number; y: number; z: number; name: string; text: string; auto?: 0 | 1 | 2 }
 export interface Sign { text: string; w: number; h: number; m: THREE.Matrix4; bg: string; fg: string; vertical: boolean }
 export interface Flag { m: THREE.Matrix4; w: number; kind: 'vn' | 'fest' | 'buddha' }
@@ -51,6 +53,7 @@ export const C = {
 const lin = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 /** Sáu mặt hộp đơn vị [trục, dấu, 6 đỉnh], lấy đúng thứ tự đỉnh của BoxGeometry. */
 const BOX: [number, number, number[]][] = (() => { const g = new THREE.BoxGeometry(2, 2, 2).toNonIndexed(), p = [...g.getAttribute('position').array], n = g.getAttribute('normal'); return Array.from({ length: 6 }, (_, i) => { const a = [n.getX(i * 6), n.getY(i * 6), n.getZ(i * 6)], x = a.findIndex((v) => Math.abs(v) > 0.5); return [x, a[x], p.slice(i * 18, i * 18 + 18)]; }); })();
+const TRONG: { boxes: Box[]; posts: { x: number; z: number; r: number; y0: number; y1: number }[]; floors: Floor[] } = { boxes: [], posts: [], floors: [] };
 export class Kit {
   readonly id: string;
   readonly rand: Rng;
@@ -61,7 +64,7 @@ export class Kit {
   static detail = true;
   figures: Figure[] = []; theme: Theme | null = null;
   boxes: Box[] = []; posts: { x: number; z: number; r: number; y0: number; y1: number }[] = [];
-  floors: Floor[] = []; spots: Spot[] = []; signs: Sign[] = []; flags: Flag[] = [];
+  floors: Floor[] = []; rooms: Room[] = []; spots: Spot[] = []; signs: Sign[] = []; flags: Flag[] = [];
   plants: PlantI[] = []; npcs: Npc[] = []; falls: Fall[] = []; lamps: Lamp[] = []; paves: PaveOp[] = [];
   dyn: { kind: DynKind; kit: Kit; x: number; y: number; z: number; r: number; speed: number }[] = [];
   heights: HeightOp[] = []; scans: ScanRef[] = [];
@@ -239,6 +242,24 @@ export class Kit {
     const f = this.frame(), a = this.world(x, y0, z), b = this.world(x, y1, z);
     this.floors.push({ x: a[0], z: a[2], hw: (w / 2) * f.sx, hd: (d / 2) * f.sz, c: f.c, s: f.s, y0: a[1], y1: b[1] });
   }
+  /** Khai báo một gian trong nhà w×d cao h; (tx, tz) là chỗ trống để đứng. */
+  room(w: number, d: number, h: number, x = 0, z = 0, y = 0, name = '', tx = x, tz = z) {
+    const f = this.frame(), p = this.world(x, y, z), t = this.world(tx, y, tz);
+    this.rooms.push({ x: p[0], z: p[2], hw: (w / 2) * f.sx, hd: (d / 2) * f.sz, c: f.c, s: f.s, y0: p[1], y1: p[1] + h * f.sy, name, tx: t[0], tz: t[2] });
+  }
+  roomAt(x: number, y: number, z: number): Room | null { for (const r of this.rooms) { if (y < r.y0 - 0.6 || y > r.y1) continue; const dx = x - r.x, dz = z - r.z; if (Math.abs(dx * r.c - dz * r.s) < r.hw && Math.abs(dx * r.s + dz * r.c) < r.hd) return r; } return null; }
+  private o4: { n: number; m: Map<number, { boxes: Box[]; posts: Kit['posts']; floors: Floor[] }> } | null = null;
+  /** Vật cản và sàn quanh một điểm (ô 4 m), giữ nguyên thứ tự khai báo nên kết quả va chạm không đổi. */
+  gan(x: number, z: number) {
+    const n = this.boxes.length + this.posts.length * 1e5 + this.floors.length * 1e10;
+    if (this.o4?.n !== n) {
+      const m = new Map<number, { boxes: Box[]; posts: Kit['posts']; floors: Floor[] }>(), put = (x0: number, z0: number, rx: number, rz: number, f: (c: { boxes: Box[]; posts: Kit['posts']; floors: Floor[] }) => void) => { for (let i = Math.floor((x0 - rx) / 4); i <= Math.floor((x0 + rx) / 4); i++) for (let j = Math.floor((z0 - rz) / 4); j <= Math.floor((z0 + rz) / 4); j++) { const key = i * 4096 + j; let c = m.get(key); if (!c) m.set(key, (c = { boxes: [], posts: [], floors: [] })); f(c); } }, P = 1.6;
+      for (const b of this.boxes) put(b.x, b.z, Math.abs(b.hw * b.c) + Math.abs(b.hd * b.s) + P, Math.abs(b.hw * b.s) + Math.abs(b.hd * b.c) + P, (c) => c.boxes.push(b));
+      for (const b of this.floors) put(b.x, b.z, Math.abs(b.hw * b.c) + Math.abs(b.hd * b.s) + 0.1, Math.abs(b.hw * b.s) + Math.abs(b.hd * b.c) + 0.1, (c) => c.floors.push(b));
+      for (const p of this.posts) put(p.x, p.z, p.r + P, p.r + P, (c) => c.posts.push(p)); this.o4 = { n, m };
+    }
+    return this.o4.m.get(Math.floor(x / 4) * 4096 + Math.floor(z / 4)) ?? TRONG;
+  }
   /** Bậc thang đi xuống theo +z, bắt đầu từ mép z. */
   stairs(w: number, h: number, z: number, x = 0, color: number = C.stone, mat: Mat = 'stone', y = 0, slope = 1.9) {
     const n = Math.max(1, Math.round(h / 0.17)), d = h * slope;
@@ -364,7 +385,7 @@ export class Kit {
     dress(this, site?.name); this.groves(); this.slopes();
     for (const s of [...this.spots, ...this.npcs]) { if (!s.auto) continue; if (s.auto === 2) s.y = this.ground(s.x, s.z); for (const f of this.floors) { const dx = s.x - f.x, dz = s.z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; s.y = Math.max(s.y, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } s.auto = 0; }
     // Cây rải ngẫu nhiên không được mọc đè lên điểm tham quan.
-    const S = this.start, hit = (p: { x: number; z: number }) => Math.hypot(S.x - p.x, S.z - p.z) < 6.5 || this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }
+    const S = this.start, hit = (p: { x: number; z: number }) => Math.hypot(S.x - p.x, S.z - p.z) < 6.5 || this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6) || this.rooms.some((r) => { const dx = p.x - r.x, dz = p.z - r.z; return Math.abs(dx * r.c - dz * r.s) < r.hw + 1.6 && Math.abs(dx * r.s + dz * r.c) < r.hd + 1.6; }), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }
     return this;
   }
   sign(text: string, w: number, h: number, x: number, y: number, z: number, o: { r?: number; bg?: string; fg?: string; vertical?: boolean } = {}) {

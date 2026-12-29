@@ -24,7 +24,7 @@ export function dien(k: Kit, w: number, d: number, o: DienOpt = {}) {
   const top = (x: number, z: number) => { let v = 1 - Math.abs(z) / hd; if (hip) v = Math.min(v, (hw - Math.abs(x)) / (hw - rl)); v = Math.max(0, Math.min(1, v)); return e + rh * ((1 - SAG) * v + SAG * v * v); };
   if (base) A.plinth(k, w, d, base, { steps: o.steps ?? Math.min(gap * 1.5, 6), back: o.back === 'mo' });
   k.at(0, base, 0, 0, () => {
-    k.box('brick', 0x9c5b42, w - 0.4, 0.03, d - 0.4);
+    k.box('brick', 0x9c5b42, w - 0.4, 0.03, d - 0.4); k.room(cw - 0.5, cd - porch * 2 - 0.4, h + rh * 0.6, 0, 0, 0, o.name ? o.name.charAt(0) + o.name.slice(1).toLowerCase() : '', 0, cd / 2 - porch - 0.7);
     const big = d > 7, rows = big ? [cd / 2, cd / 2 - porch, cd * 0.15] : [cd / 2, cd / 2 - porch], fz = cd / 2 - porch;
     for (let i = 0; i <= bays; i++) for (const zr of rows) for (const s of [-1, 1]) { const x = -cw / 2 + gap * i, z = zr * s; if (zr < cd / 4 && big && tiers === 1 && (i === 0 || i === bays)) continue; A.column(k, x, z, top(x, z) - 0.3, { r: zr === cd / 2 ? 0.15 : zr < cd / 4 ? 0.21 : 0.18, color: col }); }
     k.fine(() => { // bộ vì: xà nách, câu đầu, con chồng, bẩy hiên và hoành

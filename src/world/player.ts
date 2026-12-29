@@ -10,7 +10,7 @@ export class Body {
   /** Độ cao đứng được cao nhất không vượt quá tầm bước từ y. */
   support(x: number, z: number, y: number): number {
     let h = this.height(x, z); const q = this.kit.field?.h(x, z); if (q != null && (q <= y + STEP + 0.12 || h < -0.5)) h = Math.max(h, q);
-    for (const f of this.kit.floors) { const dx = x - f.x, dz = z - f.z, lx = dx * f.c - dz * f.s, lz = dx * f.s + dz * f.c; if (Math.abs(lx) > f.hw || Math.abs(lz) > f.hd) continue; const t = (lz / f.hd + 1) / 2, fy = f.y0 + (f.y1 - f.y0) * t; if (fy <= y + STEP && fy > h) h = fy; }
+    for (const f of this.kit.gan(x, z).floors) { const dx = x - f.x, dz = z - f.z, lx = dx * f.c - dz * f.s, lz = dx * f.s + dz * f.c; if (Math.abs(lx) > f.hw || Math.abs(lz) > f.hd) continue; const t = (lz / f.hd + 1) / 2, fy = f.y0 + (f.y1 - f.y0) * t; if (fy <= y + STEP && fy > h) h = fy; }
     return h;
   }
   free(x: number, z: number, y: number): boolean {
@@ -21,12 +21,13 @@ export class Body {
   }
   spawn(x: number, z: number, y = this.height(x, z) + 1) { this.x = x; this.z = z; this.vy = 0; this.grounded = true; this.y = this.support(x, z, y); this.push(); }
   private push() {
+    const g = this.kit.gan(this.x, this.z);
     for (let n = 0; n < 2; n++) {
-      for (const b of this.kit.boxes) {
+      for (const b of g.boxes) {
         if (this.y + STEP * 0.8 > b.y1 || this.y + 1.5 < b.y0) continue; const dx = this.x - b.x, dz = this.z - b.z, lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c, px = b.hw + R - Math.abs(lx), pz = b.hd + R - Math.abs(lz); if (px <= 0 || pz <= 0) continue;
         let ox = 0, oz = 0; if (px < pz) ox = px * Math.sign(lx || 1); else oz = pz * Math.sign(lz || 1); this.x += ox * b.c + oz * b.s; this.z += -ox * b.s + oz * b.c;
       }
-      for (const p of this.kit.posts) { if (this.y + STEP * 0.8 > p.y1 || this.y + 1.5 < p.y0) continue; const dx = this.x - p.x, dz = this.z - p.z, d = Math.hypot(dx, dz), q = p.r + R - d; if (q > 0) { const s = d || 1; this.x += ((dx || 1) / s) * q; this.z += (dz / s) * q; } }
+      for (const p of g.posts) { if (this.y + STEP * 0.8 > p.y1 || this.y + 1.5 < p.y0) continue; const dx = this.x - p.x, dz = this.z - p.z, d = Math.hypot(dx, dz), q = p.r + R - d; if (q > 0) { const s = d || 1; this.x += ((dx || 1) / s) * q; this.z += (dz / s) * q; } }
     }
   }
   /** Di chuyển mong muốn (mét) trong khoảng dt; trả về quãng đường thật. */
