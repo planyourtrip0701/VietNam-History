@@ -45,7 +45,9 @@ src/
   kit/     bộ dựng cảnh thuần dữ liệu, không cần trình duyệt
            kit.ts (nguyên khối, địa hình, va chạm) · arch.ts (kiến trúc) · nature.ts (thiên nhiên)
            landmarks.ts (công trình riêng) · presets.ts (mẫu cảnh: chùa, bãi biển, núi, hang…)
+           detail.ts (gờ chỉ, chạm khắc, đồ vật) · dress.ts (bày đồ vật theo loại địa điểm)
   world/   biến Kit thành cảnh three.js: realize, plants, env, character, player, path, site
+           figures.ts (tạc tượng đá, đồng từ cơ thể người và thú)
   map/     bản đồ địa hình cả nước
   ui/      giao diện
 scripts/   tạo dữ liệu bản đồ và địa hình
@@ -53,6 +55,8 @@ tests/     dữ liệu, va chạm, và đi bộ thử ở mọi địa điểm
 ```
 
 Một địa điểm là một hàm nhận `Kit` rồi đặt khối, địa hình, cây, người. `Kit` không phụ thuộc WebGL nên test dựng được cả 369 cảnh trong Node, dùng đúng mô hình va chạm của game để tìm đường từ điểm xuất phát tới từng điểm tham quan.
+
+Chi tiết nhỏ đặt trong `k.fine(() => …)`: chúng vào các ô 32 m riêng, chỉ vẽ khi camera ở gần (62 m ở mức Cao, 40 m ở mức Vừa, 18 m ở mức Thấp) và không được chứa vật cản hay gọi `k.rand`. Tượng người, thú dùng `k.figure(…)`.
 
 ## Thêm địa điểm
 
