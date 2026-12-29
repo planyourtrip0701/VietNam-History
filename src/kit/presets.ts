@@ -88,7 +88,7 @@ export interface MountOpt { h?: number; top?: Fn; topR?: number; veg?: [Plant, n
 export function mountain(k: Kit, s: Spots, o: MountOpt = {}) {
   const h = o.h ?? 34; k.biome = o.biome ?? 'forest'; k.mist = o.mist ?? 0.6; k.steepRock = o.rock ?? true; k.hill(0, -34, 100, h, o.steep ?? 1.15); k.hill(-88, 30, 55, h * 0.4); k.hill(92, 0, 60, h * 0.5); k.rough(3.4, 0.03); k.flat(0, -34, o.topR ?? 15); k.flat(0, 78, 12, Math.max(0.3, k.ground(0, 78))); k.start = { x: 0, z: 78, r: 180 };
   const p: XZ[] = [[0, 78], [-5, 62], [12, 47], [16, 32], [2, 18], [-12, 4], [-9, -9], [0, -17], [0, -25]]; k.disc(0, -34, (o.topR ?? 15) * 0.86, 'stone'); k.disc(0, 78, 8, 'stone'); k.disc(15, 38, 5, 'stone'); N.trail(k, p, 3.4);
-  if (o.mid) k.on(23, 37, -60, () => o.mid!(k), 1, 6); if (o.top) k.on(0, -36, 0, () => o.top!(k)); N.boulders(k, o.rocks ?? 26, 24, 120, 1, 4.2); trees(k, o.veg ?? [['pine', 60], ['round', 34], ['bush', 60]], 12, 128); people(k, o.folk ?? 'nui', [[3, 71], [5, -24]]); put(k, s, [[-3, 72], [14, 36], [0, -21.5], [9, -30], [-9, -28]]);
+  if (o.mid) k.on(23, 37, -60, () => o.mid!(k), 1, 6); if (o.top) k.on(0, -36, 0, () => o.top!(k)); k.later.push(() => { N.boulders(k, o.rocks ?? 26, 24, 120, 1, 4.2); trees(k, o.veg ?? [['pine', 60], ['round', 34], ['bush', 60]], 12, 128); }); people(k, o.folk ?? 'nui', [[3, 71], [5, -24]]); put(k, s, [[-3, 72], [14, 36], [0, -21.5], [9, -30], [-9, -28]]);
 }
 export interface FallOpt { w?: number; h?: number; tiers?: number; split?: number; veg?: [Plant, number][]; folk?: Folk; karst?: boolean; color?: number; wide?: number; raft?: boolean; biome?: Biome }
 export function falls(k: Kit, s: Spots, o: FallOpt = {}) {

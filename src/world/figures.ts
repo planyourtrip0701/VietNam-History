@@ -12,6 +12,7 @@ const POSE: Record<string, Pose> = {
   point: { ...REST, ruA: [-0.4, -0.05, 0.9], rlA: [-0.12, 0.2, 1], rth: [-0.1, -1, 0.22], rsh: [-0.02, -1, -0.06] }, wave: { ...REST, ruA: [-0.75, 0.35, 0.25], rlA: [-0.12, 1, 0.16] },
   sit: { ua: [0.22, -0.95, 0.2], la: [-0.05, -0.32, 0.95], th: [0.2, -0.06, 1], sh: [0.02, -1, 0.02], y: 0.5 }, horse: { ua: [0.2, -0.9, 0.35], la: [-0.3, -0.05, 0.95], th: [0.72, -0.5, 0.5], sh: [0.02, -1, -0.12], y: 0 },
   thien: { ua: [0.36, -0.95, 0.1], la: [-0.72, -0.2, 0.66], th: [0.78, -0.1, 0.62], sh: [-0.95, -0.06, 0.12], rth: [-0.78, -0.02, 0.62], rsh: [0.95, 0.04, 0.2], y: 0.1 },
+  nam: { ...REST, ua: [0.1, -1, 0.04], la: [-0.02, -1, 0.1], ruA: [-0.62, 0.4, 0.5], rlA: [0.62, 0.7, -0.3], th: [-0.02, -1, 0], sh: [-0.02, -1, 0], rth: [0.02, -1, 0], rsh: [0.02, -1, 0] },
   sinh: { ...REST, ua: [0.4, -0.95, 0.2], la: [-0.5, 0.2, 0.8], ruA: [-0.35, -0.9, 0.25], rlA: [0.25, 0.75, 0.6], th: [0, -1, 0], sh: [0, -1, 0] },
 };
 const O = (f: boolean, style: Outfit['style'], hat: Outfit['hat'], body?: Outfit['body']): Outfit => ({ id: 'tuong', name: '', note: '', region: '', f, style, hat, body, top: 0, bottom: 0, trim: 0, npc: true });
@@ -53,8 +54,8 @@ function person(id: string, pose: string, low: boolean): THREE.BufferGeometry {
 }
 /** Chuyển các tượng người thành hình khối của Kit để dùng chung vật liệu đá, đồng với công trình. */
 export function bakeFigures(kit: Kit) {
-  const people = kit.figures.filter((f) => f.kind === 'person'), k = kit as unknown as { stack: THREE.Matrix4[] };
-  for (const f of people) { const g = person(f.id, f.pose, f.h < 1.4 || people.length > 6).clone().scale(f.h, f.h, f.h); k.stack.push(f.m.clone()); kit.add(f.mat, f.color, g); k.stack.pop(); }
+  const people = kit.figures.filter((f) => f.kind === 'person'), k = kit as unknown as { stack: THREE.Matrix4[]; isFine: boolean };
+  for (const f of people) { const g = person(f.id, f.pose, f.near || f.h < 1.4 || (people.length > 6 && f.h < 2.4)).clone().scale(f.h, f.h, f.h); k.stack.push(f.m.clone()); k.isFine = !!f.near; kit.add(f.mat, f.color, g); k.isFine = false; k.stack.pop(); }
 }
 /** Linh thú đá (voi, ngựa, trâu, chó) tạc theo mô hình thật; mô hình tải xong mới dựng. */
 export async function animalFigures(kit: Kit, url: string): Promise<Kit | null> {

@@ -66,12 +66,12 @@ export function roof(k: Kit, w: number, d: number, h: number, o: RoofOpt = {}) {
 export function plinth(k: Kit, w: number, d: number, h: number, o: { color?: number; mat?: Mat; steps?: number; back?: boolean; sides?: boolean } = {}) {
   const mat = o.mat ?? 'stone', color = o.color ?? C.stone;
   k.box(mat, color, w, h + 1.4, d, 0, -1.4, 0); k.box(mat, 0xd0ccc0, w + 0.24, 0.14, d + 0.24, 0, h - 0.14, 0);
-  k.floor(w, d, h);
+  k.floor(w, d, h); if (h > 0.5) k.solid(w, d, h - 0.02); // thềm cao hơn một bậc chân: chặn chui xuống dưới nền
   if (h > 0.3) k.fine(() => { for (const s of [-1, 1]) { const n = Math.round(w / 1.5); for (let i = 1; i < n; i++) k.box(mat, 0x6d6a60, 0.018, h - 0.16, 0.02, (i / n - 0.5) * w, 0, (s * d) / 2); k.box(mat, 0xbcb8ac, w + 0.16, 0.1, 0.14, 0, 0, (s * (d + 0.08)) / 2); const m = Math.round(d / 1.5); for (let i = 1; i < m; i++) k.box(mat, 0x6d6a60, 0.02, h - 0.16, 0.018, (s * w) / 2, 0, (i / m - 0.5) * d); } });
   const sw = o.steps ?? Math.min(w * 0.5, 7);
   if (sw > 0) {
     const dd = k.stairs(sw, h, d / 2, 0, color, mat);
-    for (const s of [-1, 1]) k.box(mat, color, 0.3, h * 0.75, dd * 0.9, s * (sw / 2 + 0.15), 0, d / 2 + dd * 0.45);
+    for (const s of [-1, 1]) { k.box(mat, color, 0.3, h * 0.75, dd * 0.9, s * (sw / 2 + 0.15), 0, d / 2 + dd * 0.45); if (h > 0.5) k.solid(0.3, dd * 0.9, h * 0.75, s * (sw / 2 + 0.15), d / 2 + dd * 0.45); }
     if (h > 0.5) for (const s of [-1, 1]) k.fine(() => { const x = s * (sw / 2 + 0.15); k.slab(mat, 0xc4c0b4, [[0, h + 0.05], [dd * 0.25, h + 0.02], [dd * 0.55, h * 0.72], [dd * 0.82, h * 0.42], [dd * 1.02, h * 0.42], [dd * 1.1, h * 0.16], [dd * 1.06, 0], [0, 0]].map(([a, b]): [number, number] => [-a, b]), 0.36, x, 0, d / 2, [], { ry: 90 }); k.cyl(mat, 0xb4b0a4, h * 0.2, h * 0.2, 0.4, x, h * 0.2, d / 2 + dd * 0.92, 14, { rz: 90 }); if (w > 14 && h > 0.6) D.dragon(k, [[x, h + 0.1, d / 2 + 0.05], [x, h * 1.02 + 0.12, d / 2 + dd * 0.25], [x, h * 0.72 + 0.1, d / 2 + dd * 0.5], [x, h * 0.62 + 0.14, d / 2 + dd * 0.75], [x, h * 0.72 + 0.2, d / 2 + dd * 0.95]], 0.1, { mat, color: 0xbab6a9, legs: false }); });
     if (o.back) k.at(0, 0, 0, 180, () => k.stairs(sw, h, d / 2, 0, color, mat));
     if (o.sides) for (const s of [90, -90]) k.at(0, 0, 0, s, () => k.stairs(Math.min(sw, d * 0.5), h, w / 2, 0, color, mat));

@@ -44,6 +44,8 @@ src/
   data/    provinces.ts (34 tỉnh thành), sites/*.ts (địa điểm theo vùng)
   kit/     bộ dựng cảnh thuần dữ liệu, không cần trình duyệt
            kit.ts (nguyên khối, địa hình, va chạm) · arch.ts (kiến trúc) · nature.ts (thiên nhiên)
+           chua.ts (bộ phận chùa: toà gỗ, ống muống, hành lang, gác chuông, tháp, tượng) ·
+           chua-bac.ts, chua-nui.ts, chua-nam.ts, chua-khmer.ts (từng ngôi chùa theo mặt bằng riêng)
            landmarks.ts (công trình riêng) · presets.ts (mẫu cảnh: chùa, bãi biển, núi, hang…)
            detail.ts (gờ chỉ, chạm khắc, đồ vật) · dress.ts (bày đồ vật theo loại địa điểm)
   world/   biến Kit thành cảnh three.js: realize, plants, env, character, player, path, site
@@ -123,7 +125,7 @@ Các script Python cần `numpy`, `pillow`, `shapely`, `pyshp`.
 ## Giới hạn cần biết
 
 - Đây là bộ chọn lọc 369 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
-- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; nhiều chùa, bãi biển, làng bản dùng chung mẫu cảnh.
+- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; nhiều bãi biển, làng bản dùng chung mẫu cảnh. Chùa dựng riêng từng ngôi theo tư liệu công khai; nội thất và khoảng cách giữa các toà có chỗ phục dựng theo lối chùa cùng vùng, không phải bản đo vẽ.
 - Không dùng ảnh hay dữ liệu của Google Maps vì điều khoản sử dụng không cho phép.
 - Năm và số liệu được so tự động với bài Wikipedia ở những nơi có bài, phần lệch đã xem lại bằng tay. Các câu không chứa số và những nơi chưa có bài thì chưa kiểm. Một số nơi mới thêm chỉ biết tọa độ tới cấp xã, có ghi rõ trên thẻ. Cần rà soát trước khi dùng cho giảng dạy hoặc xuất bản.
 - Đường ranh giới tỉnh là gần đúng, không có giá trị pháp lý.

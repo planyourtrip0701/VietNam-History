@@ -28,7 +28,7 @@ export interface ScanRef { id: string; x: number; y: number; z: number; r: numbe
 export interface Npc { x: number; y: number; z: number; r: number; outfit: string; act: 'idle' | 'wave' | 'sit'; auto?: 0 | 1 | 2 }
 export interface Fall { m: THREE.Matrix4; w: number; h: number }
 /** Tượng người hoặc linh thú, tạc từ mẫu cơ thể thật; `realize.ts` nướng dáng rồi phủ đá, đồng, gỗ sơn. */
-export interface Figure { m: THREE.Matrix4; kind: 'person' | 'animal'; id: string; pose: string; mat: Mat; color: number; h: number }
+export interface Figure { m: THREE.Matrix4; kind: 'person' | 'animal'; id: string; pose: string; mat: Mat; color: number; h: number; /** Đặt trong `fine`: chỉ vẽ khi lại gần. */ near?: boolean }
 export interface Lamp { x: number; y: number; z: number; color: number; power: number; /** Chỉ thắp ban đêm. */ night?: boolean }
 export type PaveOp =
   | { t: 'rect'; x: number; z: number; w: number; d: number; r: number; s: Pave }
@@ -87,6 +87,8 @@ export class Kit {
   backdrop = true;
   private stack = [new THREE.Matrix4()];
 
+  /** Việc hoãn tới lúc dựng xong, ví dụ rải cây khi đã biết hết lối đi và nền nhà. */
+  later: (() => void)[] = [];
   constructor(id: string) { this.id = id; this.rand = rng(hash(id)); }
 
   // ---------- hệ toạ độ ----------
@@ -96,6 +98,8 @@ export class Kit {
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), _q.setFromEuler(_e.set(0, r * D, 0)), sc);
     this.stack.push(m.premultiply(this.m)); fn(); this.stack.pop();
   }
+  /** Nghiêng hình khối quanh trục z cục bộ (độ), chỉ dùng cho hình vẽ, không đặt `solid` hay `floor` bên trong. */
+  nghieng(deg: number, fn: () => void) { this.stack.push(new THREE.Matrix4().makeRotationZ(deg * D).premultiply(this.m)); fn(); this.stack.pop(); }
   /** Đặt lên mặt đất tại (x, z) rồi san phẳng nền xung quanh nếu có `flat`. */
   on(x: number, z: number, r: number, fn: () => void, s: number | V3 = 1, flat = 0) {
     if (flat) this.flat(x, z, flat);
@@ -168,7 +172,7 @@ export class Kit {
     this.addBox(mat, color, w, h, L, m);
   }
   /** Tượng cao `h` m, đứng tại gốc toạ độ hiện tại, mặt quay về +z. */
-  figure(kind: Figure['kind'], id: string, h: number, o: { pose?: string; mat?: Mat; color?: number } = {}) { this.figures.push({ m: this.m.clone(), kind, id, h, pose: o.pose ?? 'stand', mat: o.mat ?? 'stone', color: o.color ?? 0xb9b4a6 }); }
+  figure(kind: Figure['kind'], id: string, h: number, o: { pose?: string; mat?: Mat; color?: number } = {}) { this.figures.push({ m: this.m.clone(), kind, id, h, pose: o.pose ?? 'stand', mat: o.mat ?? 'stone', color: o.color ?? 0xb9b4a6, near: this.isFine }); }
   private local(x: number, y: number, z: number, o?: PartOpt) {
     return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler((o?.rx ?? 0) * D, (o?.ry ?? 0) * D, (o?.rz ?? 0) * D)), new THREE.Vector3(1, 1, 1));
   }
@@ -355,6 +359,7 @@ export class Kit {
   }
   /** Gọi sau khi dựng xong: đặt người và điểm tham quan không ghi độ cao lên mặt sàn cao nhất tại chỗ. */
   settle(site?: { name: string; kind: string }): this {
+    for (const f of this.later.splice(0)) f();
     if (site && !this.theme) this.theme = ({ chua: 'den', den: 'den', 'lang-tam': 'lich-su', 'thap-cham': 'lich-su', thanh: 'lich-su', 'chien-tranh': 'lich-su', 'nha-tho': 'pho', 'bien-dao': 'bien', 'thien-nhien': 'nui', cau: 'pho' } as Record<string, Theme>)[site.kind] ?? (this.biome === 'city' ? 'pho' : site.kind === 'pho-lang' ? 'lang' : 'lich-su');
     dress(this, site?.name); this.groves(); this.slopes();
     for (const s of [...this.spots, ...this.npcs]) { if (!s.auto) continue; if (s.auto === 2) s.y = this.ground(s.x, s.z); for (const f of this.floors) { const dx = s.x - f.x, dz = s.z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; s.y = Math.max(s.y, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } s.auto = 0; }
