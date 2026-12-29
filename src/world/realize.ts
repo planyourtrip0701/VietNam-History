@@ -142,10 +142,10 @@ export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants:
   // -------- nền
   const [lA, lB, far0] = BIOME[kit.biome], shore = kit.water === 'sea' ? 1 : kit.water === 'local' ? 0.6 : 0, mA = GR.mean[lA] ?? new THREE.Color(0.1, 0.13, 0.05), mB = GR.mean[lB] ?? mA, mS = GR.mean[LAYER.beach] ?? mA, farC = lin(far0);
   /** Màu nền gần đúng tại một điểm, dùng để nhuộm cỏ cho khớp mặt đất. */
-  const colorAt = (x: number, z: number, h: number, out: THREE.Color) => { const n = smooth(-0.1, 0.3, fbm(x * 0.05, 1, z * 0.05, 3)); out.copy(mA).lerp(mB, n * 0.6); if (shore) out.lerp(mS, smooth(-0.02, -0.4, h) * shore); return out.multiplyScalar(1.15); };
+  const colorAt = (x: number, z: number, h: number, out: THREE.Color) => { const n = smooth(-0.1, 0.3, fbm(x * 0.05, 1, z * 0.05, 3)); out.copy(mA).lerp(mB, n * 0.6); if (kit.xanh) out.lerp(GR.mean[LAYER.grass] ?? out, smooth(kit.xanh - 0.6, kit.xanh + 1.6, h)); if (shore) out.lerp(mS, smooth(-0.02, -0.4, h) * shore); return out.multiplyScalar(1.15); };
   {
-    const N = 200, S = N + 1, pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color();
-    const push = (x: number, z: number) => { const h = height(x, z); pos.push(x, h, z); const n = fbm(x * 0.03, 2, z * 0.03, 3); c.setRGB(1 + n * 0.3, 1 + n * 0.22, 1 + n * 0.1); col.push(c.r, c.g, c.b); uv.push(x / (2 * INNER) + 0.5, 0.5 - z / (2 * INNER)); };
+    const N = 200, S = N + 1, pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color(), nh = lin(kit.nhuom);
+    const push = (x: number, z: number) => { const h = height(x, z); pos.push(x, h, z); const n = fbm(x * 0.03, 2, z * 0.03, 3); c.setRGB(1 + n * 0.3, 1 + n * 0.22, 1 + n * 0.1); if (kit.nhuom !== 0xffffff) c.multiply(nh); col.push(c.r, c.g, c.b); uv.push(x / (2 * INNER) + 0.5, 0.5 - z / (2 * INNER)); };
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) push((i / N - 0.5) * 2 * INNER, (j / N - 0.5) * 2 * INNER);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * S + i; idx.push(a, a + S, a + 1, a + 1, a + S, a + S + 1); }
     if (!kit.cave) {
@@ -158,15 +158,16 @@ export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants:
     const map = groundCanvas(kit, q.tex), ids = paveIds(kit); own.push(g, map, ids); if (bd?.sat) own.push(bd.sat);
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: 1 }); own.push(m);
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uGC: { value: GR.c }, uGN: { value: GR.n }, uId: { value: ids }, uSat: { value: bd?.sat ?? null }, uL: { value: new THREE.Vector4(lA, lB, shore, bd?.sat && kit.backdrop ? 1 : 0) }, uF: { value: farC }, uN: { value: new THREE.Vector2(Math.cos(kit.north * D2), Math.sin(kit.north * D2)) }, uK: { value: new THREE.Vector3(kit.steepRock ? 1 : 0, bd ? 10 / bd.size : 0, kit.backdrop ? 1 : 0) } });
+      Object.assign(s.uniforms, { uGC: { value: GR.c }, uGN: { value: GR.n }, uId: { value: ids }, uSat: { value: bd?.sat ?? null }, uL: { value: new THREE.Vector4(lA, lB, shore, bd?.sat && kit.backdrop ? 1 : 0) }, uF: { value: farC }, uN: { value: new THREE.Vector2(Math.cos(kit.north * D2), Math.sin(kit.north * D2)) }, uX: { value: kit.xanh || 1e4 }, uK: { value: new THREE.Vector3(kit.steepRock ? 1 : 0, bd ? 10 / bd.size : 0, kit.backdrop ? 1 : 0) } });
       s.vertexShader = 'varying vec3 vWp;varying vec3 vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=position;vWn=normal;');
-      s.fragmentShader = `varying vec3 vWp;varying vec3 vWn;uniform sampler2DArray uGC,uGN;uniform sampler2D uId,uSat;uniform vec4 uL;uniform vec2 uN;uniform vec3 uF,uK;const float LS[14]=float[14](${LSIZE.map((v) => v.toFixed(2)).join()});const vec3 LG[14]=vec3[14](${LGAIN.map((v) => `vec3(${v.map((q) => q.toFixed(2)).join()})`).join()});${NOISE2}
+      s.fragmentShader = `varying vec3 vWp;varying vec3 vWn;uniform sampler2DArray uGC,uGN;uniform sampler2D uId,uSat;uniform vec4 uL;uniform vec2 uN;uniform vec3 uF,uK;uniform float uX;const float LS[14]=float[14](${LSIZE.map((v) => v.toFixed(2)).join()});const vec3 LG[14]=vec3[14](${LGAIN.map((v) => `vec3(${v.map((q) => q.toFixed(2)).join()})`).join()});${NOISE2}
 vec2 lp(float l,vec2 p){return p/LS[int(l)];}
 vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
 ` + s.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', `
  vec2 P=vWp.xz;float D=length(P);vec3 wn=normalize(vWn);float mac=ns(P*.07)*.55+ns(P*.31)*.45,brk=smoothstep(.38,.62,ns(P*.42+9.));
  vec3 cA=mix(texture(uGC,vec3(lp(uL.x,P),uL.x)).rgb,texture(uGC,vec3(lp(uL.x,rt(P)),uL.x)).rgb,brk),cB=texture(uGC,vec3(lp(uL.y,rt(P)),uL.y)).rgb*LG[int(uL.y)];cA*=LG[int(uL.x)];
  float wB=smoothstep(.46,.66,mac+(dot(cB,vec3(.33))-dot(cA,vec3(.33)))*1.2)*.85;vec3 gc=mix(cA,cB,wB)*vColor.rgb;
+ if(uX<999.){float gx=smoothstep(uX-.6,uX+1.6,vWp.y+(mac-.5)*3.);gc=mix(gc,mix(texture(uGC,vec3(lp(0.,P),0.)).rgb*LG[0],texture(uGC,vec3(lp(1.,rt(P)),1.)).rgb*LG[1],smoothstep(.35,.65,mac))*vColor.rgb,gx);}
  float st=smoothstep(uK.x>.5?.86:.8,uK.x>.5?.62:.55,wn.y+(mac-.5)*.12);vec2 rp=abs(wn.x)>abs(wn.z)?vWp.zy:vWp.xy;vec2 rq=vec2(rp.x*.83-rp.y*.56,rp.x*.56+rp.y*.83);float ra=smoothstep(.36,.64,ns(rp*.13+3.)*.6+ns(rp*.41)*.4),rb=ns(vec2(rp.x*.035,vWp.y*.3+ns(rp*.05)*3.)),rv=ns(vec2(rp.x*.45,vWp.y*.05));
  // Vách đá: hai cỡ ảnh xoay lệch để không lộ ô lặp, thêm tầng đá, vệt nước và mảng rêu.
  vec3 rk=mix(texture(uGC,vec3(lp(4.,rp),4.)).rgb,texture(uGC,vec3(lp(4.,rq*.37)+.43,4.)).rgb,ra)*LG[4]*mix(.62,1.18,rb)*mix(.7,1.08,rv);rk=mix(rk,rk*vec3(.62,.8,.42),smoothstep(.5,.75,ns(rp*.09+21.))*.7);gc=mix(gc,rk,st);
@@ -222,7 +223,7 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
   // -------- cảnh xa: rừng / làng / phố
   if (kit.backdrop && !kit.cave) distant(kit, height, group, own, bd);
   // -------- mặt nạ cỏ
-  const G = 280, mask = new Uint8Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = i - G / 2 + 0.5, z = j - G / 2 + 0.5; if (kit.grassy > 0 && !(kit.hang && kit.hang.at(x, z).o < 0 && kit.hang.toi(x, z) + (kit.hang.lo.length ? 0 : 1) > 0.1) && height(x, z) > -0.12 && kit.field?.h(x, z) == null && (kit.biome !== 'sand' || Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2.1) * Math.cos(z * 0.17 + Math.sin(x * 0.09) * 1.7) > 0.72) && !kit.paved(x, z, 0.35)) mask[j * G + i] = 1; }
+  const G = 280, mask = new Uint8Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = i - G / 2 + 0.5, z = j - G / 2 + 0.5; if (kit.grassy > 0 && !(kit.hang && kit.hang.at(x, z).o < 0 && kit.hang.toi(x, z) + (kit.hang.lo.length ? 0 : 1) > 0.1) && height(x, z) > -0.12 && kit.field?.h(x, z) == null && (kit.biome !== 'sand' || (kit.xanh > 0 && height(x, z) > kit.xanh + 0.4) || Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2.1) * Math.cos(z * 0.17 + Math.sin(x * 0.09) * 1.7) > 0.72) && !kit.paved(x, z, 0.35)) mask[j * G + i] = 1; }
   for (const b of [...kit.boxes, ...kit.floors]) { const R = Math.hypot(b.hw, b.hd) + 1; for (let z = Math.floor(b.z - R); z <= b.z + R; z++) for (let x = Math.floor(b.x - R); x <= b.x + R; x++) { const dx = x + 0.5 - b.x, dz = z + 0.5 - b.z, i = x + G / 2, j = z + G / 2; if (i >= 0 && j >= 0 && i < G && j < G && Math.abs(dx * b.c - dz * b.s) < b.hw + 0.4 && Math.abs(dx * b.s + dz * b.c) < b.hd + 0.4) mask[j * G + i] = 0; } }
   const grassMask = (x: number, z: number) => { const i = Math.floor(x + G / 2), j = Math.floor(z + G / 2); return i >= 0 && j >= 0 && i < G && j < G && mask[j * G + i] === 1; };
   let clouds: THREE.ShaderMaterial | null = null; if (kit.clouds !== null) { clouds = cloudMaterial(); const cm = clouds, g = new THREE.PlaneGeometry(1700, 1700); g.rotateX(-Math.PI / 2); own.push(g, cm); const o = new THREE.InstancedMesh(g, cm, CLOUDS), m = new THREE.Matrix4(); for (let i = 0; i < CLOUDS; i++) o.setMatrixAt(i, m.makeTranslation(0, kit.clouds + i * 1.15, 0)); o.frustumCulled = false; o.renderOrder = 4; group.add(o); anim.push((t) => { cm.uniforms.t.value = t; }); }
