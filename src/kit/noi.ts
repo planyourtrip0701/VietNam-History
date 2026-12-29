@@ -55,7 +55,7 @@ export function gheNhaTho(k: Kit, n: number, x0: number, w: number, c = 0x5a3620
 
 // ------------------------------------------------------------------ lòng nhà nhiều tầng
 export type Kieu = 'dinh' | 'bao-tang' | 'o' | 'trong' | 'truong' | 'tho';
-export interface LongOpt { kieu?: Kieu | Kieu[]; san?: Mat; sanC?: number; tuongC?: number; bays?: number; ten?: string; cot?: boolean; thang?: boolean; b?: number; bai?: (k: Kit, tang: number, w: number, d: number, h: number) => void }
+export interface LongOpt { kieu?: Kieu | Kieu[]; san?: Mat; sanC?: number; tuongC?: number; bays?: number; /** Số tầng bên trong nếu khác mặt ngoài (sảnh thông tầng). */ tang?: number; ten?: string; cot?: boolean; thang?: boolean; b?: number; bai?: (k: Kit, tang: number, w: number, d: number, h: number) => void }
 /** Sàn, trần, vách ngăn, cầu thang và đồ đạc bên trong khối nhà w×d cao h, f tầng. Tường ngoài do nơi gọi dựng. Trả về cao độ sàn từng tầng. */
 export function longNha(k: Kit, w: number, h: number, d: number, f: number, o: LongOpt = {}): number[] {
   const b = o.b ?? 0.52, fh = h / f, W = w - 0.7, Dp = d - 0.7, y = Array.from({ length: f }, (_, i) => (i ? fh * i : b)), sw = 1.7, L = Math.min(fh * 1.55, W * 0.52), co = f > 1 && W >= 6.6 && Dp >= 4 && o.thang !== false && fh * 1.05 < L, zs = -Dp / 2 + sw / 2, sc = o.sanC ?? 0xb98a5c, tc = o.tuongC ?? 0xf2ead6;
@@ -71,7 +71,7 @@ export function longNha(k: Kit, w: number, h: number, d: number, f: number, o: L
   for (let i = 0; i < (co ? f : 1); i++) k.at(0, y[i], 0, 0, () => {
     const H = fh * (i + 1) - y[i] - 0.25, ki = ds[Math.min(i, ds.length - 1)];
     if (o.cot ?? Dp > 11) for (let q = 0, n = Math.max(2, Math.round(W / 5)); q <= n; q++) for (const s of hai) { const x = (q / n - 0.5) * (W - 0.6), z = s * Dp * 0.2; if (z < Zt + 0.3 && co) continue; k.cyl('plaster', 0xf6efdc, 0.2, 0.22, H, x, 0, z, 14); k.box('plaster', 0xe4d9bc, 0.6, 0.25, 0.6, x, H - 0.25, z); k.box('plaster', 0xe4d9bc, 0.56, 0.3, 0.56, x, 0, z); k.post(x, z, 0.24, H); }
-    const gian = W > 22 ? 0.3 : 0; if (gian && ki !== 'trong') for (const s of hai) k.at(s * W * gian, 0, (Zt + Dp / 2) / 2, 90, () => vach(k, Dp / 2 - Zt, H + 0.02, 0.2, 'plaster', tc, [{ x: 0, w: 2, h: Math.min(2.7, H * 0.8) }]));
+    const gian = W > 22 && !o.bai ? 0.3 : 0; if (gian && ki !== 'trong') for (const s of hai) k.at(s * W * gian, 0, (Zt + Dp / 2) / 2, 90, () => vach(k, Dp / 2 - Zt, H + 0.02, 0.2, 'plaster', tc, [{ x: 0, w: 2, h: Math.min(2.7, H * 0.8) }]));
     for (let q = 0, n = Math.max(1, Math.round(W / 9)); q < n; q++) k.at(((q + 0.5) / n - 0.5) * W, 0, (Zt + Dp / 2) / 2, 0, () => (ki === 'dinh' && H > 3.6 && !o.bai ? denChum : denTran)(k, H));
     k.fine(() => { for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { const a = r % 180 ? Dp : W, z = -(r % 180 ? W : Dp) / 2; k.box('wood', 0x7a5236, a, 0.18, 0.05, 0, 0, z + 0.03); k.box('plaster', 0xffffff, a, 0.16, 0.14, 0, H - 0.16, z + 0.07); }); });
     if (o.bai) { o.bai(k, i, W, Dp, H); return; }

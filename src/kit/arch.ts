@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { C, type Kit, type Mat } from './kit.ts';
 import * as D from './detail.ts';
 import * as N from './noi.ts';
+import * as NR from './noi-rieng.ts';
 
 type P3 = [number, number, number];
 
@@ -460,7 +461,7 @@ export const archWin = (w: number, h: number, pointed = false): [number, number]
 export function block(k: Kit, w: number, h: number, d: number, o: { floors?: number; color?: number; trim?: number; bays?: number; arch?: boolean; mat?: Mat; roof?: number | null; roofH?: number; shutter?: number; door?: boolean; win?: number; sides?: boolean; trong?: N.LongOpt } = {}) {
   const f = o.floors ?? 2, c = o.color ?? 0xe6b84e, tr = o.trim ?? 0xf6eedc, n = o.bays ?? Math.max(3, Math.round(w / 3.4)), fh = h / f, mat = o.mat ?? 'plaster';
   const xuyen = d < 5, T = 0.3; k.box('stone', C.stone, w + 0.4, 1.4, d + 0.4, 0, -0.9, 0); if (o.door !== false) k.at((Math.floor(n / 2) - (n - 1) / 2) * (w / n), 0, d / 2, 0, () => { k.box('stone', C.stone, Math.min(3, w / n), 0.3, 0.9, 0, -0.04, 0.5); k.floor(Math.min(3, w / n), 0.9, 0.26, 0.26, 0, 0.5); });
-  N.longNha(k, w, h, d, f, { bays: n, kieu: xuyen ? 'trong' : 'dinh', thang: !xuyen, cot: xuyen ? false : undefined, ten: 'Bên trong', ...o.trong });
+  N.longNha(k, w, h, d, o.trong?.tang ?? f, { bays: n, kieu: xuyen ? 'trong' : 'dinh', thang: !xuyen, cot: xuyen ? false : undefined, ten: 'Bên trong', ...o.trong });
   const face = (len: number, m: number, z: number, front: boolean) => {
     const blind = o.sides === false && !front, mm = Math.floor(m / 2), ww0 = Math.min(1.5, (len / m) * 0.5), los: N.Lo[] = []; if (!blind) for (let i = 0; i < f; i++) for (let j = 0; j < m; j++) { const mid = (front || (xuyen && len === w)) && o.door !== false && i === 0 && j === mm; los.push({ x: (j - (m - 1) / 2) * (len / m), w: mid ? Math.max(1.4, ww0) : ww0, h: fh * (mid ? 0.68 : 0.62), y: mid ? 0 : fh * i + fh * 0.16, vom: o.arch === false ? undefined : 'tron' }); }
     N.vach(k, len - (len === w ? 0 : T * 2), h, T, mat, c, los, { z: z - T / 2, lot: mat === 'wood' ? undefined : [o.trong?.tuongC ?? 0xf6ecdc, -1] }); if (blind) return;
@@ -520,10 +521,10 @@ export function church(k: Kit, w = 16, len = 34, h = 12, o: { towers?: 1 | 2; th
 }
 export function cross(k: Kit, x: number, y: number, z: number, h: number, mat: Mat = 'metal', c = 0xe8dfc8) { k.box(mat, c, h * 0.09, h, h * 0.09, x, y, z); k.box(mat, c, h * 0.56, h * 0.09, h * 0.09, x, y + h * 0.62, z); }
 export function lighthouse(k: Kit, h = 22, o: { color?: number; bands?: number; n?: number; mat?: Mat; r?: number } = {}) {
-  const r = o.r ?? h * 0.12, n = o.n ?? 20, m = o.mat ?? 'plaster'; k.cyl('stone', C.stone, r * 1.7, r * 1.8, 1.8, 0, -0.8, 0, n); k.post(0, 0, r * 1.2, h);
-  const b = 6; for (let i = 0; i < b; i++) k.cyl(m, o.bands && i % 2 ? o.bands : o.color ?? C.white, r * (1 - (i + 1) * 0.055), r * (1 - i * 0.055), h / b, 0, 1 + (i * h) / b, 0, n);
-  for (let i = 0; i < 4; i++) k.box('glass', 0x2f3f46, 0.5, 1, 0.3, 0, 3 + i * h * 0.21, r * (0.95 - i * 0.075)); k.box('wood', 0x5a3822, 1.2, 2.3, 0.4, 0, 1, r * 0.97);
-  k.at(0, h + 1, 0, 0, () => { k.cyl(m, C.white, r * 1.05, r * 0.7, 0.5, 0, 0, 0, n); k.ring(14, r, () => k.cyl('metal', 0x333333, 0.03, 0.03, 1, 0, 0.5, 0, 5)); k.cyl('metal', 0x333333, r, r, 0.05, 0, 1.45, 0, n); k.cyl('glass', 0xbfe4ea, r * 0.55, r * 0.55, 1.9, 0, 0.5, 0, 12); k.cyl('glow', 0xfff0b0, r * 0.25, r * 0.25, 1.2, 0, 0.8, 0, 10); k.cyl('metal', 0xa8281c, 0.05, r * 0.72, 1.2, 0, 2.4, 0, 16); }); k.stairs(2, 1, r * 1.7);
+  const r = o.r ?? h * 0.12, n = o.n ?? 20, m = o.mat ?? 'plaster'; k.cyl('stone', C.stone, r * 1.7, r * 1.8, 1.8, 0, -0.8, 0, n); for (const a of [0, 30, 60]) k.at(0, 0, 0, a, () => k.floor(r * 2.45, r * 2.45, 1));
+  k.at(0, 1, 0, 0, () => NR.thapXoan(k, r, r * 0.67, h, { mat: m, c: o.color ?? C.white, bang: o.bands || undefined, n, t: Math.min(0.32, r * 0.13), top: r * 1.05, lan: false, ten: 'Hải đăng' })); for (let i = 0; i < 14; i++) k.at(0, h + 1, 0, i * 25.7, () => k.solid(r * 0.5, 0.12, 1.2, 0, r));
+  for (let i = 0; i < 4; i++) k.box('glass', 0x2f3f46, 0.5, 1, 0.3, 0, 3 + i * h * 0.21, r * (0.95 - i * 0.075));
+  k.at(0, h + 1, 0, 0, () => { k.lathe(m, C.white, [[r * 0.67, -0.6], [r * 1.05, -0.1], [r * 1.05, 0.05]], n); k.ring(14, r, () => k.cyl('metal', 0x333333, 0.03, 0.03, 1, 0, 0, 0, 5)); k.add('metal', 0x333333, new THREE.TorusGeometry(r, 0.03, 6, 32), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 1, 0)); k.ring(8, r * 0.72, () => k.box('metal', 0x333333, 0.06, 2.4, 0.06)); k.cyl('metal', 0x7a7a76, 0.16, 0.2, 1.3, 0, 0, 0, 12); k.lathe('glow', 0xfff0b0, [[0, 1.3], [0.3, 1.35], [0.4, 1.7], [0.3, 2.05], [0, 2.1]], 14); k.cyl('metal', 0xa8281c, 0.05, r * 0.72, 1.2, 0, 2.4, 0, 16); }); k.stairs(2, 1, r * 1.7);
 }
 export function turbine(k: Kit, x: number, z: number, h = 34, r = 30, speed = 1) {
   k.at(x, 0, z, r, () => { k.cyl('smooth', 0xf4f5f3, 0.55, 1.1, h, 0, -5, 0, 16); k.cyl('stone', C.concrete, 2.4, 2.8, 6, 0, -5, 0, 16); k.post(0, 0, 2.6, 8); k.box('smooth', 0xeef0ee, 1.4, 1.4, 3.6, 0, h - 5.6, 0); k.move('spin', 0, h - 4.9, 2.1, 0, (q) => { q.ball('smooth', 0xeef0ee, 0.75); for (let i = 0; i < 3; i++) q.add('smooth', 0xf6f7f5, blade(h * 0.42, i * 120)); }, speed); });
