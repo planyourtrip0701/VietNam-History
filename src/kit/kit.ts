@@ -319,7 +319,7 @@ export class Kit {
     for (let i = this.paves.length - 1; i >= 0; i--) {
       const o = this.paves[i];
       if (o.t === 'circle') { if (Math.hypot(x - o.x, z - o.z) < o.rad + pad) return o.s; }
-      else if (o.t === 'path') { if (polyDist(o.p, x, z) < o.w / 2 + pad) return o.s; }
+      else if (o.t === 'path') { if (nearPoly(o.p, x, z, o.w / 2 + pad)) return o.s; }
       else { const c = Math.cos(o.r * D), s = Math.sin(o.r * D), dx = x - o.x, dz = z - o.z; if (Math.abs(dx * c - dz * s) < o.w / 2 + pad && Math.abs(dx * s + dz * c) < o.d / 2 + pad) return o.s; }
     }
     return null;
@@ -412,6 +412,21 @@ export class Kit {
   }
 }
 
+const HOP = 8, hop = new WeakMap<[number, number][], Float64Array>();
+/** Có cách đường gấp khúc dưới `r` không: khung bao từng cụm tám đoạn loại sớm phần ở xa. Đường không được sửa sau khi đã đặt. */
+function nearPoly(p: [number, number][], x: number, z: number, r: number): boolean {
+  let b = hop.get(p);
+  if (!b) {
+    const n = Math.max(0, Math.ceil((p.length - 1) / HOP)); b = new Float64Array(n * 4);
+    for (let c = 0; c < n; c++) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = c * HOP; i <= Math.min(p.length - 1, (c + 1) * HOP); i++) { x0 = Math.min(x0, p[i][0]); x1 = Math.max(x1, p[i][0]); z0 = Math.min(z0, p[i][1]); z1 = Math.max(z1, p[i][1]); } b.set([x0, x1, z0, z1], c * 4); }
+    hop.set(p, b);
+  }
+  for (let c = 0; c * 4 < b.length; c++) {
+    if (x < b[c * 4] - r || x > b[c * 4 + 1] + r || z < b[c * 4 + 2] - r || z > b[c * 4 + 3] + r) continue;
+    for (let i = c * HOP; i < Math.min(p.length - 1, (c + 1) * HOP); i++) { const ax = p[i][0], az = p[i][1], dx = p[i + 1][0] - ax, dz = p[i + 1][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), ex = x - ax - dx * t, ez = z - az - dz * t; if (ex * ex + ez * ez < r * r) return true; }
+  }
+  return false;
+}
 export function polyDist(p: [number, number][], x: number, z: number): number {
   let best = Infinity;
   for (let i = 0; i < p.length - 1; i++) {

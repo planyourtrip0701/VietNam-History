@@ -33,8 +33,10 @@ npm run typecheck && npm test
 | Space | Nhảy |
 | Kéo chuột hoặc vuốt | Xoay góc nhìn |
 | Cuộn chuột hoặc chụm hai ngón | Phóng to, thu nhỏ |
+| V hoặc nút hình con mắt | Nhìn bằng mắt nhân vật, tiện khi vào trong nhà |
+| Đứng yên trong buồng thang máy | Lên hoặc xuống tầng (Landmark 81, Bitexco) |
 
-Trong cảnh còn có danh sách điểm tham quan để đi nhanh, chế độ tự dẫn tham quan, đổi buổi trong ngày, đổi trang phục và nhạc nền.
+Trong cảnh còn có danh sách điểm tham quan để đi nhanh, danh sách phòng "Vào bên trong", chế độ tự dẫn tham quan, đổi buổi trong ngày, đổi trang phục và nhạc nền.
 
 ## Cấu trúc
 
@@ -46,6 +48,8 @@ src/
            kit.ts (nguyên khối, địa hình, va chạm) · arch.ts (kiến trúc) · nature.ts (thiên nhiên)
            chua.ts (bộ phận chùa: toà gỗ, ống muống, hành lang, gác chuông, tháp, tượng) ·
            chua-bac.ts, chua-nui.ts, chua-nam.ts, chua-khmer.ts (từng ngôi chùa theo mặt bằng riêng)
+           noi.ts, noi-rieng.ts (nội thất: tường có cửa, cầu thang, đồ thờ, trưng bày, tháp rỗng, thang máy) ·
+           hanoi.ts, hanoi-pho.ts (từng di tích Hà Nội) · hang.ts (hang rỗng khoét trong núi) · hang-dong.ts (từng hang)
            hue.ts (bộ phận cung điện, lăng Huế) · hue-canh.ts, hue-khac.ts (từng di tích Huế)
            landmarks.ts (công trình riêng) · presets.ts (mẫu cảnh: chùa, bãi biển, núi, hang…)
            detail.ts (gờ chỉ, chạm khắc, đồ vật) · dress.ts (bày đồ vật theo loại địa điểm)
@@ -59,7 +63,9 @@ tests/     dữ liệu, va chạm, và đi bộ thử ở mọi địa điểm
 
 Một địa điểm là một hàm nhận `Kit` rồi đặt khối, địa hình, cây, người. `Kit` không phụ thuộc WebGL nên test dựng được cả 371 cảnh trong Node, dùng đúng mô hình va chạm của game để tìm đường từ điểm xuất phát tới từng điểm tham quan.
 
-Chi tiết nhỏ đặt trong `k.fine(() => …)`: chúng vào các ô 32 m riêng, chỉ vẽ khi camera ở gần (62 m ở mức Cao, 40 m ở mức Vừa, 18 m ở mức Thấp) và không được chứa vật cản hay gọi `k.rand`. Tượng người, thú dùng `k.figure(…)`.
+Chi tiết nhỏ đặt trong `k.fine(() => …)`: chúng vào các ô 32 m riêng, chỉ vẽ khi camera ở gần (62 m ở mức Cao, 40 m ở mức Vừa, 18 m ở mức Thấp) và không được chứa vật cản hay gọi `k.rand`. Tượng người, thú dùng `k.figure(…)`. Đồ đạc khuất sau tường nhà dân bọc thêm `k.indoor(…)` để chỉ vẽ khi tới sát.
+
+Mỗi gian vào được khai bằng `k.room(…)`. Test đi bộ kiểm tra từ điểm xuất phát có lối đi thật tới từng điểm tham quan và từng phòng.
 
 ## Thêm địa điểm
 
@@ -126,7 +132,9 @@ Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình
 ## Giới hạn cần biết
 
 - Đây là bộ chọn lọc 371 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
-- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; nhiều bãi biển, làng bản dùng chung mẫu cảnh. Chùa và di tích Huế dựng riêng từng nơi theo tư liệu công khai; nội thất và khoảng cách giữa các toà có chỗ phục x bản đo vẽ.
+- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; nhiều bãi biển, làng bản dùng chung mẫu cảnh. Chùa, di tích Huế, di tích Hà Nội và mười một hang động dựng riêng từng nơi theo tư liệu công khai; nội thất và khoảng cách giữa các toà có chỗ phục x bản đo vẽ.
+- Hang động rút ngắn chiều dài, nhũ đá đặt theo mô tả chứ không theo bản đo. Sơn Đoòng thay đoạn đu dây bằng dốc đi bộ và hạ thấp trần.
+- Tháp chuông nhà thờ, tháp mộ, tượng và đài đặc ngoài đời thì trong mô hình cũng không vào được. Đồ đạc trong nhà là phục dựng.
 - Không dùng ảnh hay dữ liệu của Google Maps vì điều khoản sử dụng không cho phép.
 - Năm và số liệu được so tự động với bài Wikipedia ở những nơi có bài, phần lệch đã xem lại bằng tay. Các câu không chứa số và những nơi chưa có bài thì chưa kiểm. Một số nơi mới thêm chỉ biết tọa độ tới cấp xã, có ghi rõ trên thẻ. Cần rà soát trước khi dùng cho giảng dạy hoặc xuất bản.
 - Đường ranh giới tỉnh là gần đúng, không có giá trị pháp lý.
