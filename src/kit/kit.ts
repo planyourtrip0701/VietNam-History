@@ -59,7 +59,7 @@ export class Kit {
   readonly rand: Rng;
   buckets = new Map<Mat, Bucket>();
   /** Chi tiết chỉ thấy khi lại gần, gộp theo ô 32 m để cảnh xa không phải vẽ. */
-  near = new Map<string, { mat: Mat; x: number; z: number; b: Bucket }>(); private isFine = false;
+  near = new Map<string, { mat: Mat; x: number; z: number; /** Nửa cạnh ô và phần tầm nhìn được dùng. */ half: number; k: number; b: Bucket }>(); private isFine = false; private isIn = false;
   /** Tắt khi chỉ cần kiểm tra va chạm, đường đi. */
   static detail = true;
   figures: Figure[] = []; theme: Theme | null = null;
@@ -125,8 +125,8 @@ export class Kit {
   private bucket(mat: Mat): Bucket {
     let b: Bucket | undefined;
     if (this.isFine) {
-      const e = this.m.elements, cx = Math.floor(e[12] / 32), cz = Math.floor(e[14] / 32), key = `${mat}|${cx}|${cz}`; let q = this.near.get(key);
-      if (!q) this.near.set(key, (q = { mat, x: cx * 32 + 16, z: cz * 32 + 16, b: { pos: [], nor: [], uv: [], col: [] } })); b = q.b;
+      const e = this.m.elements, S = this.isIn ? 12 : 32, cx = Math.floor(e[12] / S), cz = Math.floor(e[14] / S), key = `${mat}|${cx}|${cz}${this.isIn ? '|i' : ''}`; let q = this.near.get(key);
+      if (!q) this.near.set(key, (q = { mat, x: (cx + 0.5) * S, z: (cz + 0.5) * S, half: S / 2, k: this.isIn ? 0.3 : 1, b: { pos: [], nor: [], uv: [], col: [] } })); b = q.b;
     } else { b = this.buckets.get(mat); if (!b) this.buckets.set(mat, (b = { pos: [], nor: [], uv: [], col: [] })); }
     return b;
   }
@@ -171,6 +171,8 @@ export class Kit {
   }
   /** Phần chi tiết nhỏ. Bên trong không được đặt vật cản, đèn hay gọi `rand`, để tắt đi vẫn ra đúng cảnh cũ. */
   fine(fn: () => void) { if (!Kit.detail) return; const o = this.isFine; this.isFine = true; fn(); this.isFine = o; }
+  /** Đồ đạc sau tường nhà dân: chỉ hiện khi tới gần cửa, vì từ xa không nhìn thấy. */
+  indoor(fn: () => void) { const o = this.isIn; this.isIn = true; fn(); this.isIn = o; }
   /** Thanh hộp nối hai điểm. */
   beam(mat: Mat, color: number, a: V3, b: V3, w: number, h = w) {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B), m = new THREE.Matrix4().lookAt(B, A, Math.abs(B.y - A.y) > L * 0.98 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)); m.setPosition(A.add(B).multiplyScalar(0.5));
@@ -249,6 +251,11 @@ export class Kit {
     const f = this.frame(), p = this.world(x, y, z), t = this.world(tx, y, tz);
     this.rooms.push({ x: p[0], z: p[2], hw: (w / 2) * f.sx, hd: (d / 2) * f.sz, c: f.c, s: f.s, y0: p[1], y1: p[1] + h * f.sy, name, tx: t[0], tz: t[2] });
   }
+  /** Thang máy: đứng trong buồng ở độ cao này thì sang độ cao kia. */
+  lifts: { x: number; z: number; r: number; y0: number; y1: number }[] = [];
+  thangMay(x: number, z: number, y0: number, y1: number, r = 0.95) { const a = this.world(x, y0, z), b = this.world(x, y1, z); this.lifts.push({ x: a[0], z: a[2], r, y0: a[1], y1: b[1] }); }
+  /** Độ cao đầu kia nếu đang đứng trong buồng thang máy. */
+  liftAt(x: number, y: number, z: number): number | null { for (const l of this.lifts) if (Math.hypot(x - l.x, z - l.z) < l.r) { if (Math.abs(y - l.y0) < 0.7) return l.y1; if (Math.abs(y - l.y1) < 0.7) return l.y0; } return null; }
   roomAt(x: number, y: number, z: number): Room | null { for (const r of this.rooms) { if (y < r.y0 - 0.6 || y > r.y1) continue; const dx = x - r.x, dz = z - r.z; if (Math.abs(dx * r.c - dz * r.s) < r.hw && Math.abs(dx * r.s + dz * r.c) < r.hd) return r; } return null; }
   private o4: { n: number; m: Map<number, { boxes: Box[]; posts: Kit['posts']; floors: Floor[] }> } | null = null;
   /** Vật cản và sàn quanh một điểm (ô 4 m), giữ nguyên thứ tự khai báo nên kết quả va chạm không đổi. */

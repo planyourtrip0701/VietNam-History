@@ -11,6 +11,8 @@ export const walkPart = (part: number, of: number) => {
     const k = new Kit(s.id); s.build(k); k.settle(s); nearCheck(k, s.name); expect(k.spots.length).toBeGreaterThanOrEqual(3);
     const cache = new Map<number, number>(), height = (x: number, z: number) => { const a = Math.round(x * 4), c = Math.round(z * 4), key = a * 4096 + c; let v = cache.get(key); if (v === undefined) { v = k.ground(a / 4, c / 4); cache.set(key, v); } return v; };
     const b = new Body(k, height); b.spawn(k.start.x, k.start.z, k.start.y); expect(b.free(b.x, b.z, b.y), 'điểm xuất phát').toBe(true); expect(Math.hypot(b.x - k.start.x, b.z - k.start.z)).toBeLessThan(1.5);
-    let from: [number, number, number] = [b.x, b.y, b.z]; for (const p of k.spots) { const r = findPath(b, p.x, p.z, { from, y: p.y, budget: 160000 }); expect(r.ok, `không đi tới được "${p.name}" (còn cách ${r.near.toFixed(1)} m)`).toBe(true); from = r.pts.at(-1) ?? from; }
-  }, 20000);
+    let from: [number, number, number] = [b.x, b.y, b.z]; for (const p of k.spots) { let r = findPath(b, p.x, p.z, { from, y: p.y, budget: 160000 }); if (!r.ok) r = findPath(b, p.x, p.z, { from, y: p.y, g: 0.55, budget: 400000 }); /* cầu thang trong nhà lọt lưới 1,1 m, ứng dụng cũng đổi lưới */ expect(r.ok, `không đi tới được "${p.name}" (còn cách ${r.near.toFixed(1)} m)`).toBe(true); from = r.pts.at(-1) ?? from; }
+    // nhìn thấy cửa là phải vào được: mọi phòng đều có lối đi thật từ điểm xuất phát
+    const st: [number, number, number] = [b.x, b.y, b.z]; for (const q of k.rooms) { if (Math.hypot(q.tx, q.tz) > k.radius - 4) continue; let near = 0; const ok = [1.1, 0.7, 0.5, 0.4].some((g) => { const r = findPath(b, q.tx, q.tz, { from: st, y: q.y0, reach: 2.2, g, budget: 600000 }); near = r.near; return r.ok; }); expect(ok, `không vào được phòng "${q.name}" (còn cách ${near.toFixed(1)} m)`).toBe(true); }
+  }, 40000);
 };

@@ -16,6 +16,7 @@ export function* pathSteps(b: Body, tx: number, tz: number, o: PathOpt = {}): Ge
   while (q.length && used < budget) {
     if (++turn % 24 === 0) { [b.x, b.y, b.z, b.vy, b.grounded] = keep; yield; keep = [b.x, b.y, b.z, b.vy, b.grounded]; }
     const i = pop(), n = nodes[i], [x, y, z] = n.p, d = H(x, z); if (d < bd) { bd = d; best = i; } if (d < reach && (o.y === undefined || Math.abs(y - o.y) < 1.9)) { ok = true; best = i; break; } if (n.g > seen.get(key(x, y, z))! + 1e-6) continue;
+    const ly = b.kit.lifts.length ? b.kit.liftAt(x, y, z) : null; if (ly !== null) { const k = key(x, ly, z), g = n.g + 5, old = seen.get(k); if (old === undefined || old > g) { seen.set(k, g); nodes.push({ p: [x, ly + 0.03, z], g, up: i }); put(g + 1.6 * H(x, z) + (o.y === undefined ? 0 : 2.5 * Math.max(0, Math.abs(ly - o.y) - 1.9)), nodes.length - 1); } }
     for (let a = 0; a < 8; a++) {
       const dg = a & 1, dx = Math.round(Math.sin(a * 0.7854)) * G, dz = Math.round(Math.cos(a * 0.7854)) * G, c = dg ? G * 1.414 : G, kn = seen.get(key(x + dx, b.support(x + dx, z + dz, y), z + dz)); if (kn !== undefined && kn <= n.g + c) continue; used++;
       b.x = x; b.y = y; b.z = z; b.vy = 0; b.grounded = true; for (let e = 0; e < 4; e++) b.move(dx / 4, dz / 4, 0.1); /* chia bước để độ cao hạ xuống giữa chừng như khi đi thật */ if (Math.hypot(b.x - x - dx, b.z - z - dz) > G * 0.64) continue; if (o.avoid?.some((v) => Math.hypot(v[0] - b.x, v[1] - b.z) < 0.95)) continue;

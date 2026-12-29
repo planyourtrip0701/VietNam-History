@@ -106,9 +106,9 @@ ${m === 'stone' || m === 'plaster' ? ' /* Bỏ mảng ố lớn của ảnh (th�
 const pack = <T extends Int8Array | Uint16Array>(a: number[], T: new (n: number) => T, k: number, s: number) => { const n = a.length / 3, o = new T(n * s); for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) o[i * s + j] = Math.max(-k, Math.min(k, Math.round(a[i * 3 + j] * k))); o[i * s + 3] = k; } return o; };
 /** Các ô chi tiết gần; hàm trả về bật tắt theo khoảng cách tới camera. */
 export function nearCells(kit: Kit, group: THREE.Group) {
-  const l: { o: THREE.Object3D; x: number; z: number }[] = [];
-  for (const c of kit.near.values()) { const g = buckets(new Map([[c.mat, c.b]])); g.children.forEach((o) => { o.castShadow = false; }); g.visible = false; group.add(g); l.push({ o: g, x: c.x, z: c.z }); }
-  return (x: number, z: number, r: number) => { for (const c of l) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 16; c.o.visible = c.o.visible ? d < r + 6 : d < r; } };
+  const l: { o: THREE.Object3D; x: number; z: number; half: number; k: number }[] = [];
+  for (const c of kit.near.values()) { const g = buckets(new Map([[c.mat, c.b]])); g.children.forEach((o) => { o.castShadow = false; }); g.visible = false; group.add(g); l.push({ o: g, x: c.x, z: c.z, half: c.half, k: c.k }); }
+  return (x: number, z: number, r: number) => { for (const c of l) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - c.half, q = r * c.k; c.o.visible = c.o.visible ? d < q + 6 * c.k : d < q; } };
 }
 export function buckets(b: Map<Mat, Bucket>): THREE.Group {
   const g = new THREE.Group();

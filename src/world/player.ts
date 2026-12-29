@@ -31,6 +31,12 @@ export class Body {
       for (const p of g.posts) { if (this.y + STEP * 0.8 > p.y1 || this.y + 1.5 < p.y0) continue; const dx = this.x - p.x, dz = this.z - p.z, d = Math.hypot(dx, dz), q = p.r + R - d; if (q > 0) { const s = d || 1; this.x += ((dx || 1) / s) * q; this.z += (dz / s) * q; } }
     }
   }
+  private doi = 0; private xong = false;
+  /** Buồng thang máy: đứng yên trong buồng đủ một nhịp thì đổi tầng; phải bước ra mới đi tiếp được. */
+  lift(dt: number, still: boolean): boolean {
+    const y = this.kit.lifts.length ? this.kit.liftAt(this.x, this.y, this.z) : null; if (y === null) { this.doi = 0; this.xong = false; return false; } if (this.xong || !still) return false;
+    this.doi += dt; if (this.doi < 0.9) return false; this.doi = 0; this.xong = true; this.y = y + 0.05; this.vy = 0; this.grounded = true; return true;
+  }
   /** Di chuyển mong muốn (mét) trong khoảng dt; trả về quãng đường thật. */
   move(mx: number, mz: number, dt: number): number {
     const ox = this.x, oz = this.z, n = Math.max(1, Math.ceil(Math.hypot(mx, mz) / 0.25));
