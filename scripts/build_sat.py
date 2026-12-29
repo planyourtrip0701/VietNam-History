@@ -3,6 +3,7 @@
 
     python3 scripts/build_sat.py --sites /tmp/sites.json --cache <thư mục tạm>
 """
+import base64, io
 import argparse, concurrent.futures as cf, io, json, math, pathlib, time, urllib.request
 import numpy as np
 from PIL import Image
@@ -45,11 +46,12 @@ def main():
         m = json.loads((OUT.parent / "vietnam-dem.json").read_text()); w, h = 1024, 2048; lon = m["west"] + (np.arange(w) + 0.5) / w * (m["cols"] - 1) * m["step"]; lat = m["north"] - (np.arange(h) + 0.5) / h * (m["rows"] - 1) * m["step"]
         if not (OUT / "vietnam.jpg").exists(): Image.fromarray(grade(grid(a.cache, *np.meshgrid(lon, lat), 8, ex))).save(OUT / "vietnam.jpg", quality=80)
         S = json.loads(a.sites.read_text())
-        for i, s in enumerate(S):
-            f = OUT / f"{s['id']}.jpg"
-            if f.exists(): continue
-            la = s["lat"] + gy / 110574; lo = s["lon"] + gx / (111320 * math.cos(math.radians(s["lat"]))); Image.fromarray(grade(grid(a.cache, lo, la, 12, ex))).save(f, quality=72)
-            if i % 20 == 0: print(i, flush=True)
+        for prov in sorted({s["prov"] for s in S}):  # gộp theo tỉnh, ảnh JPEG dạng base64
+            f = OUT / f"{prov}.json"; o = json.loads(f.read_text()) if f.exists() else {}
+            for s in S:
+                if s["prov"] != prov or s["id"] in o: continue
+                la = s["lat"] + gy / 110574; lo = s["lon"] + gx / (111320 * math.cos(math.radians(s["lat"]))); q = io.BytesIO(); Image.fromarray(grade(grid(a.cache, lo, la, 12, ex))).save(q, "JPEG", quality=72); o[s["id"]] = base64.b64encode(q.getvalue()).decode()
+            f.write_text(json.dumps(o, separators=(",", ":"))); print(prov, len(o), flush=True)
     print("xong", len(S))
 
 

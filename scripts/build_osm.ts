@@ -39,7 +39,7 @@ for (const f of readdirSync(src)) {
   for (const q of tr) { const [x, z] = inv(q); if (Math.hypot(x, z) < 195 && !taken(x, z) && plan.t.length < 500) plan.t.push(d10(x), d10(z)); }
   for (const p of wd) plan.w.push(p.map(inv).flatMap((q) => [d10(Math.max(-260, Math.min(260, q[0]))), d10(Math.max(-260, Math.min(260, q[1])))]));
   plan.b.sort((a, b) => Math.hypot(a[2], a[3]) - Math.hypot(b[2], b[3])); if (plan.b.length > 260) plan.b.length = 260; if (plan.b.length < 3 && plan.r.length < 2) continue;
-  writeFileSync(`public/data/osm/${id}.json`, JSON.stringify(plan)); index.push(id); done++; nb += plan.b.length; if (only.length || process.env.V) console.log(id, 'xoay', plan.a, 'nhà', plan.b.length, 'đường', plan.r.length, 'cây', plan.t.length / 2);
+  { const f = `public/data/osm/${s.prov}.json`, o = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}; o[id] = plan; writeFileSync(f, JSON.stringify(o)); } index.push(id); done++; nb += plan.b.length; if (only.length || process.env.V) console.log(id, 'xoay', plan.a, 'nhà', plan.b.length, 'đường', plan.r.length, 'cây', plan.t.length / 2);
 }
 if (!only.length) writeFileSync('public/data/osm/index.json', JSON.stringify(index.sort())); else if (existsSync('public/data/osm/index.json')) { const o = new Set<string>(JSON.parse(readFileSync('public/data/osm/index.json', 'utf8'))); index.forEach((i) => o.add(i)); writeFileSync('public/data/osm/index.json', JSON.stringify([...o].sort())); }
 console.log(done, 'địa điểm có mặt bằng thật,', nb, 'nhà /', SITES.length);

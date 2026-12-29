@@ -29,10 +29,10 @@ describe('dữ liệu cảnh', () => {
   it('mặt bằng thật dựng được và không chặn điểm xuất phát', () => {
     const ids: string[] = json('osm/index.json'); expect(ids.length).toBeGreaterThan(200);
     for (const id of ids) expect(SITES.some((s) => s.id === id), id).toBe(true);
-    for (const id of ids.slice(0, 40)) { const { k } = build(id); applyOsm(k, json(`osm/${id}.json`)); k.settle(); expect(k.blocked(k.start.x, k.start.z, 0.35), id).toBeFalsy(); }
+    for (const id of ids.slice(0, 40)) { const { k } = build(id); applyOsm(k, json(`osm/${build(id).s.prov}.json`)[id]); k.settle(); expect(k.blocked(k.start.x, k.start.z, 0.35), id).toBeFalsy(); }
   }, 60000);
   it('mọi địa điểm có ảnh vệ tinh; bản quét có đủ tệp', () => {
-    for (const s of SITES) if (!existsSync(`${D}sat/${s.id}.jpg`)) expect(['truong-sa', 'hoang-sa']).toContain(s.id);
+    const sat = Object.assign({}, ...[...new Set(SITES.map((s) => s.prov))].map((p) => json(`sat/${p}.json`))); for (const s of SITES) expect(sat[s.id]?.length, s.id).toBeGreaterThan(1000);
     const n = new Set<string>(); for (const s of SITES) { const { k } = build(s.id); for (const q of k.scans) n.add(q.id); } expect(n.size).toBe(7);
     for (const id of n) for (const f of ['.json', '_0.jpg', '_1.jpg']) expect(existsSync(`${D}scan/${id}${f}`), id + f).toBe(true);
   }, 60000);
