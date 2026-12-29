@@ -338,6 +338,7 @@ export interface StatueOpt { pose?: 'stand' | 'sit' | 'point' | 'horse' | 'wave'
 /** Tượng tạc theo cơ thể người thật, cao tổng cộng `h`. */
 export function statue(k: Kit, h: number, o: StatueOpt = {}) {
   const mat = o.mat ?? 'stone', color = o.color ?? 0xb9b4a6, p = o.pose ?? 'stand', id = o.hat === 'mu' ? 'quan' : o.hat === 'non' ? 'dan' : o.hat === 'linh' ? 'linh' : o.hat === 'hair' ? 'nu' : p === 'robe' ? 'quan' : 'nam', m = { mat, color };
+  if (p === 'robe' && h >= 4.2) return void quanLon(k, h, color, mat, o.hat !== 'hair');
   if (p === 'horse') { const u = h / 2.35; k.figure('animal', 'ngua', u * 1.62, m); k.at(0, u * 1.2, u * 0.06, 0, () => k.figure('person', id, u * 1.12, { ...m, pose: 'horse' })); k.box(mat, color, u * 0.46, u * 0.05, u * 0.55, 0, u * 1.2, 0); if (o.spear) k.cyl(mat, color, u * 0.02, u * 0.02, u * 2.3, u * 0.42, u * 0.6, u * 0.45, 6); return; }
   if (p === 'sit') { // ngồi ngai chạm rồng
     k.at(0, 0, h * 0.06, 0, () => k.figure('person', id, h, { ...m, pose: 'sit' })); k.box(mat, color, h * 0.5, h * 0.3, h * 0.36, 0, 0, -h * 0.16); k.box(mat, color, h * 0.46, h * 0.5, h * 0.05, 0, h * 0.3, -h * 0.33); for (const s of [-1, 1]) k.tube(mat, color, [[s * h * 0.23, h * 0.72, -h * 0.33], [s * h * 0.27, h * 0.56, -h * 0.18], [s * h * 0.27, h * 0.5, h * 0.02], [s * h * 0.28, h * 0.56, h * 0.1]], h * 0.026, 6); return; }
@@ -347,9 +348,67 @@ export function statue(k: Kit, h: number, o: StatueOpt = {}) {
   if (o.child) k.at(u * 0.02, u * 0.92, u * 0.22, 0, () => k.figure('person', 'be', h * 0.36, { ...m, pose: 'sit' }));
   if (o.flag) k.flag(u * 0.4, u * 1.95, u * 0.1, u);
 }
+/** Tượng đài quan tướng mặc áo bào cỡ lớn: áo giao lĩnh nhiều nếp, tay áo thụng, đai ngọc, râu dài, mũ cánh chuồn; tay trái tựa đốc kiếm, tay phải cầm cuộn hịch. */
+function quanLon(k: Kit, h: number, c: number, mat: Mat, mu: boolean) {
+  k.at(0, 0, 0, 0, () => {
+    const W: [number, number, number][] = [[0, 0.21, 0.165], [0.1, 0.19, 0.15], [0.3, 0.158, 0.125], [0.5, 0.135, 0.105], [0.57, 0.128, 0.1], [0.68, 0.148, 0.106], [0.76, 0.15, 0.095], [0.795, 0.118, 0.078], [0.82, 0.06, 0.055], [0.86, 0.043, 0.045]];
+    const at = (y: number): [number, number] => { let i = 0; while (i < W.length - 2 && y > W[i + 1][0]) i++; const [a, w0, d0] = W[i], [b, w1, d1] = W[i + 1], u = Math.min(1, Math.max(0, (y - a) / (b - a))), t = u * u * (3 - 2 * u); return [w0 + (w1 - w0) * t, d0 + (d1 - d0) * t]; };
+    k.box(mat, c, 0.52, 0.03, 0.42, 0, 0, 0); for (const e of [-1, 1]) k.ball(mat, c, 0.055, e * 0.07, 0.05, 0.155, 0.6, 12);
+    k.sheet(mat, c, 72, 44, (u, v) => { const a = u * 6.2832 + Math.PI, y = 0.03 + v * 0.83, [w, d] = at(y), s = Math.sin(a), q = Math.cos(a), ha = Math.max(0, 1 - y / 0.56), n = ha ** 0.7 * (0.013 * Math.sin(a * 13 + y * 3) + 0.006 * Math.sin(a * 29 + 1)) + (y > 0.6 && y < 0.8 ? 0.0035 * Math.sin((y * 1.5 + Math.abs(s) * 0.5) * 80) : 0); return [s * (w + n), y, q * (d + n)]; }, [4, 6]);
+    // Tà trước, dải đai, đai ngọc, cổ giao lĩnh, vạt vai
+    const mt = (y: number) => at(y)[1] + 0.006; k.sheet(mat, c, 10, 16, (u, v) => { const y = 0.56 - v * 0.47; return [(u - 0.5) * (0.075 + v * 0.03), y, mt(y) + 0.012 + 0.004 * Math.sin(u * 19)]; }, [0.5, 3]);
+    k.sheet(mat, c, 40, 2, (u, v) => { const a = u * 6.2832 + Math.PI, y = 0.565 + v * 0.035, [w, d] = at(y); return [Math.sin(a) * (w + 0.012), y, Math.cos(a) * (d + 0.012)]; }, [4, 0.3]); for (let i = -3; i <= 3; i++) { const a = i * 0.3, [w, d] = at(0.58); k.box(mat, c, 0.026, 0.026, 0.012, Math.sin(a) * (w + 0.014), 0.57, Math.cos(a) * (d + 0.014), { ry: i * 17 }); }
+    for (const e of [-1, 1]) k.tube(mat, c, [[e * 0.05, 0.82, 0.035], [e * 0.045, 0.78, 0.078], [0, 0.7, 0.112], [-e * 0.05, 0.62, 0.108]], 0.0085, 6);
+    // Tay áo thụng rủ xuống, bàn tay, kiếm và cuộn hịch
+    for (const e of [-1, 1]) {
+      const p: [number, number, number][] = e > 0 ? [[0.13, 0.765, 0], [0.185, 0.67, 0.005], [0.2, 0.59, 0.05], [0.165, 0.565, 0.13]] : [[0.13, 0.765, 0], [0.19, 0.68, 0.01], [0.185, 0.615, 0.08], [0.12, 0.655, 0.15]], R = [0.05, 0.056, 0.056, 0.05];
+      k.ball(mat, c, 0.055, e * 0.125, 0.757, 0, 0.9, 14);
+      k.sheet(mat, c, 26, 18, (u, v) => { const g = u * 3, i = Math.min(2, Math.floor(g)), t = g - i, L = (j: number) => { const a0 = p[Math.max(0, i - 1)][j], a1 = p[i][j], a2 = p[i + 1][j], a3 = p[Math.min(3, i + 2)][j]; return 0.5 * (2 * a1 + (a2 - a0) * t + (2 * a0 - 5 * a1 + 4 * a2 - a3) * t * t + (3 * a1 - a0 - 3 * a2 + a3) * t * t * t); }, a = v * 6.2832, r = R[i] + (R[i + 1] - R[i]) * t, ru = Math.cos(a) < 0 ? Math.max(0, u - 0.3) * 0.34 : 0; return [e * (L(0) + Math.sin(a) * r * 0.72), L(1) + Math.cos(a) * (r + ru) + 0.004 * Math.sin(u * 40), L(2) - Math.sin(a) * r * 0.3 - ru * 0.35 * Math.max(0, -Math.cos(a))]; }, [2, 1]);
+      k.sheet(mat, c, 26, 18, (u, v) => { const g = u * 3, i = Math.min(2, Math.floor(g)), t = g - i, L = (j: number) => p[i][j] + (p[i + 1][j] - p[i][j]) * t, a = -v * 6.2832, r = (R[i] + (R[i + 1] - R[i]) * t) * 0.96; return [e * (L(0) + Math.sin(a) * r * 0.72), L(1) + Math.cos(a) * r, L(2) - Math.sin(a) * r * 0.3]; }, [2, 1]);
+      const b = p[3]; k.ball(mat, c, 0.03, e * b[0], b[1], b[2] + 0.03, 0.85, 12); for (let j = 0; j < 4; j++) k.tube(mat, c, [[e * (b[0] + 0.012), b[1] + 0.018 - j * 0.012, b[2] + 0.045], [e * (b[0] - 0.012), b[1] + 0.018 - j * 0.012, b[2] + 0.062], [e * (b[0] - 0.026), b[1] + 0.018 - j * 0.012, b[2] + 0.048]], 0.0065, 5);
+    }
+    k.cyl(mat, c, 0.007, 0.007, 0.09, 0.165, 0.53, 0.165, 8); k.box(mat, c, 0.055, 0.014, 0.022, 0.165, 0.52, 0.165); k.box(mat, c, 0.03, 0.47, 0.014, 0.165, 0.04, 0.165); k.cyl(mat, c, 0.016, 0.016, 0.15, -0.12, 0.585, 0.19, 12, { rz: 14 });
+    // Đầu: mặt nghiêm, râu ba chòm, mũ
+    k.at(0, 0.905, 0.008, 0, () => {
+      k.sheet(mat, c, 40, 26, (u, v) => { const a = u * 6.2832 + Math.PI, t = v * Math.PI, s = Math.sin(a), q = Math.cos(a), st = Math.sin(t), y = -Math.cos(t), mui = q > 0 ? 0.011 * Math.exp(-((s / 0.13) ** 2)) * Math.exp(-(((y + 0.1) / 0.2) ** 2)) : 0, hoc = q > 0 ? -0.006 * Math.exp(-(((Math.abs(s) - 0.38) / 0.2) ** 2)) * Math.exp(-(((y - 0.08) / 0.1) ** 2)) : 0, moi = q > 0 ? 0.004 * Math.exp(-((s / 0.2) ** 2)) * (Math.exp(-(((y + 0.44) / 0.05) ** 2)) + Math.exp(-(((y + 0.55) / 0.05) ** 2))) : 0; return [s * st * 0.046 * (y < 0 ? 1 - 0.22 * y * y : 1), y * 0.062, q * (st * 0.052 + mui + hoc + moi)]; }, [1, 0.6]);
+      for (const e of [-1, 1]) { k.ball(mat, c, 0.011, e * 0.047, -0.002, 0, 1.5, 8); k.tube(mat, c, [[e * 0.009, 0.017, 0.053], [e * 0.022, 0.022, 0.049], [e * 0.036, 0.016, 0.037]], 0.0032, 5); k.tube(mat, c, [[e * 0.01, 0.005, 0.051], [e * 0.022, 0.006, 0.047], [e * 0.033, 0.004, 0.038]], 0.0022, 5); k.tube(mat, c, [[e * 0.003, -0.023, 0.056], [e * 0.018, -0.028, 0.05], [e * 0.026, -0.05, 0.044]], 0.0035, 5); }
+      k.sheet(mat, c, 16, 12, (u, v) => { const a = (u - 0.5) * 2.2, w = 0.036 * (1 - v) ** 0.6; return [Math.sin(a) * w, -0.045 - v * 0.09, 0.028 + Math.cos(a) * 0.022 * (1 - v * 0.5) + v * 0.016 + 0.0015 * Math.sin(u * 40)]; }, [0.5, 1]);
+      if (mu) { k.lathe(mat, c, [[0.056, 0.02], [0.058, 0.03], [0.055, 0.052], [0.05, 0.07], [0.03, 0.078], [0, 0.08]], 24); k.ball(mat, c, 0.034, 0, 0.078, -0.016, 1.15, 14); for (const e of [-1, 1]) k.slab(mat, c, [[e * 0.03, 0.03], [e * 0.12, 0.04], [e * 0.135, 0.052], [e * 0.12, 0.062], [e * 0.03, 0.05]].sort(() => 0) as [number, number][], 0.006, 0, 0, -0.045); k.box(mat, c, 0.05, 0.03, 0.01, 0, 0.034, 0.052); } else k.sheet(mat, c, 24, 10, (u, v) => { const a = u * 6.2832 + Math.PI, t = v * 1.5; return [Math.sin(a) * Math.cos(t) * 0.051, 0.018 + Math.sin(t) * 0.052, Math.cos(a) * Math.cos(t) * 0.055 - 0.004]; }, [1, 0.3]);
+    });
+  }, h);
+}
 /** Phật toạ thiền trên toà sen. */
 export function buddha(k: Kit, h: number, color = 0xf0eee6, mat: Mat = 'smooth') {
+  if (h >= 4) return void phatLon(k, h, color, mat);
   k.at(0, 0, 0, 0, () => { lotusBase(k, 0.72, 0.28, color, mat); k.at(0, 0.27, -0.08, 0, () => k.figure('person', 'phat', 1.48, { pose: 'thien', mat, color })); }, h / 1.75);
+}
+/** Đại tượng ngồi kiết già: toà sen, đùi xếp bằng, cà sa vắt vai trái có nếp, tay kết định ấn, tóc xoắn ốc, nhục kháo. Cao tổng h, tính cả toà sen. */
+function phatLon(k: Kit, h: number, c: number, mat: Mat) {
+  const sm = (a: number, b: number, t: number) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+  // Thân tính theo đơn vị: đỉnh nhục kháo ở y = 1
+  const than = () => {
+    // Đùi và gối: khối bầu dục dẹt, hai gối nhô ra, vạt áo phủ giữa
+    k.sheet(mat, c, 56, 14, (u, v) => { const a = u * 6.2832 + Math.PI, t = v * Math.PI * 0.5, s = Math.sin(a), d = Math.cos(a), r = Math.max(0, Math.cos(t)), goi = Math.abs(s) ** 1.5, nep = 0.006 * Math.sin(a * 26 + v * 9) * sm(0, 0.4, d) * (1 - v); return [s * (0.4 + nep) * r ** 0.55, 0.01 + Math.sin(t) * (0.15 - 0.03 * goi) + 0.012 * Math.sin(d * 9) * (1 - goi) * r, (d > 0 ? 0.265 * (1 - 0.16 * goi) : 0.2) * d * r ** 0.6 + 0.03]; }, [6, 2]);
+    // Cẳng chân gác chéo, bàn chân ngửa trên đùi
+    for (const e of [-1, 1]) { k.sheet(mat, c, 26, 12, (u, v) => { const t = u, a = v * 6.2832, x = e * (0.36 - t * 0.5), y = 0.075 + (e > 0 ? 0.05 : 0.02) + 0.02 * Math.sin(t * 3), z = 0.17 + 0.1 * Math.sin(t * Math.PI), r = 0.066 * (1 - t * 0.35) * Math.sqrt(Math.max(0.02, 1 - (2 * t - 1) ** 8)), q = e > 0 ? -a : a; return [x, y + Math.cos(q) * r, z + Math.sin(q) * r]; }, [2, 1]); }
+    // Mình: tiết diện bầu dục, eo thon, ngực nở, vai xuôi
+    const W: [number, number, number][] = [[0.08, 0.215, 0.155], [0.18, 0.178, 0.135], [0.26, 0.165, 0.122], [0.36, 0.188, 0.126], [0.46, 0.216, 0.128], [0.54, 0.232, 0.118], [0.595, 0.214, 0.1], [0.63, 0.14, 0.082], [0.655, 0.074, 0.064], [0.73, 0.054, 0.055]];
+    const at = (y: number): [number, number] => { let i = 0; while (i < W.length - 2 && y > W[i + 1][0]) i++; const [a, w0, d0] = W[i], [b, w1, d1] = W[i + 1], t = sm(a, b, y); return [w0 + (w1 - w0) * t, d0 + (d1 - d0) * t]; };
+    k.sheet(mat, c, 48, 34, (u, v) => { const a = u * 6.2832 + Math.PI, y = 0.08 + v * 0.65, [w, d] = at(y), s = Math.sin(a), q = Math.cos(a), cheo = y * 1.9 + s * 0.52, phu = sm(0.84, 0.9, cheo + (s > 0 ? 0.36 : 0)), n = q > -0.4 ? 0.0052 * Math.sin(cheo * 62) * (0.35 + 0.65 * phu) * (1 - sm(0.56, 0.64, y)) : 0, nguc = q > 0 ? 0.012 * Math.exp(-(((Math.abs(s) - 0.42) / 0.2) ** 2)) * Math.exp(-(((y - 0.47) / 0.06) ** 2)) : 0; return [s * (w + n), y, q * (d + n + nguc)]; }, [4, 3]);
+    // Viền cà sa vắt từ sườn phải lên vai trái và vạt thả sau
+    const vien: P3[] = []; for (let i = 0; i <= 16; i++) { const t = i / 16, y = 0.27 + t * 0.335, [w, d] = at(y), s = -0.93 + t * 1.6; vien.push([s * w * 1.02, y, Math.sqrt(Math.max(0, 1 - Math.min(1, s * s))) * d * 1.06 + 0.006]); } for (const o of [0, 0.02, 0.04]) k.tube(mat, c, vien.map(([x, y, z]): P3 => [x + o * 0.4, y - o, z + 0.004]), 0.0075, 6);
+    // Hai tay xuôi, tay áo rủ, bàn tay chồng nhau trong lòng
+    for (const e of [-1, 1]) { k.ball(mat, c, 0.064, e * 0.2, 0.556, -0.004, 0.95, 18); const p: P3[] = [[0.17, 0.585, -0.004], [0.262, 0.48, -0.01], [0.285, 0.36, 0.0], [0.285, 0.265, 0.045], [0.22, 0.215, 0.13], [0.13, 0.195, 0.195], [0.04, 0.187, 0.222]], R = [0.04, 0.066, 0.059, 0.055, 0.05, 0.036, 0.024], n = p.length - 1; k.sheet(mat, c, 36, 14, (u, v) => { const f = u * n, i = Math.min(n - 1, Math.floor(f)), t = f - i, L = (j: number) => { const a0 = p[Math.max(0, i - 1)][j], a1 = p[i][j], a2 = p[i + 1][j], a3 = p[Math.min(n, i + 2)][j]; return 0.5 * (2 * a1 + (a2 - a0) * t + (2 * a0 - 5 * a1 + 4 * a2 - a3) * t * t + (3 * a1 - a0 - 3 * a2 + a3) * t * t * t); }, T = (j: number) => { const m0 = (p[i + 1][j] - p[Math.max(0, i - 1)][j]) * (i ? 0.5 : 1), m1 = (p[Math.min(n, i + 2)][j] - p[i][j]) * (i < n - 1 ? 0.5 : 1); return m0 + (m1 - m0) * t; }, a = v * 6.2832 * -e, r = (R[i] + (R[i + 1] - R[i]) * t) * (1 + 0.05 * Math.sin(u * 60) * (u > 0.12 && u < 0.85 ? 1 : 0)), dx = T(0), dy = T(1), dz = T(2), l = Math.hypot(dx, dy, dz), hx = -dy / l, hy = dx / l, m = Math.hypot(hx, hy) || 1; const ux = hx / m, uy = hy / m, vx = (-dz * uy) / l, vy = (dz * ux) / l, vz = (dx * uy - dy * ux) / l; return [e * (L(0) + (ux * Math.cos(a) + vx * Math.sin(a) * e) * r), L(1) + (uy * Math.cos(a) + vy * Math.sin(a) * e) * r, L(2) + vz * Math.sin(a) * e * r]; }, [3, 1]); k.at(e * 0.012, 0.18 + (e > 0 ? 0.018 : 0), 0.225, 0, () => { k.ball(mat, c, 0.055, 0, 0, 0, 0.32, 12); for (let j = 0; j < 4; j++) k.tube(mat, c, [[-e * 0.02, 0, 0.012 + j * 0.012 - 0.02], [-e * 0.095, 0.006, 0.008 + j * 0.013 - 0.02]], 0.0085, 5); k.tube(mat, c, [[e * 0.01, 0.01, 0], [-e * 0.012, 0.05, 0.005]], 0.0085, 5); }); }
+    // Đầu
+    k.at(0, 0.805, 0.012, 0, () => {
+      k.sheet(mat, c, 40, 26, (u, v) => { const a = u * 6.2832 + Math.PI, t = v * Math.PI, s = Math.sin(a), q = Math.cos(a), st = Math.sin(t), y = -Math.cos(t), ham = y < 0 ? 1 - 0.2 * y * y * Math.abs(s) : 1, mui = q > 0 ? 0.017 * Math.exp(-((s / 0.13) ** 2)) * Math.exp(-(((y + 0.12) / 0.2) ** 2)) : 0, mat1 = q > 0 ? -0.008 * Math.exp(-(((Math.abs(s) - 0.38) / 0.2) ** 2)) * Math.exp(-(((y - 0.06) / 0.1) ** 2)) : 0, moi = q > 0 ? 0.006 * Math.exp(-((s / 0.22) ** 2)) * (Math.exp(-(((y + 0.45) / 0.05) ** 2)) + Math.exp(-(((y + 0.56) / 0.05) ** 2))) : 0; return [s * st * 0.082 * ham, y * 0.104, q * (st * 0.09 + mui + mat1 + moi)]; }, [2, 1]);
+      for (const e of [-1, 1]) { k.tube(mat, c, [[e * 0.082, 0.03, 0.0], [e * 0.092, 0.012, -0.002], [e * 0.09, -0.03, 0], [e * 0.086, -0.075, 0.004], [e * 0.08, -0.084, 0.006]], 0.0095, 6); k.tube(mat, c, [[e * 0.012, 0.03, 0.09], [e * 0.034, 0.038, 0.084], [e * 0.056, 0.028, 0.067]], 0.0032, 5); k.tube(mat, c, [[e * 0.013, 0.006, 0.0885], [e * 0.033, 0.0, 0.086], [e * 0.054, 0.007, 0.068]], 0.0036, 5); }
+      // Tóc xoắn ốc và nhục kháo
+      for (let j = 0; j < 9; j++) { const t = 0.12 + j * 0.155, y = Math.cos(t), r = Math.sin(t), n = Math.max(1, Math.round(r * 24)); for (let i = 0; i < n; i++) { const a = ((i + (j % 2) * 0.5) / n) * 6.2832, q = Math.cos(a); if (q > 0.25 && y < 0.55) continue; if (y < 0.02 && q > -0.3) continue; k.ball(mat, c, 0.0128, Math.sin(a) * r * 0.085, y * 0.108, q * r * 0.092, 0.9, 6); } }
+      k.ball(mat, c, 0.036, 0, 0.112, -0.012, 0.95, 12); for (let i = 0; i < 14; i++) { const a = i * 2.4, r = Math.sqrt(i / 14) * 0.034; k.ball(mat, c, 0.0105, Math.sin(a) * r, 0.116 + Math.sqrt(Math.max(0, 0.035 * 0.035 - r * r)), -0.012 + Math.cos(a) * r, 1, 6); } k.ball(mat, c, 0.0055, 0, 0.044, 0.0885, 1, 6);
+    });
+  };
+  const sen = h * 0.15; lotusBase(k, h * 0.42, sen, c, mat); k.at(0, sen, 0, 0, than, (h - sen) / 0.97);
 }
 export function lotusBase(k: Kit, r: number, h: number, color: number, mat: Mat = 'smooth') {
   k.cyl(mat, color, r * 0.86, r * 0.86, h, 0, 0, 0, 20);

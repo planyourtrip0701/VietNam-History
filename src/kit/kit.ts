@@ -380,7 +380,7 @@ export class Kit {
   /** Sườn đồi, sườn núi phủ rừng thay vì cỏ trơn; chừa đồi chè, ruộng bậc thang, đồi cát và lối leo. */
   private slopes() {
     if (this.cave || this.clouds !== null || (this.biome === 'sand' && !this.xanh) || this.water === 'sea' && this.radius < 100 || this.plants.filter((p) => ['tea', 'rice', 'buckwheat'].includes(p.kind)).length > 120) return;
-    const own = this.plants.filter((p) => ['round', 'pine', 'bamboo', 'melaleuca', 'flame'].includes(p.kind)).map((p) => p.kind), S = this.start, y0 = this.ground(S.x, S.z), L = Math.hypot(S.x, S.z) || 1; if (own.length < 4) own.push('round'); const n = this.biome === 'dry' || this.biome === 'rock' ? 260 : this.xanh ? 420 : 620;
+    const own = this.plants.filter((p) => ['round', 'pine', 'bamboo', 'melaleuca', 'flame'].includes(p.kind)).map((p) => p.kind), S = this.start, y0 = this.ground(S.x, S.z), L = Math.hypot(S.x, S.z) || 1; if (own.length < 4) own.push('round'); const n = this.biome === 'dry' || this.biome === 'rock' ? 260 : this.xanh ? 420 : this.plants.length > 220 && this.thoang ? 220 : 620;
     for (let i = 0, t = 0; i < n && t < 5200; t++) {
       const a = this.rand() * 6.283, r = 16 + Math.sqrt(this.rand()) * 134, x = Math.sin(a) * r, z = Math.cos(a) * r, h = this.ground(x, z); if (h < y0 + 2) continue; const sl = Math.hypot(this.ground(x + 1.5, z) - h, this.ground(x, z + 1.5) - h) / 1.5; if (sl < 0.1 || sl > 1.1) continue;
       const side = Math.abs(x * S.z - z * S.x) / L; if ((this.biome === 'dry' && r < 45) || (side < 7 && r < 60 && this.rand() < 0.55) || this.paved(x, z, 2.6) || this.blocked(x, z, 2.4) || this.spots.some((s) => Math.hypot(s.x - x, s.z - z) < 7)) continue;
