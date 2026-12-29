@@ -151,3 +151,8 @@ export function balusters(k: Kit, mat: Mat, color: number, w: number, x: number,
 export function archRing(k: Kit, mat: Mat, color: number, p: [number, number][], z: number, t = 0.32) {
   const c2 = new THREE.Color(color).multiplyScalar(0.82).getHex(); for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [c, d] = p[i + 1], L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / 0.26)); for (let j = 0; j < n; j++) { const u = (j + 0.5) / n, nx = (d - b) / L, ny = -(c - a) / L, s = (a + (c - a) * u) * nx + 1e-3 > 0 || ny > 0 ? 1 : -1; k.box(mat, (i + j) % 2 ? color : c2, L / n - 0.025, t, 0.14, a + (c - a) * u + nx * s * t * 0.5, b + (d - b) * u + ny * s * t * 0.5 - t / 2, z, { rz: (Math.atan2(d - b, c - a) * 180) / Math.PI }); } }
 }
+/** Cánh lá sách: một tấm gấp nếp thay cho từng nan rời, nhìn như nhau mà nhẹ hơn nhiều. */
+export function louvre(k: Kit, color: number, w: number, h: number, x: number, y: number, z: number, n: number) {
+  const P: number[] = [], s = h / n, g = new THREE.BufferGeometry(), quad = (y0: number, z0: number, y1: number, z1: number) => { const a = x - w / 2, b = x + w / 2; P.push(a, y0, z0, b, y0, z0, b, y1, z1, a, y0, z0, b, y1, z1, a, y1, z1); };
+  for (let i = 0; i < n; i++) { const e = y + i * s; quad(e, z + 0.05, e + s * 0.8, z); quad(e + s * 0.8, z, e + s, z + 0.05); } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); k.add('wood', color, g);
+}

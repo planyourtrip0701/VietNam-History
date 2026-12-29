@@ -25,7 +25,13 @@ const barkMat = (b = 'bark') => (mats['b' + b] ??= new THREE.MeshStandardMateria
 const SMALL = new Set<Plant>(['rice', 'reed', 'hedge', 'tea', 'buckwheat', 'lotus']), THIN = new Set<Plant>([...SMALL, 'bush']);
 const geos = new Map<Plant, PlantGeo>(); const geo = (k: Plant) => { let g = geos.get(k); if (!g) { g = plantGeo(k); geos.set(k, g); } return g; };
 
-interface Group { near: THREE.InstancedMesh[]; far: THREE.InstancedMesh[]; m: Float32Array; c: Float32Array; p: Float32Array; n: number; lod: number; cut: number; small: boolean }
+interface Group { near: THREE.InstancedMesh[]; far: THREE.InstancedMesh[]; back: THREE.InstancedMesh[]; m: Float32Array; c: Float32Array; p: Float32Array; n: number; lod: number; cut: number; small: boolean }
+/** Bản cho cây ngoài 58 m: giữ một nửa số thẻ lá, phóng to thẻ còn lại để tán đầy như cũ. */
+export function thinCards(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const I = g.index, P = g.getAttribute('position'); if (!I || I.count % 6 || P.count !== (I.count / 6) * 4) return g; const n = P.count / 4, keep = Math.ceil(n / 2), o = new THREE.BufferGeometry(), ix: number[] = [];
+  for (const [name, a] of Object.entries(g.attributes)) { const s = a.itemSize, out = new Float32Array(keep * 4 * s); for (let i = 0; i < keep; i++) for (let v = 0; v < 4; v++) for (let j = 0; j < s; j++) { let x = a.getComponent(i * 8 + v, j); if (name === 'position') { let c = 0; for (let e = 0; e < 4; e++) c += a.getComponent(i * 8 + e, j) / 4; x = c + (x - c) * 1.4; } out[(i * 4 + v) * s + j] = x; } o.setAttribute(name, new THREE.BufferAttribute(out, s)); }
+  for (let i = 0; i < keep; i++) for (let e = 0; e < 6; e++) ix.push(I.getX(i * 12 + e) - i * 8 + i * 4); o.setIndex(ix); return o;
+}
 /**
  * Toàn bộ cây của cảnh. Mỗi khung hình chỉ vẽ cây trong tầm nhìn, cây xa dùng bản nhẹ,
  * nên số tam giác gần như không đổi dù cảnh có bao nhiêu cây và quay theo hướng nào.
@@ -40,9 +46,10 @@ export class PlantField {
       const g = geo(kind), small = SMALL.has(kind), n = list.length, m = new Float32Array(n * 16), cl = new Float32Array(n * 3), p = new Float32Array(n * 5), ref = g.leaf ?? g.trunk!; ref.computeBoundingSphere(); const R = Math.max(ref.boundingSphere!.radius, g.trunk ? (g.trunk.computeBoundingSphere(), g.trunk.boundingSphere!.radius) : 0);
       list.forEach((v, i) => { const s = v.s; m4.compose(new THREE.Vector3(v.x, v.y, v.z), q.setFromAxisAngle(up, v.r), new THREE.Vector3(s, s * (0.93 + ((v.tint * 13) % 1) * 0.16), s)); m.set(m4.elements, i * 16); const k = 0.8 + ((v.tint * 7) % 1) * 0.36; c.setRGB(k * (1 + (v.tint - 0.5) * 0.22), k, k * (1 - (v.tint - 0.5) * 0.2)); cl.set([c.r, c.g, c.b], i * 3); p.set([v.x, v.y + ref.boundingSphere!.center.y * s, v.z, R * s, s], i * 5); });
       const mk = (e: THREE.BufferGeometry, mat: THREE.Material, tint: boolean, shadow: boolean) => { const o = new THREE.InstancedMesh(e, mat, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (tint) { o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); o.instanceColor.setUsage(THREE.DynamicDrawUsage); } o.castShadow = shadow; o.receiveShadow = true; o.frustumCulled = false; o.count = 0; this.group.add(o); return o; };
-      const near: THREE.InstancedMesh[] = [], far: THREE.InstancedMesh[] = [], lm = leafMat(g.tex, small), sh = !small || kind === 'tea'; if (g.trunk) near.push(mk(g.trunk, barkMat(g.bark), false, true)); if (g.leaf) near.push(mk(g.leaf, lm, true, sh)); const lod = g.farLeaf || g.farTrunk ? 34 : 1e9;
+      const near: THREE.InstancedMesh[] = [], far: THREE.InstancedMesh[] = [], back: THREE.InstancedMesh[] = [], lm = leafMat(g.tex, small), sh = !small || kind === 'tea'; if (g.trunk) near.push(mk(g.trunk, barkMat(g.bark), false, true)); if (g.leaf) near.push(mk(g.leaf, lm, true, sh)); const lod = g.farLeaf || g.farTrunk ? 34 : 1e9;
       if (lod < 1e9) { if (g.trunk) far.push(mk(g.farTrunk ?? g.trunk, barkMat(g.bark), false, false)); if (g.leaf) far.push(mk(g.farLeaf ?? g.leaf, lm, true, true)); }
-      this.gs.push({ near, far, m, c: cl, p, n, lod, cut: small ? (kind === 'rice' || kind === 'reed' ? 75 : 95) : kind === 'bush' ? 420 : 1e9, small });
+      if (!small && kind !== 'bush') { if (g.trunk) back.push(mk(g.farTrunk ?? g.trunk, barkMat(g.bark), false, false)); if (g.leaf) back.push(mk(thinCards(g.farLeaf ?? g.leaf), lm, true, false)); }
+      this.gs.push({ near, far, back, m, c: cl, p, n, lod, cut: small ? (kind === 'rice' || kind === 'reed' ? 75 : 95) : kind === 'bush' ? 420 : 1e9, small });
     }
   }
   /** Rừng và cây xanh trên phần địa hình thật ở xa. */
@@ -55,15 +62,15 @@ export class PlantField {
     this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const a = this.pm.elements, b = this.last.elements; let d = 0; for (let i = 0; i < 16; i++) d += Math.abs(a[i] - b[i]); if (d < 0.02 && !this.fresh) return; this.fresh = false; this.last.copy(this.pm); this.f.setFromProjectionMatrix(this.pm);
     const cx = cam.position.x, cz = cam.position.z;
     for (const g of this.gs) {
-      let nn = 0, nf = 0; const put = (l: THREE.InstancedMesh[], i: number, k: number) => { for (const o of l) { const A = o.instanceMatrix.array, s = i * 16, t = k * 16; for (let j = 0; j < 16; j++) A[t + j] = g.m[s + j]; const C = o.instanceColor; if (C) { C.array[k * 3] = g.c[i * 3]; C.array[k * 3 + 1] = g.c[i * 3 + 1]; C.array[k * 3 + 2] = g.c[i * 3 + 2]; } } };
+      let nn = 0, nf = 0, nb = 0; const put = (l: THREE.InstancedMesh[], i: number, k: number) => { for (const o of l) { const A = o.instanceMatrix.array, s = i * 16, t = k * 16; for (let j = 0; j < 16; j++) A[t + j] = g.m[s + j]; const C = o.instanceColor; if (C) { C.array[k * 3] = g.c[i * 3]; C.array[k * 3 + 1] = g.c[i * 3 + 1]; C.array[k * 3 + 2] = g.c[i * 3 + 2]; } } };
       for (let i = 0; i < g.n; i++) {
         const o = i * 5, x = g.p[o], z = g.p[o + 2], R = g.p[o + 3], dist = Math.hypot(x - cx, z - cz); if (dist > g.cut) continue;
         // Giữ cây quanh nhân vật dù ngoài khung hình để bóng không biến mất đột ngột.
         this.s.center.set(x, g.p[o + 1], z); this.s.radius = R * 1.15; if (!this.f.intersectsSphere(this.s) && (g.small || Math.hypot(x - bx, z - bz) > 26)) continue;
-        if (dist - R * 0.5 > g.lod) put(g.far, i, nf++); else put(g.near, i, nn++);
+        if (g.back.length && dist - R > 58) put(g.back, i, nb++); else if (dist - R * 0.5 > g.lod) put(g.far, i, nf++); else put(g.near, i, nn++);
       }
-      const end = (l: THREE.InstancedMesh[], n: number) => { for (const o of l) { o.count = n; o.visible = n > 0; if (!n) continue; o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, n * 16); o.instanceMatrix.needsUpdate = true; if (o.instanceColor) { o.instanceColor.clearUpdateRanges(); o.instanceColor.addUpdateRange(0, n * 3); o.instanceColor.needsUpdate = true; } } }; end(g.near, nn); end(g.far, nf);
+      const end = (l: THREE.InstancedMesh[], n: number) => { for (const o of l) { o.count = n; o.visible = n > 0; if (!n) continue; o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, n * 16); o.instanceMatrix.needsUpdate = true; if (o.instanceColor) { o.instanceColor.clearUpdateRanges(); o.instanceColor.addUpdateRange(0, n * 3); o.instanceColor.needsUpdate = true; } } }; end(g.near, nn); end(g.far, nf); end(g.back, nb);
     }
   }
-  dispose() { for (const g of this.gs) for (const o of [...g.near, ...g.far]) o.dispose(); }
+  dispose() { for (const g of this.gs) for (const o of [...g.near, ...g.far, ...g.back]) o.dispose(); }
 }
