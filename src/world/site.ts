@@ -45,7 +45,7 @@ export class SiteWorld {
     for (const s of kit.spots) this.markers.push({ g: this.marker(s), s, seen: false });
     crowd(kit, kind, local, Q.npc).forEach((n, i) => { const c = new Character(outfitById(n.outfit)), y = n.y ?? this.body.support(n.x, n.z, this.built.height(n.x, n.z) + 0.6); c.root.position.set(n.x, y, n.z); c.root.rotation.y = n.r; this.scene.add(c.root); this.npcs.push({ c, act: n.act, walk: !!n.walk, r: n.r, hx: n.x, hz: n.z, tx: n.x, tz: n.z, v: 0, wait: (i % 5) * 0.8, vm: 0.95 + ((i * 37) % 40) / 100, skip: 0 }); });
     if (dataUrl) { this.animals = new Animals(kit, this.built.height); this.scene.add(this.animals.group); void this.animals.load(dataUrl + 'animals/', placeFauna(kit, kind)); }
-    for (let i = 0; i < (kit.cave ? 6 : 4 /* số đèn cố định để mọi cảnh dùng chung shader đã biên dịch */); i++) { const p = new THREE.PointLight(0xffffff, 0, kit.cave ? 60 : 16, 1.7); this.pts.push(p); this.scene.add(p); }
+    for (let i = 0; i < (kit.cave || kit.hang ? 6 : 4 /* số đèn cố định để mọi cảnh dùng chung shader đã biên dịch */); i++) { const p = new THREE.PointLight(0xffffff, 0, kit.cave ? 60 : kit.hang ? kit.hang.o.xa ?? 34 : 16, 1.7); this.pts.push(p); this.scene.add(p); }
     if (Q.grass && kit.grassy > 0) this.makeGrass(Math.round(Q.grass * Math.min(1.4, kit.grassy)));
     this.place(0, true);
   }
@@ -76,7 +76,15 @@ export class SiteWorld {
     const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); if (cave) u.skyC.value.g = -1; u.sky.value = skyTex(p); { const d = sunDir(p); u.az.value = Math.atan2(d.x, d.z); } u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } if (this.built.falls) this.built.falls.uniforms.light.value = night ? 0.35 : cave ? 0.5 : 0.95;
     if (this.built.clouds) { const u = this.built.clouds.uniforms; u.light.value = night ? 0.12 : p === 'day' ? 0.95 : 0.8; u.sun.value.set(q.sunC); }
     material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' ? 0.55 : 1.8;
-    this.pts.forEach((l) => { l.intensity = 0; });
+    this.pts.forEach((l) => { l.intensity = 0; }); this.renderer = renderer; this.dark = -1; if (this.kit.hang) this.sau(9);
+  }
+  private renderer: THREE.WebGLRenderer | null = null; /** Độ sâu trong hang, 0 ngoài trời đến 1 trong lòng núi. */ private dark = -1;
+  /** Chuyển dần ánh sáng, sương và phơi sáng khi đi từ ngoài trời vào lòng hang. */
+  private sau(dt: number) {
+    const q = PRESET[this.time], want = this.kit.hang!.toi(this.body.x, this.body.z); if (Math.abs(want - this.dark) < 0.002) return; const t = this.dark < 0 ? want : this.dark + (want - this.dark) * Math.min(1, dt * 1.8); this.dark = t; const mix = (a: number, b: number) => a + (b - a) * t, c = SAU;
+    this.sun.intensity = q.sunI * (1 - t); this.hemi.color.set(q.hemiS).lerp(c.set(0xffe2ba), t); this.hemi.groundColor.set(q.hemiG).lerp(c.set(0x53443a), t); this.hemi.intensity = mix(q.hemi, 1); this.scene.environmentIntensity = mix(q.env, 0.1); if (this.renderer) this.renderer.toneMappingExposure = mix(q.exp, 1.4);
+    const f = this.scene.fog as THREE.Fog, m = this.kit.mist; f.color.set(q.fog).lerp(c.set(0x17120f), t); f.near = mix(120 / (1 + m * 2), 24); f.far = mix(1500 / (1 + m * 1.6), 260); material('glow').emissiveIntensity = mix(this.time === 'night' ? 3.4 : this.time === 'day' ? 0.55 : 1.8, 2.8);
+    const w = this.built.water; if (w) { const u = w.uniforms, night = this.time === 'night'; u.skyC.value.set(q.mid).lerp(c.set(0x2a2620), t); if (t > 0.6) u.skyC.value.g = -1; u.sunC.value.set(q.sunC).multiplyScalar((1 - t) * (night ? 0.5 : 1)); u.light.value = mix(night ? 0.16 : this.time === 'day' ? 1 : 0.78, 0.35); }
   }
   private marker(s: Spot) {
     const g = new THREE.Group(); g.position.set(s.x, s.y, s.z); const k = new KitClass('m'); k.ring(8, 0.17, () => k.add('glow', 0xff86ab, new THREE.SphereGeometry(0.1, 8, 6).scale(0.75, 1.9, 0.45).rotateX(0.55).translate(0, 0.14, 0.02) as THREE.BufferGeometry)); k.ring(6, 0.08, () => k.add('glow', 0xffc4d6, new THREE.SphereGeometry(0.08, 8, 6).scale(0.75, 2, 0.45).rotateX(0.2).translate(0, 0.2, 0) as THREE.BufferGeometry), 20); k.ball('glow', 0xffd84a, 0.075, 0, 0.17, 0); const f = buckets(k.buckets); f.position.y = 1.55; f.scale.setScalar(0.62); f.name = 'f'; g.add(f);
@@ -122,8 +130,9 @@ export class SiteWorld {
     this.people(dt); this.hero.lod(this.dist);
     for (const f of this.built.anim) f(this.t, dt); this.sky.mat.uniforms.t.value = this.t; this.updateGrass();
     let best: Spot | null = null, bd = 2.7; for (const m of this.markers) { const f = m.g.getObjectByName('f')!; f.rotation.y = this.t * 0.8; f.position.y = 1.55 + Math.sin(this.t * 2 + m.s.x) * 0.1; const d = Math.hypot(m.s.x - b.x, m.s.z - b.z); if (d < bd && Math.abs(m.s.y - b.y) < 2.2) { bd = d; best = m.s; } } if (best !== this.near) { this.near = best; this.onNear(best); }
+    if (this.kit.hang) this.sau(dt);
     if (this.pts.length) {
-      const night = this.time === 'night', k = this.kit.cave ? 34 : night ? 9 : 4, l = this.kit.lamps.filter((q) => night || !q.night).map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), n = this.pts.length, out = Math.max(l[n]?.d ?? 60, 6);
+      const night = this.time === 'night', tk = Math.max(0, this.dark), k = this.kit.cave ? 34 : this.kit.hang ? (night ? 9 : 4) + tk * 22 : night ? 9 : 4, l = this.kit.lamps.filter((q) => night || !q.night).map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), n = this.pts.length, out = Math.max(l[n]?.d ?? 60, 6);
       // Đèn thứ n+1 trở đi không được chiếu, nên đèn càng gần ngưỡng đó càng mờ để không nháy khi đổi đèn.
       this.pts.forEach((p, i) => { const e = l[i]; if (!e) { p.intensity = 0; return; } p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k * (this.kit.cave ? 1 : Math.min(1, Math.max(0, (out - e.d) / 3))); });
     }
@@ -133,7 +142,7 @@ export class SiteWorld {
   private place(dt: number, snap: boolean) {
     const b = this.body, tx = b.x, ty = b.y + 1.45, tz = b.z, cp = Math.cos(this.pitch); if (this.fp) { // mắt ở tầm đầu, nhìn ngược hướng camera sau lưng
       const ex = Math.sin(this.heading) * 0.1, ez = Math.cos(this.heading) * 0.1; this.camera.position.set(tx + ex, ty + 0.12, tz + ez); this.look.set(tx + ex - Math.sin(this.yaw) * cp, ty + 0.12 - Math.sin(this.pitch), tz + ez - Math.cos(this.yaw) * cp); this.camera.lookAt(this.look); this.curD = 1.1; this.light(-Math.sin(this.yaw) * 8, -Math.cos(this.yaw) * 8); return; }
-    const dx = Math.sin(this.yaw) * cp, dy = Math.sin(this.pitch), dz = Math.cos(this.yaw) * cp; let d = b.ray(tx, ty, tz, dx, dy, dz, this.room ? Math.min(this.dist, 4.2) : this.dist); d = Math.max(0.9, d - 0.25); if (this.kit.cave) { const c = this.kit.cave; while (d > 1.2 && Math.hypot((tx + dx * d) / c.r, (tz + dz * d) / (c.r * c.long), (ty + dy * d) / c.h) > 0.86) d -= 0.2; } this.curD = snap || d < this.curD ? d : this.curD + (d - this.curD) * Math.min(1, dt * 4);
+    const dx = Math.sin(this.yaw) * cp, dy = Math.sin(this.pitch), dz = Math.cos(this.yaw) * cp; let d = b.ray(tx, ty, tz, dx, dy, dz, this.room ? Math.min(this.dist, 4.2) : this.dist); d = Math.max(0.9, d - 0.25); const hg = this.kit.hang; if (hg) { const vao = hg.at(tx, tz).d < 0, hit = (e: number) => { const q = hg.at(tx + dx * e, tz + dz * e); return vao ? q.d < 0 ? ty + dy * e > q.c - 0.5 || q.d > -0.45 : q.o < 0 : q.o < 0 && q.d > 0; }; let e = 0.6; while (e < d && !hit(e)) e += 0.25; d = Math.max(0.9, Math.min(d, e - 0.15)); } if (this.kit.cave) { const c = this.kit.cave; while (d > 1.2 && Math.hypot((tx + dx * d) / c.r, (tz + dz * d) / (c.r * c.long), (ty + dy * d) / c.h) > 0.86) d -= 0.2; } this.curD = snap || d < this.curD ? d : this.curD + (d - this.curD) * Math.min(1, dt * 4);
     this.camPos.set(tx + dx * this.curD, ty + dy * this.curD, tz + dz * this.curD); const floor = Math.max(this.built.height(this.camPos.x, this.camPos.z), this.kit.water !== 'none' ? -0.6 : -1e9) + 0.35; if (this.camPos.y < floor) this.camPos.y = floor;
     this.camera.position.lerp(this.camPos, snap ? 1 : Math.min(1, dt * 14)); this.look.set(tx, ty + 0.15, tz); this.camera.lookAt(this.look);
     this.light(-dx * 14, -dz * 14);
@@ -155,5 +164,6 @@ const envMap = (p: TimeOfDay, renderer: THREE.WebGLRenderer) => {
   let e = envs.get(p); if (e) return e; const s = new Sky(100); s.set(p, true); const sc = new THREE.Scene(); sc.add(s.mesh); const pm = new THREE.PMREMGenerator(renderer);
   e = pm.fromScene(sc, 0.02, 1, 300); envs.set(p, e); pm.dispose(); s.mesh.geometry.dispose(); s.mat.dispose(); return e;
 };
+const SAU = new THREE.Color();
 const GRASS = new THREE.Color(0.1, 0.135, 0.032);
 const beamTex = () => canvasTex('beam', 64, (c, s) => { const g = c.createLinearGradient(0, 0, 0, s); g.addColorStop(0, '#000'); g.addColorStop(1, '#fff'); c.fillStyle = g; c.fillRect(0, 0, s, s); }, false);

@@ -70,6 +70,8 @@ export class Kit {
   heights: HeightOp[] = []; scans: ScanRef[] = [];
   /** Độ cao và vật chắn lấy từ bản quét, có sau khi tải xong dữ liệu. */
   field: { h(x: number, z: number): number | null; wall(x: number, z: number): boolean } | null = null;
+  /** Hang động khoét trong khối núi của cảnh. */
+  hang: import('./hang.ts').Hang | null = null;
   biome: Biome = 'grass';
   start: { x: number; z: number; r: number; y?: number } = { x: 0, z: 70, r: 180 };
   /** Bán kính đi lại được. */
@@ -319,10 +321,10 @@ export class Kit {
   scan(id: string, x: number, z: number, w: number, d: number, o: { r?: number; s?: number; y?: number; solid?: boolean } = {}) { const p = this.world(x, 0, z); this.scans.push({ id, x: p[0], y: o.y ?? this.ground(p[0], p[2]), z: p[2], r: o.r ?? 0, s: o.s ?? 1, w, d, solid: o.solid ?? true }); }
   private onScan(x: number, z: number, pad: number) { return this.scans.some((s) => { const a = s.r * D, dx = x - s.x, dz = z - s.z; return Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < s.w / 2 + pad && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < s.d / 2 + pad; }); }
   /** Có tường, cột hay thân cây chắn hay không (không tính mặt sàn đi lên được). */
-  wall(x: number, z: number, pad = 0.5) { if (this.field?.wall(x, z) || (!this.field && this.onScan(x, z, pad))) return true; for (const b of this.boxes) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; } for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true; return false; }
+  wall(x: number, z: number, pad = 0.5) { if (this.hang?.dac(x, z, pad * 0.4) || this.field?.wall(x, z) || (!this.field && this.onScan(x, z, pad))) return true; for (const b of this.boxes) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; } for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true; return false; }
   /** Độ cao mặt đứng được: mặt đất hoặc sàn, thềm trên đó. */
   stand(x: number, z: number) { let h = this.ground(x, z); const q = this.field?.h(x, z); if (q != null) h = q; for (const f of this.floors) { const dx = x - f.x, dz = z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; h = Math.max(h, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } return h; }
-  blocked(x: number, z: number, pad = 1) { if (this.onScan(x, z, pad)) return true;
+  blocked(x: number, z: number, pad = 1) { if (this.onScan(x, z, pad) || this.hang?.dac(x, z, pad)) return true;
     for (const b of [...this.boxes, ...this.floors]) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; }
     for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true;
     return false;
@@ -379,13 +381,15 @@ export class Kit {
     }
   }
   /** Gọi sau khi dựng xong: đặt người và điểm tham quan không ghi độ cao lên mặt sàn cao nhất tại chỗ. */
+  /** Khoảng quang trên lối tới cửa hang để nhìn thấy cửa từ xa. */
+  private quangLoi(x: number, z: number) { const S = this.start; return this.hang!.cua.some((c, i) => !i && polyDist([[S.x, S.z], [c.x, c.z]], x, z) < 11); }
   settle(site?: { name: string; kind: string }): this {
     for (const f of this.later.splice(0)) f();
     if (site && !this.theme) this.theme = ({ chua: 'den', den: 'den', 'lang-tam': 'lich-su', 'thap-cham': 'lich-su', thanh: 'lich-su', 'chien-tranh': 'lich-su', 'nha-tho': 'pho', 'bien-dao': 'bien', 'thien-nhien': 'nui', cau: 'pho' } as Record<string, Theme>)[site.kind] ?? (this.biome === 'city' ? 'pho' : site.kind === 'pho-lang' ? 'lang' : 'lich-su');
     dress(this, site?.name); this.groves(); this.slopes();
     for (const s of [...this.spots, ...this.npcs]) { if (!s.auto) continue; if (s.auto === 2) s.y = this.ground(s.x, s.z); for (const f of this.floors) { const dx = s.x - f.x, dz = s.z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; s.y = Math.max(s.y, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } s.auto = 0; }
     // Cây rải ngẫu nhiên không được mọc đè lên điểm tham quan.
-    const S = this.start, hit = (p: { x: number; z: number }) => Math.hypot(S.x - p.x, S.z - p.z) < 6.5 || this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6) || this.rooms.some((r) => { const dx = p.x - r.x, dz = p.z - r.z; return Math.abs(dx * r.c - dz * r.s) < r.hw + 1.6 && Math.abs(dx * r.s + dz * r.c) < r.hd + 1.6; }), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }
+    const S = this.start, hit = (p: { x: number; z: number }) => Math.hypot(S.x - p.x, S.z - p.z) < 6.5 || this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6) || (!!this.hang && !this.hang.giu.has(p) && (this.hang.at(p.x, p.z).o < 1 || this.quangLoi(p.x, p.z))) || this.rooms.some((r) => { const dx = p.x - r.x, dz = p.z - r.z; return Math.abs(dx * r.c - dz * r.s) < r.hw + 1.6 && Math.abs(dx * r.s + dz * r.c) < r.hd + 1.6; }), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }
     return this;
   }
   sign(text: string, w: number, h: number, x: number, y: number, z: number, o: { r?: number; bg?: string; fg?: string; vertical?: boolean } = {}) {

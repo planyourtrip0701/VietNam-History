@@ -15,6 +15,7 @@ export class Body {
   }
   free(x: number, z: number, y: number): boolean {
     if (Math.hypot(x, z / (this.kit.cave?.long ?? 1)) > (this.kit.cave ? this.kit.cave.r * 0.88 : this.kit.radius)) return false;
+    if (this.kit.hang?.dac(x, z)) return false;
     const q = this.kit.field?.h(x, z); if (this.kit.field?.wall(x, z) || (q != null && this.grounded && q > y + STEP + 0.12)) return false; const h = this.support(x, z, y); if (h < -0.95 && this.kit.water !== 'none') return false; if (this.grounded && h < y - 5) return false;
     if (h - y > STEP + 0.35 && this.grounded) return false;
     return true;

@@ -27,7 +27,7 @@ export function dress(k: Kit, title = '') {
     else { const c = Math.cos((p.r * Math.PI) / 180), s = Math.sin((p.r * Math.PI) / 180), W = p.w / 2 - 1, H = p.d / 2 - 1, q = (x: number, z: number): [number, number] => [p.x + x * c + z * s, p.z - x * s + z * c]; if (W < 2 || H < 2) continue; for (const [a, b, n] of [[q(-W, -H), q(-W, H), [c, -s]], [q(W, -H), q(W, H), [-c, s]], [q(-W, H), q(W, H), [-s, -c]]] as [[number, number], [number, number], [number, number]][]) along(a[0], a[1], b[0], b[1], -n[0], -n[1], 0); }
   }
   const L = Math.hypot(st.x, st.z) || 1, ux = st.x / L, uz = st.z / L, free = (x: number, z: number, q: number) => {
-    const g = k.stand(x, z); if (g < 0.02 - (k.water === 'none' ? 9 : 0) || k.blocked(x, z, q + 0.35)) return false;
+    const g = k.stand(x, z); if ((k.hang && k.hang.at(x, z).o < 1) || g < 0.02 - (k.water === 'none' ? 9 : 0) || k.blocked(x, z, q + 0.35)) return false;
     if ([5, -5].some((e) => Math.abs(k.ground(x + e, z) - g) > 1 || Math.abs(k.ground(x, z + e) - g) > 1)) return false;
     if (Math.abs(k.ground(x + q, z) - g) > 0.22 + q * 0.06 || Math.abs(k.ground(x, z + q) - g) > 0.22 + q * 0.06 || Math.abs(k.ground(x - q, z - q) - g) > 0.26 + q * 0.06) return false;
     if (Math.hypot(x - st.x, z - st.z) < q + 4 || k.spots.some((s) => Math.hypot(s.x - x, s.z - z) < q + 2.6) || k.npcs.some((n) => Math.hypot(n.x - x, n.z - z) < q + 0.9) || put.some((p) => Math.hypot(p[0] - x, p[1] - z) < q + p[2] + 1.1) || k.plants.some((p) => !['rice', 'lotus', 'reed'].includes(p.kind) && Math.hypot(p.x - x, p.z - z) < q + 0.5)) return false;

@@ -7,6 +7,7 @@ const lerp3 = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] +
 
 /** Khối núi đá vôi dựng đứng, đỉnh phủ cây. */
 export function karst(k: Kit, x: number, z: number, r: number, h: number, o: { veg?: number; y?: number; color?: number; lean?: number; notch?: boolean; solid?: boolean; sharp?: number } = {}) {
+  if (k.hang && k.hang.at(x, z).o < r * 1.2) return; // không đè lên hang
   const sd = k.rand() * 100, y0 = o.y ?? -3, nu = r > 14 ? 40 : 26, nv = r > 14 ? 22 : 15, veg = o.veg ?? 0.75, lean = (o.lean ?? 0.12) * h, la = k.rand() * 6.28, sharp = o.sharp ?? 0.42;
   const f = (u: number, v: number): P3 => {
     const a = u * Math.PI * 2, t = v, sa = Math.sin(a), ca = Math.cos(a);
