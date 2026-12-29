@@ -65,6 +65,8 @@ export class Kit {
   skyline = 0;
   /** Góc bắc thật so với trục cảnh (độ) và đã có mặt bằng thật quanh cảnh hay chưa. */
   north = 0; real = false;
+  /** Cao độ mặt dưới của biển mây, `null` là không có. */
+  clouds: number | null = null;
   mist = 0; grassy = 1; steepRock = false;
   /** Bỏ phần địa hình thật ở xa (đảo giữa biển, trong hang). */
   backdrop = true;

@@ -108,7 +108,7 @@ export function buckets(b: Map<Mat, Bucket>): THREE.Group {
   return g;
 }
 
-export interface Built { group: THREE.Group; plants: PlantField; height: HeightFn; anim: ((t: number, dt: number) => void)[]; grassMask: (x: number, z: number) => boolean; water: THREE.ShaderMaterial | null; falls: THREE.ShaderMaterial | null; color: (x: number, z: number, h: number, out: THREE.Color) => THREE.Color; dispose: () => void }
+export interface Built { group: THREE.Group; plants: PlantField; height: HeightFn; anim: ((t: number, dt: number) => void)[]; grassMask: (x: number, z: number) => boolean; water: THREE.ShaderMaterial | null; falls: THREE.ShaderMaterial | null; clouds: THREE.ShaderMaterial | null; color: (x: number, z: number, h: number, out: THREE.Color) => THREE.Color; dispose: () => void }
 
 export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants: number }): Built {
   const group = new THREE.Group(), anim: Built['anim'] = [], base = heightField(kit, bd), height: HeightFn = kit.field ? (x, z) => { let h = base(x, z); for (let i = 0; i < 9; i++) { const q = kit.field!.h(x + ((i % 3) - 1) * 1.6, z + (Math.floor(i / 3) - 1) * 1.6); if (q != null) h = Math.min(h, q - 0.35); } return h; } : base, own: { dispose(): void }[] = [];
@@ -129,7 +129,7 @@ export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants:
         for (let i = 0; i < rim.length; i++) { const j = (i + 1) % rim.length; idx.push(prev[i], prev[j], cur[i], prev[j], cur[j], cur[i]); } prev = cur; }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const map = groundCanvas(kit, q.tex), ids = paveIds(kit); own.push(g, map, ids);
+    const map = groundCanvas(kit, q.tex), ids = paveIds(kit); own.push(g, map, ids); if (bd?.sat) own.push(bd.sat);
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: 1 }); own.push(m);
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { uGC: { value: GR.c }, uGN: { value: GR.n }, uId: { value: ids }, uSat: { value: bd?.sat ?? null }, uL: { value: new THREE.Vector4(lA, lB, shore, bd?.sat && kit.backdrop ? 1 : 0) }, uF: { value: farC }, uN: { value: new THREE.Vector2(Math.cos(kit.north * D2), Math.sin(kit.north * D2)) }, uK: { value: new THREE.Vector3(kit.steepRock ? 1 : 0, bd ? 10 / bd.size : 0, kit.backdrop ? 1 : 0) } });
@@ -141,7 +141,9 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
  vec2 P=vWp.xz;float D=length(P);vec3 wn=normalize(vWn);float mac=ns(P*.07)*.55+ns(P*.31)*.45,brk=smoothstep(.38,.62,ns(P*.42+9.));
  vec3 cA=mix(texture(uGC,vec3(lp(uL.x,P),uL.x)).rgb,texture(uGC,vec3(lp(uL.x,rt(P)),uL.x)).rgb,brk),cB=texture(uGC,vec3(lp(uL.y,rt(P)),uL.y)).rgb*LG[int(uL.y)];cA*=LG[int(uL.x)];
  float wB=smoothstep(.46,.66,mac+(dot(cB,vec3(.33))-dot(cA,vec3(.33)))*1.2)*.85;vec3 gc=mix(cA,cB,wB)*vColor.rgb;
- float st=smoothstep(uK.x>.5?.86:.8,uK.x>.5?.62:.55,wn.y+(mac-.5)*.12);vec2 rp=abs(wn.x)>abs(wn.z)?vWp.zy:vWp.xy;vec3 rk=texture(uGC,vec3(lp(4.,rp),4.)).rgb*LG[4];gc=mix(gc,rk,st);
+ float st=smoothstep(uK.x>.5?.86:.8,uK.x>.5?.62:.55,wn.y+(mac-.5)*.12);vec2 rp=abs(wn.x)>abs(wn.z)?vWp.zy:vWp.xy;vec2 rq=vec2(rp.x*.83-rp.y*.56,rp.x*.56+rp.y*.83);float ra=smoothstep(.36,.64,ns(rp*.13+3.)*.6+ns(rp*.41)*.4),rb=ns(vec2(rp.x*.035,vWp.y*.3+ns(rp*.05)*3.)),rv=ns(vec2(rp.x*.45,vWp.y*.05));
+ // Vách đá: hai cỡ ảnh xoay lệch để không lộ ô lặp, thêm tầng đá, vệt nước và mảng rêu.
+ vec3 rk=mix(texture(uGC,vec3(lp(4.,rp),4.)).rgb,texture(uGC,vec3(lp(4.,rq*.37)+.43,4.)).rgb,ra)*LG[4]*mix(.62,1.18,rb)*mix(.7,1.08,rv);rk=mix(rk,rk*vec3(.62,.8,.42),smoothstep(.5,.75,ns(rp*.09+21.))*.7);gc=mix(gc,rk,st);
  float sh=uL.z*smoothstep(-.04,-.42,vWp.y+(mac-.5)*.3)*(1.-st*.8),wet=uL.z*smoothstep(-.3,-.62,vWp.y);vec3 sd=texture(uGC,vec3(lp(13.,P),13.)).rgb*LG[13];gc=mix(gc,sd,sh)*mix(1.,.55,wet);
  float fr=smoothstep(130.,270.,D)*uK.z;if(fr>0.){vec3 sc=uL.w>.5?texture2D(uSat,vec2((P.x*uN.x-P.y*uN.y)*uK.y+.5,.5-(P.x*uN.y+P.y*uN.x)*uK.y)).rgb*vec3(.6,.66,.55):uF*(.8+mac*.5);float gr=smoothstep(-.01,.05,sc.g-max(sc.r,sc.b)*.96);sc=mix(sc,vec3(dot(sc,vec3(.33)))*vec3(.92,1.06,.66),.45*gr);
   // Tán rừng xa: nhiều cỡ hạt xoay lệch nhau nên không lộ ô lặp; hõm giữa các tán tối hơn.
@@ -196,7 +198,8 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
   const G = 280, mask = new Uint8Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = i - G / 2 + 0.5, z = j - G / 2 + 0.5; if (kit.grassy > 0 && height(x, z) > -0.12 && kit.field?.h(x, z) == null && (kit.biome !== 'sand' || Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2.1) * Math.cos(z * 0.17 + Math.sin(x * 0.09) * 1.7) > 0.72) && !kit.paved(x, z, 0.35)) mask[j * G + i] = 1; }
   for (const b of [...kit.boxes, ...kit.floors]) { const R = Math.hypot(b.hw, b.hd) + 1; for (let z = Math.floor(b.z - R); z <= b.z + R; z++) for (let x = Math.floor(b.x - R); x <= b.x + R; x++) { const dx = x + 0.5 - b.x, dz = z + 0.5 - b.z, i = x + G / 2, j = z + G / 2; if (i >= 0 && j >= 0 && i < G && j < G && Math.abs(dx * b.c - dz * b.s) < b.hw + 0.4 && Math.abs(dx * b.s + dz * b.c) < b.hd + 0.4) mask[j * G + i] = 0; } }
   const grassMask = (x: number, z: number) => { const i = Math.floor(x + G / 2), j = Math.floor(z + G / 2); return i >= 0 && j >= 0 && i < G && j < G && mask[j * G + i] === 1; };
-  return { group, plants, height, anim, grassMask, water, falls, color: colorAt, dispose: () => { own.forEach((o) => o.dispose()); st.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose()); plants.dispose(); } };
+  let clouds: THREE.ShaderMaterial | null = null; if (kit.clouds !== null) { clouds = cloudMaterial(); const cm = clouds, g = new THREE.PlaneGeometry(1700, 1700); g.rotateX(-Math.PI / 2); own.push(g, cm); const o = new THREE.InstancedMesh(g, cm, CLOUDS), m = new THREE.Matrix4(); for (let i = 0; i < CLOUDS; i++) o.setMatrixAt(i, m.makeTranslation(0, kit.clouds + i * 1.15, 0)); o.frustumCulled = false; o.renderOrder = 4; group.add(o); anim.push((t) => { cm.uniforms.t.value = t; }); }
+  return { group, plants, height, anim, grassMask, water, falls, clouds, color: colorAt, dispose: () => { own.forEach((o) => o.dispose()); st.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose()); plants.dispose(); } };
 }
 export const puffTex = () => canvasTex('puff', 64, (c, s) => { const g = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, s, s); c.fillStyle = g; c.fillRect(0, 0, s, s); });
 
@@ -214,4 +217,18 @@ function distant(kit: Kit, height: HeightFn, g: THREE.Group, own: { dispose(): v
     const pts = place(kit.skyline ? 560 : 260, kit.real ? 245 : 172, 640), e = new THREE.BoxGeometry(1, 1, 1); e.translate(0, 0.5, 0); const wt = canvasTex('win', 256, (k, s, q) => { k.fillStyle = '#eee'; k.fillRect(0, 0, s, s); for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { k.fillStyle = q() < 0.5 ? '#7f96a4' : '#97a9b2'; k.fillRect(i * 42.6 + 8, j * 32 + 8, 26, 18); } }), m = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.8 }), im = new THREE.InstancedMesh(e, m, pts.length); own.push(e, m, im);
     const cs = [0xf0e2c4, 0xe6cfa0, 0xdcd8cc, 0xe8c0a0, 0xc9d6d6, 0xf2efe6, 0xd9b48c]; pts.forEach(([x, y, z], i) => { const t = r() < kit.skyline, s = 8 + r() * 12; m4.compose(new THREE.Vector3(x, y - 1, z), qu.setFromAxisAngle(up, Math.round(r() * 4) * 0.3), new THREE.Vector3(s, t ? 34 + r() * 50 : 7 + r() * 13, s * (0.8 + r() * 0.6))); im.setMatrixAt(i, m4); im.setColorAt(i, c.set(t ? 0xb9ccd4 : cs[Math.floor(r() * cs.length)])); }); im.computeBoundingSphere(); g.add(im);
   }
+}
+
+const CLOUDS = 9;
+/** Biển mây: nhiều lớp mỏng chồng nhau, lớp trên chỉ còn phần mây dày nên mặt mây có khối phồng mềm. */
+function cloudMaterial() {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, light: { value: 1 }, sun: { value: new THREE.Color(1, 1, 1) } },
+    vertexShader: `varying vec3 w;varying float f;void main(){vec4 p=instanceMatrix*vec4(position,1.);f=float(gl_InstanceID)/${(CLOUDS - 1).toFixed(1)};w=(modelMatrix*p).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+    fragmentShader: `varying vec3 w;varying float f;uniform float t,light;uniform vec3 sun;${NOISE2}
+float d(vec2 p){float a=t*.35;return ns(p*.016+a*.01)*.5+ns(p*.047-a*.013)*.27+ns(p*.13+a*.02)*.15+ns(p*.37+a*.03)*.08;}
+void main(){float n=d(w.xz),th=.22+f*.42,al=smoothstep(th,th+.13,n);if(al<.01)discard;float s=clamp((n-d(w.xz+vec2(5.,3.)))*3.2+.5,0.,1.);
+vec3 c=mix(vec3(.60,.67,.76),vec3(1.),clamp(f*.55+s*.6,0.,1.))*mix(vec3(1.),sun,.35)*light;gl_FragColor=vec4(c,al*.62*(1.-smoothstep(420.,820.,length(w.xz))));
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` });
 }
