@@ -145,7 +145,7 @@ export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants:
   const colorAt = (x: number, z: number, h: number, out: THREE.Color) => { const n = smooth(-0.1, 0.3, fbm(x * 0.05, 1, z * 0.05, 3)); out.copy(mA).lerp(mB, n * 0.6); if (kit.xanh) out.lerp(GR.mean[LAYER.grass] ?? out, smooth(kit.xanh - 0.6, kit.xanh + 1.6, h)); if (shore) out.lerp(mS, smooth(-0.02, -0.4, h) * shore); return out.multiplyScalar(1.15); };
   {
     const N = 200, S = N + 1, pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color(), nh = lin(kit.nhuom);
-    const push = (x: number, z: number) => { const h = height(x, z); pos.push(x, h, z); const n = fbm(x * 0.03, 2, z * 0.03, 3); c.setRGB(1 + n * 0.3, 1 + n * 0.22, 1 + n * 0.1); if (kit.nhuom !== 0xffffff) c.multiply(nh); col.push(c.r, c.g, c.b); uv.push(x / (2 * INNER) + 0.5, 0.5 - z / (2 * INNER)); };
+    const push = (x: number, z: number) => { const h = height(x, z) - (kit.chim?.(x, z) ?? 0); pos.push(x, h, z); const n = fbm(x * 0.03, 2, z * 0.03, 3); c.setRGB(1 + n * 0.3, 1 + n * 0.22, 1 + n * 0.1); if (kit.nhuom !== 0xffffff) c.multiply(nh); col.push(c.r, c.g, c.b); uv.push(x / (2 * INNER) + 0.5, 0.5 - z / (2 * INNER)); };
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) push((i / N - 0.5) * 2 * INNER, (j / N - 0.5) * 2 * INNER);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * S + i; idx.push(a, a + S, a + 1, a + 1, a + S, a + S + 1); }
     if (!kit.cave) {

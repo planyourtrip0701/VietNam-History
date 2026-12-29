@@ -1,3 +1,4 @@
+import * as RD from '../../kit/rung-dong.ts';
 import * as NU from '../../kit/nui-rung.ts';
 import * as BD from '../../kit/bien-dao.ts';
 import * as LG from '../../kit/lang-pho.ts';
@@ -105,7 +106,7 @@ const KHAC = [
     ['lang-truong-dinh', 'Lăng Trương Định', 10.3633, 106.6741, 'lang-tam', '1820–1864', 'baba', 'Lăng của Bình Tây Đại nguyên soái Trương Định ở Gò Công, xây bằng đá ong và ô dước.', (k: Kit) => DD.truongDinh(k, [['Cổng lăng', 'Ông lãnh đạo nghĩa quân Gò Công chống Pháp.'], ['Đền thờ', 'Dân tôn ông là Bình Tây Đại nguyên soái.'], ['Ngôi mộ', 'Mộ xây bằng đá ong với hồ ô dước, do bà Trần Thị Sanh lập.'], ['Bia “Trung Nghĩa”', 'Ông tuẫn tiết ngày 20/8/1864.']])],
   ]),
   ...region('ca-mau', [
-    ['can-cu-cai-chanh', 'Căn cứ Cái Chanh', 9.5199, 105.3296, 'chien-tranh', '1949–1954 và 1973–1975', 'baba', 'Căn cứ của Xứ ủy Nam Bộ và Trung ương Cục miền Nam giữa rừng tràm, kênh rạch.', (k: Kit) => P.forest(k, [['Bến xuồng', 'Đường vào căn cứ xưa chỉ đi được bằng xuồng.'], ['Lán họp', 'Nhiều nhà lãnh đạo như Lê Duẩn, Lê Đức Thọ, Võ Văn Kiệt từng hoạt động tại đây.'], ['Rừng tràm', 'Giai đoạn 1973–1975 là căn cứ Tỉnh ủy Bạc Liêu.'], ['Kênh nước', 'Hội nghị ngày 20/11/1973 quyết định tái lập tỉnh Bạc Liêu.']], { water: true, plant: 'melaleuca', boats: 4, folk: 'nam' })],
+    ['can-cu-cai-chanh', 'Căn cứ Cái Chanh', 9.5199, 105.3296, 'chien-tranh', '1949–1954 và 1973–1975', 'baba', 'Căn cứ của Xứ ủy Nam Bộ và Trung ương Cục miền Nam giữa rừng tràm, kênh rạch.', (k: Kit) => RD.caiChanh(k, [['Bến xuồng', 'Đường vào căn cứ xưa chỉ đi được bằng xuồng.'], ['Lán họp', 'Nhiều nhà lãnh đạo như Lê Duẩn, Lê Đức Thọ, Võ Văn Kiệt từng hoạt động tại đây.'], ['Rừng tràm', 'Giai đoạn 1973–1975 là căn cứ Tỉnh ủy Bạc Liêu.'], ['Kênh nước', 'Hội nghị ngày 20/11/1973 quyết định tái lập tỉnh Bạc Liêu.']])],
     ['thap-vinh-hung', 'Tháp cổ Vĩnh Hưng', 9.392, 105.5781, 'thap-cham', 'Văn hóa Óc Eo', 'khmer', 'Ngôi tháp hiếm hoi của văn hóa Óc Eo còn đứng trên mặt đất ở Nam Bộ.', (k: Kit) => TC.vinhHung(k, [['Lối vào', 'Tháp dựng trên một doi đất nhỏ.'], ['Tháp gạch', 'Chân tháp gần vuông, 9,44 × 9,36 m, cao khoảng 10 m.'], ['Cửa tháp', 'Cửa quay hướng tây nam.'], ['Nền móng', 'Móng trải rộng để chống lún trên đất yếu.']])],
   ]),
 ];

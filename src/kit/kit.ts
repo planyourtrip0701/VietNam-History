@@ -70,6 +70,8 @@ export class Kit {
   heights: HeightOp[] = []; scans: ScanRef[] = [];
   /** Độ cao và vật chắn lấy từ bản quét, có sau khi tải xong dữ liệu. */
   field: { h(x: number, z: number): number | null; wall(x: number, z: number): boolean } | null = null;
+  /** Độ hạ lưới nền chỉ để vẽ, ở nơi mặt đất đã có hình khối riêng phủ lên (ruộng bậc thang). */
+  chim: ((x: number, z: number) => number) | null = null;
   /** Hang động khoét trong khối núi của cảnh. */
   hang: import('./hang.ts').Hang | null = null;
   biome: Biome = 'grass';
