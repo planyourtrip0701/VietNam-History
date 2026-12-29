@@ -1,0 +1,76 @@
+{
+"bia-tu-duc": {
+"src": "b5d78e",
+"w": 26.5,
+"yaw": -6.5,
+"tris": 80000,
+"cell": 0.3,
+"tex": 4096,
+"base": 20
+},
+"an-dinh": {
+"src": "b6143a",
+"w": 66,
+"yaw": -12.7,
+"tris": 90000,
+"cell": 0.5,
+"tex": 3072,
+"base": 35,
+"leaf": 1,
+"dark": 22,
+"clear": [
+[
+0,
+6,
+14
+]
+]
+},
+"my-son-g4": {
+"src": "518acf",
+"w": 8.25,
+"tris": 40000,
+"cell": 0.25,
+"base": 8
+},
+"tuong-my-son": {
+"src": "a283dd",
+"h": 2.5,
+"tris": 9000,
+"tex": 1024,
+"pts": 1500000,
+"base": 0
+},
+"phat-long-son": {
+"src": "5eff06",
+"w": 130,
+"yaw": -45,
+"tris": 90000,
+"cell": 0.6,
+"tex": 3072,
+"base": 6,
+"leaf": 1,
+"open": 7,
+"maxtree": 160,
+"over": 0.6
+},
+"tram-huong": {
+"src": "cb4279",
+"w": 98,
+"yaw": -6.4,
+"tris": 90000,
+"cell": 0.5,
+"base": 50,
+"leaf": 1,
+"open": 17,
+"maxtree": 60
+},
+"siva": {
+"src": "535117",
+"h": 1.7,
+"tris": 16000,
+"tex": 1024,
+"pts": 400000,
+"base": 0
+}
+}

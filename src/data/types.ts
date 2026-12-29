@@ -5,6 +5,8 @@ export interface Site {
   id: string; name: string; prov: string; lat: number; lon: number; kind: Kind; era: string; intro: string; outfit: string;
   /** Thuộc di sản thế giới UNESCO. */
   unesco?: boolean; alias?: string;
+  /** Toạ độ chỉ biết tới cấp xã/phường. */
+  gan?: boolean;
   build: (k: Kit) => void;
 }
 type Args = [id: string, name: string, lat: number, lon: number, kind: Kind, era: string, outfit: string, intro: string, build: (k: Kit) => void, extra?: Partial<Site>];

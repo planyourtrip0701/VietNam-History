@@ -5,6 +5,8 @@ import { rng } from '../core/random.ts';
 import { Character, outfitById, type Act } from './character.ts';
 import { PRESET, Sky, loadSky, skyTex, sunDir, type TimeOfDay } from './env.ts';
 import { tex } from './pbr.ts';
+import { scanField, scanMesh, scanTrees, type ScanData } from './scan.ts';
+import type { ScanRef } from '../kit/kit.ts';
 import { Animals } from './animals.ts';
 import { crowd } from '../kit/crowd.ts';
 import { placeFauna } from '../kit/fauna.ts';
@@ -26,12 +28,14 @@ export class SiteWorld {
   kit: Kit; built: Built; body: Body; hero: Character; yaw = 0; pitch = 0.2; dist = 5.6; near: Spot | null = null; heading = 0; speed = 0;
   onNear: (s: Spot | null) => void = () => {}; auto: { i: number; wait: number; stuck: number; tries: number; way: [number, number, number][] | null; at: number } | null = null; onAuto: (s: Spot | null) => void = () => {}; onUserMove: () => void = () => {};
   private sky = new Sky(); private sun = new THREE.DirectionalLight(0xffffff, 3); private hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1);
-  private t = 0; private markers: { g: THREE.Group; s: Spot; seen: boolean }[] = []; private npcs: Walker[] = []; private animals: Animals | null = null; private pts: THREE.PointLight[] = [];
+  private t = 0; private markers: { g: THREE.Group; s: Spot; seen: boolean }[] = []; private npcs: Walker[] = []; private animals: Animals | null = null; private scans: ReturnType<typeof scanMesh>[] = []; private pts: THREE.PointLight[] = [];
   private grass: THREE.InstancedMesh | null = null; private gAt = new THREE.Vector2(1e9, 1e9); private gPos: Float32Array = new Float32Array(0); private camPos = new THREE.Vector3(); private look = new THREE.Vector3(); private idleT = 0; private held = 0; private frame = 0; private curD = 5.6; private env: THREE.WebGLRenderTarget | null = null; private time: TimeOfDay = 'day'; private q: Quality;
 
-  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality, kind = '', local = '', dataUrl = '') {
+  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality, kind = '', local = '', dataUrl = '', scans: { s: ScanRef; d: ScanData }[] = []) {
     this.q = q;
-    this.kit = kit.settle(); const Q = QUALITY[q]; this.built = realize(kit, bd, Q); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
+    if (scans.length) { kit.field = scanField(scans.filter((q) => q.s.solid)); scanTrees(kit, scans); }
+    this.kit = kit.settle(); for (const s of kit.spots) { const h = kit.field?.h(s.x, s.z); if (h != null && Math.abs(h - s.y) < 6) s.y = h; } const Q = QUALITY[q]; this.built = realize(kit, bd, Q); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
+    for (const q of scans) { const m = scanMesh(q); this.scans.push(m); this.scene.add(m.g); }
     if (!kit.cave) this.scene.add(this.sky.mesh);
     this.sun.castShadow = !kit.cave; this.sun.shadow.mapSize.setScalar(Q.shadow); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.06; const c = this.sun.shadow.camera, S = q === 'high' ? 62 : 48; c.left = c.bottom = -S; c.right = c.top = S; c.near = 1; c.far = 320;
     this.body = new Body(kit, this.built.height); const st = kit.start; this.body.spawn(st.x, st.z, st.y); this.heading = (st.r * Math.PI) / 180; this.yaw = this.heading + Math.PI;
@@ -87,7 +91,7 @@ export class SiteWorld {
   private updateGrass() {
     const g = this.grass; if (!g || Math.hypot(this.body.x - this.gAt.x, this.body.z - this.gAt.y) < 3) return; const W = this.q === 'high' ? 58 : 44, first = this.gAt.x > 1e8, m = new THREE.Matrix4(), c = new THREE.Color(), ox = this.gAt.x, oz = this.gAt.y; this.gAt.set(this.body.x, this.body.z);
     const wrap = (u: number, o: number) => { const v = u * W; return v + Math.round((o - v) / W) * W; };
-    for (let i = 0; i < g.count; i++) { const x = wrap(this.gPos[i * 2], this.body.x), z = wrap(this.gPos[i * 2 + 1], this.body.z); if (!first && x === wrap(this.gPos[i * 2], ox) && z === wrap(this.gPos[i * 2 + 1], oz)) continue; const ok = this.built.grassMask(x, z), s = ok ? 0.55 + ((i * 37) % 100) / 95 : 0; const h = ok ? this.built.height(x, z) : -50; m.makeRotationY(i * 1.7).scale(new THREE.Vector3(s, s, s)).setPosition(x, h - 0.02, z); g.setMatrixAt(i, m); if (ok) { this.built.color(x, z, h, c); g.setColorAt(i, c.multiplyScalar(0.92 + ((i * 53) % 100) / 260).lerp(GRASS, 0.35)); } }
+    for (let i = 0; i < g.count; i++) { const x = wrap(this.gPos[i * 2], this.body.x), z = wrap(this.gPos[i * 2 + 1], this.body.z); if (!first && x === wrap(this.gPos[i * 2], ox) && z === wrap(this.gPos[i * 2 + 1], oz)) continue; const ok = this.built.grassMask(x, z), s = ok ? 0.55 + ((i * 37) % 100) / 95 : 0; const h = ok ? this.built.height(x, z) : -50; m.makeRotationY(i * 1.7).scale(new THREE.Vector3(s, s, s)).setPosition(x, h - 0.02, z); g.setMatrixAt(i, m); if (ok) { this.built.color(x, z, h, c); g.setColorAt(i, c.multiplyScalar(0.92 + ((i * 53) % 100) / 260).lerp(GRASS, this.kit.biome === 'sand' || this.kit.biome === 'red' ? 0.72 : 0.35)); } }
     g.instanceMatrix.needsUpdate = true; if (g.instanceColor) g.instanceColor.needsUpdate = true;
   }
   toggleAuto(on = !this.auto) { this.auto = on && this.markers.length ? { i: 0, wait: 0, stuck: 0, tries: 0, way: null, at: 0 } : null; if (!on) this.onAuto(null); return !!this.auto; }
@@ -120,7 +124,7 @@ export class SiteWorld {
     this.camera.position.lerp(this.camPos, snap ? 1 : Math.min(1, dt * 14)); this.look.set(tx, ty + 0.15, tz); this.camera.lookAt(this.look);
     const s = sunDir(this.time), snapTo = (v: number) => Math.round(v / 2) * 2, px = snapTo(b.x - dx * 14), pz = snapTo(b.z - dz * 14); this.sun.target.position.set(px, b.y, pz); this.sun.position.set(px + s.x * 150, b.y + s.y * 150, pz + s.z * 150);
   }
-  dispose() { this.built.dispose(); this.animals?.dispose(); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.grass?.geometry.dispose(); this.sky.mesh.geometry.dispose(); }
+  dispose() { this.built.dispose(); this.animals?.dispose(); this.scans.forEach((s) => s.dispose()); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.grass?.geometry.dispose(); this.sky.mesh.geometry.dispose(); }
 }
 /** Bản đồ phản chiếu bầu trời, tính một lần cho mỗi buổi rồi dùng lại ở mọi cảnh. */
 const envs = new Map<TimeOfDay, THREE.WebGLRenderTarget>();

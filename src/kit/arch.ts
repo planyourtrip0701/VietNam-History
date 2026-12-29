@@ -222,7 +222,7 @@ export function stupa(k: Kit, r: number, levels: number, lh: number, o: { n?: nu
 /** Tháp Chăm (kalan) gạch nung nhiều tầng thu nhỏ. */
 export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: number; ruined?: number; long?: number; arch?: boolean } = {}) {
   const c = o.color ?? C.cham, n = o.tiers ?? 3, l = o.long ?? 1, body = h * 0.44;
-  k.box('brick', 0x9c5236, w * 1.28, 1.5, w * 1.28 * l, 0, -0.7, 0); k.box('brick', c, w * 1.15, 0.5, w * 1.15 * l, 0, 0.8, 0);
+  k.box('brick', 0x80604e, w * 1.28, 1.5, w * 1.28 * l, 0, -0.7, 0); k.box('brick', c, w * 1.15, 0.5, w * 1.15 * l, 0, 0.8, 0);
   const lvl = (s: number, y: number, hh: number, main: boolean) => {
     const a = w * s, b = a * l;
     k.box('brick', c, a, hh, b, 0, y, 0);

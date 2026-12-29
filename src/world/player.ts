@@ -9,13 +9,13 @@ export class Body {
   constructor(kit: Kit, height: HeightFn) { this.kit = kit; this.height = height; }
   /** Độ cao đứng được cao nhất không vượt quá tầm bước từ y. */
   support(x: number, z: number, y: number): number {
-    let h = this.height(x, z);
+    let h = this.height(x, z); const q = this.kit.field?.h(x, z); if (q != null && (q <= y + STEP + 0.12 || h < -0.5)) h = Math.max(h, q);
     for (const f of this.kit.floors) { const dx = x - f.x, dz = z - f.z, lx = dx * f.c - dz * f.s, lz = dx * f.s + dz * f.c; if (Math.abs(lx) > f.hw || Math.abs(lz) > f.hd) continue; const t = (lz / f.hd + 1) / 2, fy = f.y0 + (f.y1 - f.y0) * t; if (fy <= y + STEP && fy > h) h = fy; }
     return h;
   }
   free(x: number, z: number, y: number): boolean {
     if (Math.hypot(x, z / (this.kit.cave?.long ?? 1)) > (this.kit.cave ? this.kit.cave.r * 0.88 : this.kit.radius)) return false;
-    const h = this.support(x, z, y); if (h < -0.95 && this.kit.water !== 'none') return false; if (this.grounded && h < y - 5) return false;
+    const q = this.kit.field?.h(x, z); if (this.kit.field?.wall(x, z) || (q != null && this.grounded && q > y + STEP + 0.12)) return false; const h = this.support(x, z, y); if (h < -0.95 && this.kit.water !== 'none') return false; if (this.grounded && h < y - 5) return false;
     if (h - y > STEP + 0.35 && this.grounded) return false;
     return true;
   }

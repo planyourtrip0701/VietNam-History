@@ -32,7 +32,7 @@ export function heightField(kit: Kit, bd: Backdrop | null): HeightFn {
 const BIOME: Record<Biome, [number, number, number]> = { grass: [LAYER.grass, LAYER.forest, 0x55703a], forest: [LAYER.forest, LAYER.grass, 0x3f5a2e], sand: [LAYER.sand, LAYER.beach, 0x8f8a62], dry: [LAYER.dry, LAYER.dirt, 0x84804e], rock: [LAYER.rock, LAYER.grass, 0x66705a], red: [LAYER.red, LAYER.grass, 0x6d5a3a], mud: [LAYER.mud, LAYER.grass, 0x55643a], city: [LAYER.grass, LAYER.dirt, 0x6a7258] };
 const lin = (h: number) => new THREE.Color(h);
 
-const PAVE: Record<Pave, [string, string]> = { brick: ['#ffffff', '#ffffff'], stone: ['#ffffff', '#ffffff'], dirt: ['#ffffff', '#ffffff'], sand: ['#ffffff', '#ffffff'], asphalt: ['#ffffff', '#ffffff'], grass: ['#ffffff', '#ffffff'], concrete: ['#ffffff', '#ffffff'], wood: ['#ffffff', '#ffffff'], rice: ['#7d9a3c', '#6b8a34'], riceripe: ['#c9a644', '#b8943a'], tea: ['#64763a', '#6a5a3a'], flower: ['#74883f', '#6a803c'], salt: ['#dfe4e6', '#c4d2d8'] };
+const PAVE: Record<Pave, [string, string]> = { brick: ['#ffffff', '#ffffff'], stone: ['#ffffff', '#ffffff'], dirt: ['#ffffff', '#ffffff'], sand: ['#ffffff', '#ffffff'], asphalt: ['#ffffff', '#ffffff'], grass: ['#ffffff', '#ffffff'], concrete: ['#ffffff', '#ffffff'], wood: ['#ffffff', '#ffffff'], rice: ['#7d9a3c', '#6b8a34'], riceripe: ['#c2a24a', '#8f7a34'], tea: ['#64763a', '#6a5a3a'], flower: ['#74883f', '#6a803c'], salt: ['#dfe4e6', '#c4d2d8'] };
 const PLAYER: Partial<Record<Pave, number>> = { brick: LAYER.brick, stone: LAYER.stone, dirt: LAYER.dirt, sand: LAYER.sand, asphalt: LAYER.asphalt, grass: LAYER.grass, concrete: LAYER.concrete, wood: LAYER.wood };
 /** Mỗi điểm nền thuộc loại lát nào (0 = không lát), nới rộng nửa mét để mép không lẫn. */
 function paveIds(kit: Kit) {
@@ -55,12 +55,14 @@ function pavePattern(s: Pave): HTMLCanvasElement {
 function groundCanvas(kit: Kit, size: number) {
   const cv = document.createElement('canvas'); cv.width = cv.height = size; const c = cv.getContext('2d')!, k = size / (INNER * 2); c.scale(k, k); c.translate(INNER, INNER); c.lineCap = c.lineJoin = 'round';
   const pats = new Map<Pave, CanvasPattern>(); const fill = (s: Pave) => { let p = pats.get(s); if (!p) { p = c.createPattern(pavePattern(s), 'repeat')!; const m = s === 'tea' ? 6.4 : s === 'salt' ? 14 : s === 'rice' || s === 'riceripe' || s === 'flower' ? 5 : 4; p.setTransform(new DOMMatrix().scale(m / 128)); pats.set(s, p); } return p; };
+  const hard = (s: Pave) => !['dirt', 'sand', 'grass', 'rice', 'riceripe', 'tea', 'flower', 'salt'].includes(s), line = (p: [number, number][]) => { c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.stroke(); };
+  // Viền bó vỉa vẽ trước cho mọi mảng lát, để chỗ các lối giao nhau không còn vệt viền cắt ngang.
+  c.strokeStyle = 'rgba(178,172,165,1)';
+  for (const o of kit.paves) if (hard(o.s)) { c.save(); c.lineWidth = 0.4; if (o.t === 'circle') { c.beginPath(); c.arc(o.x, o.z, o.rad, 0, 7); c.stroke(); } else if (o.t === 'path') { c.lineWidth = o.w + 0.4; line(o.p); } else { c.translate(o.x, o.z); c.rotate((-o.r * Math.PI) / 180); c.strokeRect(-o.w / 2, -o.d / 2, o.w, o.d); } c.restore(); }
   for (const o of kit.paves) {
     const soft = o.s === 'dirt' || o.s === 'sand' || o.s === 'grass'; c.save(); c.fillStyle = c.strokeStyle = fill(o.s); if (!['brick', 'stone', 'concrete'].includes(o.s)) c.globalAlpha = 0.9; if (soft) { c.shadowColor = '#fff'; c.shadowBlur = 8 * k / 5; }
-    const edge = !soft && !['rice', 'riceripe', 'tea', 'flower', 'salt'].includes(o.s);
-    if (o.t === 'circle') { c.beginPath(); c.arc(o.x, o.z, o.rad, 0, 7); c.fill(); if (edge) { c.strokeStyle = 'rgba(178,172,165,1)'; c.lineWidth = 0.35; c.stroke(); } }
-    else if (o.t === 'path') { const draw = () => { c.beginPath(); o.p.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.stroke(); }; if (edge) { c.strokeStyle = 'rgba(178,172,165,1)'; c.lineWidth = o.w + 0.36; draw(); } c.strokeStyle = fill(o.s); c.lineWidth = o.w; draw(); }
-    else { c.translate(o.x, o.z); c.rotate((-o.r * Math.PI) / 180); c.fillRect(-o.w / 2, -o.d / 2, o.w, o.d); if (edge) { c.strokeStyle = 'rgba(178,172,165,1)'; c.lineWidth = 0.35; c.strokeRect(-o.w / 2, -o.d / 2, o.w, o.d); } else if (['rice', 'riceripe'].includes(o.s)) { c.strokeStyle = '#8f8350'; c.lineWidth = 0.8; c.strokeRect(-o.w / 2, -o.d / 2, o.w, o.d); } }
+    if (o.t === 'circle') { c.beginPath(); c.arc(o.x, o.z, o.rad, 0, 7); c.fill(); } else if (o.t === 'path') { c.lineWidth = o.w; line(o.p); }
+    else { c.translate(o.x, o.z); c.rotate((-o.r * Math.PI) / 180); c.fillRect(-o.w / 2, -o.d / 2, o.w, o.d); if (['rice', 'riceripe'].includes(o.s)) { c.strokeStyle = '#8f8350'; c.lineWidth = 0.8; c.strokeRect(-o.w / 2, -o.d / 2, o.w, o.d); } }
     c.restore();
   }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -86,8 +88,14 @@ export function material(m: Mat): THREE.MeshStandardMaterial {
  float a1=ns(vec2(vWp.x+vWp.z,vWp.y*.8)*.55+vWp.xz*.21),a2=ns(vec2((vWp.x+vWp.z)*3.1,vWp.y*.45));float ag=a1*.6+a2*.4;diffuseColor.rgb*=3.33*mix(1.,mix(.66,1.12,smoothstep(.2,.72,ag)),${age.toFixed(2)});
  float mo=smoothstep(.5,.78,a1+max(0.,vWn.y)*.16)*${moss.toFixed(2)}*smoothstep(-.5,.5,vWn.y);diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.74,.42),mo);`); };
     // Núi đá vôi: chỗ sườn thoải (tô xanh) phủ tán cây thật thay vì sơn màu xanh.
-    if (m === 'rock') { const old = q.onBeforeCompile; q.onBeforeCompile = (s, r) => { old(s, r); s.uniforms.uLf = { value: ROCKLEAF() }; s.fragmentShader = 'uniform sampler2D uLf;\n' + s.fragmentShader.replace('#include <color_fragment>', `float gn=smoothstep(.02,.16,(vColor.g-max(vColor.r,vColor.b))/max(vColor.g,.01));vec3 rc=mix(vColor.rgb,vec3(dot(vColor.rgb,vec3(.33))),.25);vec2 lu=abs(vWn.y)>.6?vWp.xz:abs(vWn.x)>abs(vWn.z)?vWp.zy:vWp.xy;vec3 lf=texture2D(uLf,lu*.16).rgb*(.55+.9*ns(lu*.5))+texture2D(uLf,lu*.053+.3).rgb*.35;float cov=gn*smoothstep(.25,.5,ns(lu*.35)+gn*.45);
- diffuseColor.rgb=mix(diffuseColor.rgb*mix(rc,vec3(.3,.29,.26),gn),lf,cov);`); }; }
+    if (m === 'brick') { const old = q.onBeforeCompile; q.onBeforeCompile = (s, r) => { old(s, r); s.fragmentShader = s.fragmentShader.replace(' float a1=ns(', ' diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.4,.35,.25))),diffuseColor.rgb,.25);float a1=ns('); }; }
+    if (m === 'rock') { const old = q.onBeforeCompile; q.onBeforeCompile = (s, r) => { old(s, r); s.uniforms.uLf = { value: ROCKLEAF() }; s.fragmentShader = 'uniform sampler2D uLf;\n' + s.fragmentShader.replace('#include <color_fragment>', `float g0=clamp((vColor.g-max(vColor.r,vColor.b))/max(vColor.g,.01)*3.2,0.,1.);vec2 lu=abs(vWn.y)>.6?vWp.xz:abs(vWn.x)>abs(vWn.z)?vWp.zy:vWp.xy;
+ // Đá: thớ ngang, vệt nước chảy dọc và mảng ố; đá phiến xám chứ không trắng.
+ float bed=ns(vec2(lu.x*.07,vWp.y*.62)),strk=ns(vec2((vWp.x+vWp.z)*.9,vWp.y*.07)),big=ns(lu*.05+9.);vec3 rc=vec3(dot(vColor.rgb,vec3(.33)))*mix(vec3(.66,.63,.57),vec3(.52,.54,.55),big)*mix(.72,1.12,bed)*mix(.55,1.1,smoothstep(.22,.6,strk));
+ float cr=ns(lu*.62),cb=ns(lu*.17+5.);vec3 lf=texture2D(uLf,lu*.21,-.7).rgb*(.4+1.5*cr*cr)*(.65+.7*cb)+texture2D(uLf,lu*.083+.3,-.5).rgb*.3*cr;lf=mix(lf,lf*vec3(1.25,1.05,.6),step(.62,ns(lu*.33+20.))*.5);
+ // Cây bám theo gờ đá: mép tán lởm chởm cỡ mét, kèm bóng đổ dưới tán.
+ float jag=ns(lu*.24+3.)*.42+ns(lu*.85)*.3+ns(lu*2.7)*.2+dot(lf,vec3(1.1))*.25,th=1.02-g0*.86,cov=smoothstep(th-.03,th+.03,jag+(bed-.5)*.16),und=smoothstep(th-.17,th,jag);
+ diffuseColor.rgb=mix(diffuseColor.rgb*rc*mix(1.,.5,und),lf,cov);`); }; }
     q.customProgramCacheKey = () => 'mat-' + m;
   }
   if (m === 'glow') q.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;'); };
@@ -103,7 +111,7 @@ export function buckets(b: Map<Mat, Bucket>): THREE.Group {
 export interface Built { group: THREE.Group; plants: PlantField; height: HeightFn; anim: ((t: number, dt: number) => void)[]; grassMask: (x: number, z: number) => boolean; water: THREE.ShaderMaterial | null; falls: THREE.ShaderMaterial | null; color: (x: number, z: number, h: number, out: THREE.Color) => THREE.Color; dispose: () => void }
 
 export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants: number }): Built {
-  const group = new THREE.Group(), anim: Built['anim'] = [], height = heightField(kit, bd), own: { dispose(): void }[] = [];
+  const group = new THREE.Group(), anim: Built['anim'] = [], base = heightField(kit, bd), height: HeightFn = kit.field ? (x, z) => { let h = base(x, z); for (let i = 0; i < 9; i++) { const q = kit.field!.h(x + ((i % 3) - 1) * 1.6, z + (Math.floor(i / 3) - 1) * 1.6); if (q != null) h = Math.min(h, q - 0.35); } return h; } : base, own: { dispose(): void }[] = [];
   const st = buckets(kit.buckets); group.add(st);
   // -------- nền
   const [lA, lB, far0] = BIOME[kit.biome], shore = kit.water === 'sea' ? 1 : kit.water === 'local' ? 0.6 : 0, mA = GR.mean[lA] ?? new THREE.Color(0.1, 0.13, 0.05), mB = GR.mean[lB] ?? mA, mS = GR.mean[LAYER.beach] ?? mA, farC = lin(far0);
@@ -137,7 +145,7 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
  float sh=uL.z*smoothstep(-.04,-.42,vWp.y+(mac-.5)*.3)*(1.-st*.8),wet=uL.z*smoothstep(-.3,-.62,vWp.y);vec3 sd=texture(uGC,vec3(lp(13.,P),13.)).rgb*LG[13];gc=mix(gc,sd,sh)*mix(1.,.55,wet);
  float fr=smoothstep(130.,270.,D)*uK.z;if(fr>0.){vec3 sc=uL.w>.5?texture2D(uSat,vec2((P.x*uN.x-P.y*uN.y)*uK.y+.5,.5-(P.x*uN.y+P.y*uN.x)*uK.y)).rgb*vec3(.6,.66,.55):uF*(.8+mac*.5);float dl=dot(texture(uGC,vec3(P/38.,1.)).rgb,vec3(.33))/.075;gc=mix(gc,sc*mix(1.,clamp(dl,.55,1.6),.55*(1.-smoothstep(500.,1100.,D))),fr);}
  vec4 pv=D<200.*1.42?texture2D(map,vMapUv):vec4(0.);float pid=floor(texture2D(uId,vec2(vMapUv.x,1.-vMapUv.y)).r*255.+.5)-1.;float pa=smoothstep(.1,.9,pv.a);float nl=uL.x,nk=1.;
- if(pid>=0.&&pa>0.){vec3 pc=pv.rgb/max(pv.a,.001);if(pid<13.5){vec3 q=texture(uGC,vec3(lp(pid,P),pid)).rgb;pc*=q*LG[int(pid)]*mix(.72,1.12,smoothstep(.25,.7,ns(P*.18)*.6+ns(P*1.1)*.4));}else pc*=.55+1.1*dot(cA,vec3(.33))/.13*.5;gc=mix(gc,pc,pa);if(pa>.5&&pid<13.5){nl=pid;st=0.;sh=0.;}}
+ if(pid>=0.&&pa>0.){vec3 pc=pv.rgb/max(pv.a,.001);if(pid<13.5){vec3 q=texture(uGC,vec3(lp(pid,P),pid)).rgb*LG[int(pid)];if(pid>6.5&&pid<7.5)q=dot(q,vec3(.4,.35,.25))*vec3(1.42,.86,.68);pc*=q*mix(.72,1.12,smoothstep(.25,.7,ns(P*.18)*.6+ns(P*1.1)*.4));}else pc*=.55+1.1*dot(cA,vec3(.33))/.13*.5;gc=mix(gc,pc,pa);if(pa>.5&&pid<13.5){nl=pid;st=0.;sh=0.;}}
  vec3 nt;vec2 np=P;if(st>.5){nl=4.;np=rp;}else if(sh>.5)nl=13.;nt=texture(uGN,vec3(lp(nl,np),nl)).rgb;float nf=(1.-smoothstep(60.,170.,length(vWp-cameraPosition)));diffuseColor.rgb=gc;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.75,1.,nt.b),.32,wet);')
         .replace('#include <normal_fragment_maps>', 'vec2 nx=(nt.xy*2.-1.)*1.25*nf;vec3 wn2=st>.5?normalize(wn+(abs(wn.x)>abs(wn.z)?vec3(0.,nx.y,nx.x):vec3(nx.x,nx.y,0.))):normalize(wn+vec3(nx.x,0.,-nx.y));normal=normalize((viewMatrix*vec4(wn2,0.)).xyz);');
@@ -182,7 +190,7 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
   // -------- cảnh xa: rừng / làng / phố
   if (kit.backdrop && !kit.cave) distant(kit, height, group, own, bd);
   // -------- mặt nạ cỏ
-  const G = 280, mask = new Uint8Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = i - G / 2 + 0.5, z = j - G / 2 + 0.5; if (kit.grassy > 0 && height(x, z) > -0.12 && !kit.paved(x, z, 0.35)) mask[j * G + i] = 1; }
+  const G = 280, mask = new Uint8Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = i - G / 2 + 0.5, z = j - G / 2 + 0.5; if (kit.grassy > 0 && height(x, z) > -0.12 && kit.field?.h(x, z) == null && (kit.biome !== 'sand' || Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2.1) * Math.cos(z * 0.17 + Math.sin(x * 0.09) * 1.7) > 0.72) && !kit.paved(x, z, 0.35)) mask[j * G + i] = 1; }
   for (const b of [...kit.boxes, ...kit.floors]) { const R = Math.hypot(b.hw, b.hd) + 1; for (let z = Math.floor(b.z - R); z <= b.z + R; z++) for (let x = Math.floor(b.x - R); x <= b.x + R; x++) { const dx = x + 0.5 - b.x, dz = z + 0.5 - b.z, i = x + G / 2, j = z + G / 2; if (i >= 0 && j >= 0 && i < G && j < G && Math.abs(dx * b.c - dz * b.s) < b.hw + 0.4 && Math.abs(dx * b.s + dz * b.c) < b.hd + 0.4) mask[j * G + i] = 0; } }
   const grassMask = (x: number, z: number) => { const i = Math.floor(x + G / 2), j = Math.floor(z + G / 2); return i >= 0 && j >= 0 && i < G && j < G && mask[j * G + i] === 1; };
   return { group, plants, height, anim, grassMask, water, falls, color: colorAt, dispose: () => { own.forEach((o) => o.dispose()); st.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose()); plants.dispose(); } };

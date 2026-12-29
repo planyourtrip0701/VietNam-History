@@ -20,6 +20,8 @@ export interface Spot { x: number; y: number; z: number; name: string; text: str
 export interface Sign { text: string; w: number; h: number; m: THREE.Matrix4; bg: string; fg: string; vertical: boolean }
 export interface Flag { m: THREE.Matrix4; w: number; kind: 'vn' | 'fest' | 'buddha' }
 export interface PlantI { kind: Plant; x: number; y: number; z: number; s: number; r: number; tint: number }
+/** Bản quét thật đặt trong cảnh; w, d là kích thước chiếm chỗ (m) để cây và nhà không mọc đè lên. */
+export interface ScanRef { id: string; x: number; y: number; z: number; r: number; s: number; w: number; d: number; solid: boolean }
 export interface Npc { x: number; y: number; z: number; r: number; outfit: string; act: 'idle' | 'wave' | 'sit'; auto?: 0 | 1 | 2 }
 export interface Fall { m: THREE.Matrix4; w: number; h: number }
 export interface Lamp { x: number; y: number; z: number; color: number; power: number }
@@ -36,7 +38,7 @@ const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3
 
 export const C = {
   white: 0xf4efe2, cream: 0xe9d8ae, ochre: 0xe2b04a, wall: 0xd9b36a, red: 0xa8281c, lacquer: 0x8c1f14, vermilion: 0xc8341f,
-  wood: 0x6b4226, dark: 0x3d2a1c, stone: 0xa9a69c, darkstone: 0x6f6d68, sandstone: 0xc9b48a, brick: 0xb05a3c, cham: 0xb4603a,
+  wood: 0x6b4226, dark: 0x3d2a1c, stone: 0xa9a69c, darkstone: 0x6f6d68, sandstone: 0xc9b48a, brick: 0x9c6450, cham: 0x906c58,
   tile: 0xa5482c, tileOld: 0x7d4a36, tileYellow: 0xe0a024, tileGreen: 0x2f7d5b, tileGrey: 0x5b5d60, gold: 0xf0bf3c, jade: 0x3f8f77,
   moss: 0x6f8452, thatch: 0xb0925a, bamboo: 0xc7a45c, concrete: 0xc3c0b8, black: 0x24221f, bronze: 0x7a6234, green: 0x3f7d3a, blue: 0x3b78a8, pink: 0xdf8a86,
 } as const;
@@ -49,7 +51,9 @@ export class Kit {
   floors: Floor[] = []; spots: Spot[] = []; signs: Sign[] = []; flags: Flag[] = [];
   plants: PlantI[] = []; npcs: Npc[] = []; falls: Fall[] = []; lamps: Lamp[] = []; paves: PaveOp[] = [];
   dyn: { kind: DynKind; kit: Kit; x: number; y: number; z: number; r: number; speed: number }[] = [];
-  heights: HeightOp[] = [];
+  heights: HeightOp[] = []; scans: ScanRef[] = [];
+  /** Độ cao và vật chắn lấy từ bản quét, có sau khi tải xong dữ liệu. */
+  field: { h(x: number, z: number): number | null; wall(x: number, z: number): boolean } | null = null;
   biome: Biome = 'grass';
   start: { x: number; z: number; r: number; y?: number } = { x: 0, z: 70, r: 180 };
   /** Bán kính đi lại được. */
@@ -244,11 +248,14 @@ export class Kit {
     }
     return null;
   }
+  /** Đặt bản quét 3D thật. solid = false: vật nhỏ, chặn bằng khối hộp đặt riêng. */
+  scan(id: string, x: number, z: number, w: number, d: number, o: { r?: number; s?: number; y?: number; solid?: boolean } = {}) { const p = this.world(x, 0, z); this.scans.push({ id, x: p[0], y: o.y ?? this.ground(p[0], p[2]), z: p[2], r: o.r ?? 0, s: o.s ?? 1, w, d, solid: o.solid ?? true }); }
+  private onScan(x: number, z: number, pad: number) { return this.scans.some((s) => { const a = s.r * D, dx = x - s.x, dz = z - s.z; return Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < s.w / 2 + pad && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < s.d / 2 + pad; }); }
   /** Có tường, cột hay thân cây chắn hay không (không tính mặt sàn đi lên được). */
-  wall(x: number, z: number, pad = 0.5) { for (const b of this.boxes) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; } for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true; return false; }
+  wall(x: number, z: number, pad = 0.5) { if (this.field?.wall(x, z) || (!this.field && this.onScan(x, z, pad))) return true; for (const b of this.boxes) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; } for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true; return false; }
   /** Độ cao mặt đứng được: mặt đất hoặc sàn, thềm trên đó. */
-  stand(x: number, z: number) { let h = this.ground(x, z); for (const f of this.floors) { const dx = x - f.x, dz = z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; h = Math.max(h, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } return h; }
-  blocked(x: number, z: number, pad = 1) {
+  stand(x: number, z: number) { let h = this.ground(x, z); const q = this.field?.h(x, z); if (q != null) h = q; for (const f of this.floors) { const dx = x - f.x, dz = z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; h = Math.max(h, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } return h; }
+  blocked(x: number, z: number, pad = 1) { if (this.onScan(x, z, pad)) return true;
     for (const b of [...this.boxes, ...this.floors]) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; }
     for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true;
     return false;
@@ -261,6 +268,8 @@ export class Kit {
     if (kind === 'banyan') this.posts.push({ x: p[0], z: p[2], r: 1.3 * s, y0: y - 1, y1: y + 6 });
     else if (['round', 'pine', 'palm', 'areca', 'melaleuca', 'flame', 'mangrove'].includes(kind)) this.posts.push({ x: p[0], z: p[2], r: 0.3 * s, y0: y - 1, y1: y + 5 });
   }
+  /** Cây ở vị trí tuyệt đối đo từ bản quét; cây cao có thân chắn đường. */
+  plantAt(kind: Plant, x: number, y: number, z: number, s: number) { this.plants.push({ kind, x, y, z, s, r: this.rand() * 6.28, tint: this.rand() }); if (kind !== 'bush') this.posts.push({ x, z, r: 0.3 * s, y0: y - 1, y1: y + 5 }); }
   /** Rải cây ngẫu nhiên trong vành [r0, r1], tránh lối đi, công trình và mặt nước. */
   scatter(kind: Plant, n: number, r0: number, r1: number, s = 1, o: { x?: number; z?: number; inWater?: boolean; on?: Pave; pad?: number } = {}) {
     for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) {
