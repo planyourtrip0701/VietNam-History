@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { fbm, hash, rng, smooth, type Rng } from '../core/random.ts';
+import { dress } from './dress.ts';
 
 /**
  * Kit ghi lại toàn bộ hình khối của một địa điểm: hình học gộp theo vật liệu, địa hình,
@@ -11,6 +12,8 @@ export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'g
 export type Pave = 'brick' | 'stone' | 'dirt' | 'sand' | 'asphalt' | 'grass' | 'rice' | 'riceripe' | 'concrete' | 'tea' | 'flower' | 'salt' | 'wood';
 export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 'banana' | 'mangrove' | 'melaleuca' | 'frangipani' | 'flame' | 'peach' | 'bush' | 'hedge' | 'tea' | 'rice' | 'lotus' | 'reed' | 'cactus' | 'buckwheat';
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
+/** Kiểu đồ vật bày quanh lối đi: xem `dress.ts`. */
+export type Theme = 'den' | 'lang' | 'pho' | 'bien' | 'nui' | 'lich-su' | 'khong';
 export type DynKind = 'bob' | 'spin' | 'sail';
 
 export interface Bucket { pos: number[]; nor: number[]; uv: number[]; col: number[] }
@@ -24,6 +27,8 @@ export interface PlantI { kind: Plant; x: number; y: number; z: number; s: numbe
 export interface ScanRef { id: string; x: number; y: number; z: number; r: number; s: number; w: number; d: number; solid: boolean }
 export interface Npc { x: number; y: number; z: number; r: number; outfit: string; act: 'idle' | 'wave' | 'sit'; auto?: 0 | 1 | 2 }
 export interface Fall { m: THREE.Matrix4; w: number; h: number }
+/** Tượng người hoặc linh thú, tạc từ mẫu cơ thể thật; `realize.ts` nướng dáng rồi phủ đá, đồng, gỗ sơn. */
+export interface Figure { m: THREE.Matrix4; kind: 'person' | 'animal'; id: string; pose: string; mat: Mat; color: number; h: number }
 export interface Lamp { x: number; y: number; z: number; color: number; power: number; /** Chỉ thắp ban đêm. */ night?: boolean }
 export type PaveOp =
   | { t: 'rect'; x: number; z: number; w: number; d: number; r: number; s: Pave }
@@ -43,10 +48,18 @@ export const C = {
   moss: 0x6f8452, thatch: 0xb0925a, bamboo: 0xc7a45c, concrete: 0xc3c0b8, black: 0x24221f, bronze: 0x7a6234, green: 0x3f7d3a, blue: 0x3b78a8, pink: 0xdf8a86,
 } as const;
 
+const lin = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+/** Sáu mặt hộp đơn vị [trục, dấu, 6 đỉnh], lấy đúng thứ tự đỉnh của BoxGeometry. */
+const BOX: [number, number, number[]][] = (() => { const g = new THREE.BoxGeometry(2, 2, 2).toNonIndexed(), p = [...g.getAttribute('position').array], n = g.getAttribute('normal'); return Array.from({ length: 6 }, (_, i) => { const a = [n.getX(i * 6), n.getY(i * 6), n.getZ(i * 6)], x = a.findIndex((v) => Math.abs(v) > 0.5); return [x, a[x], p.slice(i * 18, i * 18 + 18)]; }); })();
 export class Kit {
   readonly id: string;
   readonly rand: Rng;
   buckets = new Map<Mat, Bucket>();
+  /** Chi tiết chỉ thấy khi lại gần, gộp theo ô 32 m để cảnh xa không phải vẽ. */
+  near = new Map<string, { mat: Mat; x: number; z: number; b: Bucket }>(); private isFine = false;
+  /** Tắt khi chỉ cần kiểm tra va chạm, đường đi. */
+  static detail = true;
+  figures: Figure[] = []; theme: Theme | null = null;
   boxes: Box[] = []; posts: { x: number; z: number; r: number; y0: number; y1: number }[] = [];
   floors: Floor[] = []; spots: Spot[] = []; signs: Sign[] = []; flags: Flag[] = [];
   plants: PlantI[] = []; npcs: Npc[] = []; falls: Fall[] = []; lamps: Lamp[] = []; paves: PaveOp[] = [];
@@ -63,6 +76,8 @@ export class Kit {
   cave: { r: number; h: number; color: number; long: number } | null = null;
   /** Tỉ lệ nhà cao tầng ở phông nền đô thị. */
   skyline = 0;
+  /** Phố cổ thấp tầng: nhà quanh khu dựng theo tường vàng, mái ngói. */
+  oldTown = false;
   /** Góc bắc thật so với trục cảnh (độ) và đã có mặt bằng thật quanh cảnh hay chưa. */
   north = 0; real = false;
   /** Cao độ mặt dưới của biển mây, `null` là không có. */
@@ -98,10 +113,26 @@ export class Kit {
   world(x: number, y: number, z: number): V3 { _v.set(x, y, z).applyMatrix4(this.m); return [_v.x, _v.y, _v.z]; }
 
   // ---------- hình khối ----------
+  private bucket(mat: Mat): Bucket {
+    let b: Bucket | undefined;
+    if (this.isFine) {
+      const e = this.m.elements, cx = Math.floor(e[12] / 32), cz = Math.floor(e[14] / 32), key = `${mat}|${cx}|${cz}`; let q = this.near.get(key);
+      if (!q) this.near.set(key, (q = { mat, x: cx * 32 + 16, z: cz * 32 + 16, b: { pos: [], nor: [], uv: [], col: [] } })); b = q.b;
+    } else { b = this.buckets.get(mat); if (!b) this.buckets.set(mat, (b = { pos: [], nor: [], uv: [], col: [] })); }
+    return b;
+  }
+  /** Hộp là hình dùng nhiều nhất: ghi thẳng 36 đỉnh, khỏi dựng BufferGeometry; kết quả trùng với `add(BoxGeometry)`. */
+  private addBox(mat: Mat, color: number, w: number, h: number, d: number, local: THREE.Matrix4) {
+    const b = this.bucket(mat), m = _m.multiplyMatrices(this.m, local); if (m.determinant() < 0) { this.add(mat, color, new THREE.BoxGeometry(w, h, d), local); return; }
+    const e = m.elements, r = lin((color >> 16) & 255), g = lin((color >> 8) & 255), l = lin(color & 255), s = [w / 2, h / 2, d / 2], L = [0, 4, 8].map((c) => Math.hypot(e[c], e[c + 1], e[c + 2]));
+    for (const [ax, sg, v] of BOX) {
+      const c = ax * 4, q = sg / (L[ax] || 1), nx = e[c] * q, ny = e[c + 1] * q, nz = e[c + 2] * q;
+      for (let i = 0; i < 18; i += 3) { const x = v[i] * s[0], y = v[i + 1] * s[1], z = v[i + 2] * s[2]; b.pos.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); b.nor.push(nx, ny, nz); if (ax === 0) b.uv.push(z * L[2], y * L[1]); else if (ax === 1) b.uv.push(x * L[0], z * L[2]); else b.uv.push(x * L[0], y * L[1]); b.col.push(r, g, l); }
+    }
+  }
   add(mat: Mat, color: number, g: THREE.BufferGeometry, local?: THREE.Matrix4) {
     const src = g.index ? g.toNonIndexed() : g;
-    let b = this.buckets.get(mat);
-    if (!b) this.buckets.set(mat, (b = { pos: [], nor: [], uv: [], col: [] }));
+    const b = this.bucket(mat);
     const m = local ? _m.multiplyMatrices(this.m, local) : _m.copy(this.m);
     const flip = m.determinant() < 0;
     _n.getNormalMatrix(m);
@@ -129,12 +160,21 @@ export class Kit {
       if (vc) b.col.push(lr * vc.getX(k), lg * vc.getY(k), lb * vc.getZ(k)); else b.col.push(lr, lg, lb);
     }
   }
+  /** Phần chi tiết nhỏ. Bên trong không được đặt vật cản, đèn hay gọi `rand`, để tắt đi vẫn ra đúng cảnh cũ. */
+  fine(fn: () => void) { if (!Kit.detail) return; const o = this.isFine; this.isFine = true; fn(); this.isFine = o; }
+  /** Thanh hộp nối hai điểm. */
+  beam(mat: Mat, color: number, a: V3, b: V3, w: number, h = w) {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B), m = new THREE.Matrix4().lookAt(B, A, Math.abs(B.y - A.y) > L * 0.98 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)); m.setPosition(A.add(B).multiplyScalar(0.5));
+    this.addBox(mat, color, w, h, L, m);
+  }
+  /** Tượng cao `h` m, đứng tại gốc toạ độ hiện tại, mặt quay về +z. */
+  figure(kind: Figure['kind'], id: string, h: number, o: { pose?: string; mat?: Mat; color?: number } = {}) { this.figures.push({ m: this.m.clone(), kind, id, h, pose: o.pose ?? 'stand', mat: o.mat ?? 'stone', color: o.color ?? 0xb9b4a6 }); }
   private local(x: number, y: number, z: number, o?: PartOpt) {
     return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler((o?.rx ?? 0) * D, (o?.ry ?? 0) * D, (o?.rz ?? 0) * D)), new THREE.Vector3(1, 1, 1));
   }
   /** Hộp, y là đáy. */
   box(mat: Mat, color: number, w: number, h: number, d: number, x = 0, y = 0, z = 0, o?: PartOpt) {
-    this.add(mat, color, new THREE.BoxGeometry(w, h, d), this.local(x, y + h / 2, z, o));
+    this.addBox(mat, color, w, h, d, this.local(x, y + h / 2, z, o));
     if (o?.solid) this.at(x, y, z, o.ry ?? 0, () => this.solid(w, d, h));
   }
   cyl(mat: Mat, color: number, rt: number, rb: number, h: number, x = 0, y = 0, z = 0, seg = 14, o?: PartOpt) {
@@ -218,7 +258,7 @@ export class Kit {
     this.needWater('local');
     this.heights.push((a, b, h) => {
       const u = Math.abs(a - x) / rx, v = Math.abs(b - z) / rz, t = square ? Math.max(u, v) : Math.hypot(u, v);
-      const e = Math.min(0.25, 4 / Math.min(rx, rz));
+      const e = square ? 0.9 / Math.min(rx, rz) : Math.min(0.25, 4 / Math.min(rx, rz));
       return t < 1 + e ? Math.min(h, h + (-depth - h) * (1 - smooth(1 - e, 1 + e, t))) : h;
     });
   }
@@ -303,9 +343,20 @@ export class Kit {
       for (let j = 0; j < m; j++) { const x = cx + (this.rand() - 0.5) * 17, z = cz + (this.rand() - 0.5) * 17, low = j > m * 0.55; if (open(x, z) || Math.hypot(x, z) < 34 || Math.hypot(x, z) > 134 || this.ground(x, z) < -0.3 || this.paved(x, z, 2) || this.blocked(x, z, 2.2) || this.spots.some((s) => Math.hypot(s.x - x, s.z - z) < 6)) continue; this.tree(low ? 'bush' : kind, x, z, (low ? 1 : 1.15) + this.rand() * 0.6); i++; }
     }
   }
+  /** Sườn đồi, sườn núi phủ rừng thay vì cỏ trơn; chừa đồi chè, ruộng bậc thang, đồi cát và lối leo. */
+  private slopes() {
+    if (this.cave || this.clouds !== null || this.biome === 'sand' || this.water === 'sea' && this.radius < 100 || this.plants.filter((p) => ['tea', 'rice', 'buckwheat'].includes(p.kind)).length > 120) return;
+    const own = this.plants.filter((p) => ['round', 'pine', 'bamboo', 'melaleuca', 'flame'].includes(p.kind)).map((p) => p.kind), S = this.start, y0 = this.ground(S.x, S.z), L = Math.hypot(S.x, S.z) || 1; if (own.length < 4) own.push('round'); const n = this.biome === 'dry' || this.biome === 'rock' ? 260 : 620;
+    for (let i = 0, t = 0; i < n && t < 5200; t++) {
+      const a = this.rand() * 6.283, r = 16 + Math.sqrt(this.rand()) * 134, x = Math.sin(a) * r, z = Math.cos(a) * r, h = this.ground(x, z); if (h < y0 + 2) continue; const sl = Math.hypot(this.ground(x + 1.5, z) - h, this.ground(x, z + 1.5) - h) / 1.5; if (sl < 0.1 || sl > 1.1) continue;
+      const side = Math.abs(x * S.z - z * S.x) / L; if ((this.biome === 'dry' && r < 45) || (side < 7 && r < 60 && this.rand() < 0.55) || this.paved(x, z, 2.6) || this.blocked(x, z, 2.4) || this.spots.some((s) => Math.hypot(s.x - x, s.z - z) < 7)) continue;
+      const low = side < 12 && r < 60 ? this.rand() < 0.8 : this.rand() < 0.42; this.tree(low ? 'bush' : own[Math.floor(this.rand() * own.length)], x, z, (low ? 1.1 : 1) + this.rand() * 0.6); i++;
+    }
+  }
   /** Gọi sau khi dựng xong: đặt người và điểm tham quan không ghi độ cao lên mặt sàn cao nhất tại chỗ. */
-  settle(): this {
-    this.groves();
+  settle(site?: { name: string; kind: string }): this {
+    if (site && !this.theme) this.theme = ({ chua: 'den', den: 'den', 'lang-tam': 'lich-su', 'thap-cham': 'lich-su', thanh: 'lich-su', 'chien-tranh': 'lich-su', 'nha-tho': 'pho', 'bien-dao': 'bien', 'thien-nhien': 'nui', cau: 'pho' } as Record<string, Theme>)[site.kind] ?? (this.biome === 'city' ? 'pho' : site.kind === 'pho-lang' ? 'lang' : 'lich-su');
+    dress(this, site?.name); this.groves(); this.slopes();
     for (const s of [...this.spots, ...this.npcs]) { if (!s.auto) continue; if (s.auto === 2) s.y = this.ground(s.x, s.z); for (const f of this.floors) { const dx = s.x - f.x, dz = s.z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; s.y = Math.max(s.y, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } s.auto = 0; }
     // Cây rải ngẫu nhiên không được mọc đè lên điểm tham quan.
     const S = this.start, hit = (p: { x: number; z: number }) => Math.hypot(S.x - p.x, S.z - p.z) < 6.5 || this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }

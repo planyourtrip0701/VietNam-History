@@ -12,7 +12,8 @@ import { crowd } from '../kit/crowd.ts';
 import { placeFauna } from '../kit/fauna.ts';
 import { Body } from './player.ts';
 import { findPath } from './path.ts';
-import { buckets, material, realize, wind, type Backdrop, type Built } from './realize.ts';
+import { animalFigures, bakeFigures } from './figures.ts';
+import { buckets, material, nearCells, realize, wind, type Backdrop, type Built } from './realize.ts';
 import { Kit as KitClass } from '../kit/kit.ts';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -28,13 +29,14 @@ export class SiteWorld {
   kit: Kit; built: Built; body: Body; hero: Character; yaw = 0; pitch = 0.2; dist = 5.6; near: Spot | null = null; heading = 0; speed = 0;
   onNear: (s: Spot | null) => void = () => {}; auto: { i: number; wait: number; stuck: number; tries: number; way: [number, number, number][] | null; at: number } | null = null; onAuto: (s: Spot | null) => void = () => {}; onUserMove: () => void = () => {};
   private sky = new Sky(); private sun = new THREE.DirectionalLight(0xffffff, 3); private hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1);
+  private cells: (x: number, z: number, r: number) => void; private gone = false;
   private t = 0; private markers: { g: THREE.Group; s: Spot; seen: boolean }[] = []; private npcs: Walker[] = []; private animals: Animals | null = null; private scans: ReturnType<typeof scanMesh>[] = []; private pts: THREE.PointLight[] = [];
   private grass: THREE.InstancedMesh | null = null; private gAt = new THREE.Vector2(1e9, 1e9); private gPos: Float32Array = new Float32Array(0); private camPos = new THREE.Vector3(); private look = new THREE.Vector3(); private idleT = 0; private held = 0; private frame = 0; private curD = 5.6; private env: THREE.WebGLRenderTarget | null = null; private time: TimeOfDay = 'day'; private q: Quality;
 
-  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality, kind = '', local = '', dataUrl = '', scans: { s: ScanRef; d: ScanData }[] = []) {
+  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality, kind = '', local = '', dataUrl = '', scans: { s: ScanRef; d: ScanData }[] = [], name = '') {
     this.q = q;
     if (scans.length) { kit.field = scanField(scans.filter((q) => q.s.solid)); scanTrees(kit, scans); }
-    this.kit = kit.settle(); for (const s of kit.spots) { const h = kit.field?.h(s.x, s.z); if (h != null && Math.abs(h - s.y) < 6) s.y = h; } const Q = QUALITY[q]; this.built = realize(kit, bd, Q); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
+    this.kit = kit.settle({ name, kind }); for (const s of kit.spots) { const h = kit.field?.h(s.x, s.z); if (h != null && Math.abs(h - s.y) < 6) s.y = h; } const Q = QUALITY[q]; bakeFigures(kit); this.built = realize(kit, bd, Q); this.cells = nearCells(kit, this.built.group); if (dataUrl) void animalFigures(kit, dataUrl + 'animals/').then((k) => { if (k && !this.gone) this.scene.add(buckets(k.buckets)); }).catch(() => undefined); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
     for (const q of scans) { const m = scanMesh(q); this.scans.push(m); this.scene.add(m.g); }
     if (!kit.cave) this.scene.add(this.sky.mesh);
     this.sun.castShadow = !kit.cave; this.sun.shadow.mapSize.setScalar(Q.shadow); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.06; const c = this.sun.shadow.camera, S = q === 'high' ? 62 : 48; c.left = c.bottom = -S; c.right = c.top = S; c.near = 1; c.far = 320;
@@ -77,9 +79,9 @@ export class SiteWorld {
     this.pts.forEach((l) => { l.intensity = 0; });
   }
   private marker(s: Spot) {
-    const g = new THREE.Group(); g.position.set(s.x, s.y, s.z); const k = new KitClass('m'); k.ring(8, 0.17, () => k.add('glow', 0xff86ab, new THREE.SphereGeometry(0.1, 8, 6).scale(0.75, 1.9, 0.45).rotateX(0.55).translate(0, 0.14, 0.02) as THREE.BufferGeometry)); k.ring(6, 0.08, () => k.add('glow', 0xffc4d6, new THREE.SphereGeometry(0.08, 8, 6).scale(0.75, 2, 0.45).rotateX(0.2).translate(0, 0.2, 0) as THREE.BufferGeometry), 20); k.ball('glow', 0xffd84a, 0.075, 0, 0.17, 0); const f = buckets(k.buckets); f.position.y = 1.55; f.name = 'f'; g.add(f);
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 3.4, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, alphaMap: beamTex(), fog: false })); beam.position.y = 1.7; g.add(beam);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.86, 32), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.07; ring.name = 'r'; g.add(ring); this.scene.add(g); return g;
+    const g = new THREE.Group(); g.position.set(s.x, s.y, s.z); const k = new KitClass('m'); k.ring(8, 0.17, () => k.add('glow', 0xff86ab, new THREE.SphereGeometry(0.1, 8, 6).scale(0.75, 1.9, 0.45).rotateX(0.55).translate(0, 0.14, 0.02) as THREE.BufferGeometry)); k.ring(6, 0.08, () => k.add('glow', 0xffc4d6, new THREE.SphereGeometry(0.08, 8, 6).scale(0.75, 2, 0.45).rotateX(0.2).translate(0, 0.2, 0) as THREE.BufferGeometry), 20); k.ball('glow', 0xffd84a, 0.075, 0, 0.17, 0); const f = buckets(k.buckets); f.position.y = 1.55; f.scale.setScalar(0.62); f.name = 'f'; g.add(f);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 3.4, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false, alphaMap: beamTex(), fog: false })); beam.position.y = 1.7; g.add(beam);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.71, 40), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.4, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.07; ring.name = 'r'; g.add(ring); this.scene.add(g); return g;
   }
   /** Bụi cỏ chụp từ cỏ thật, ba thẻ chéo nhau; chỉ rải quanh nhân vật. */
   private makeGrass(n: number) {
@@ -121,7 +123,7 @@ export class SiteWorld {
       // Đèn thứ n+1 trở đi không được chiếu, nên đèn càng gần ngưỡng đó càng mờ để không nháy khi đổi đèn.
       this.pts.forEach((p, i) => { const e = l[i]; if (!e) { p.intensity = 0; return; } p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k * (this.kit.cave ? 1 : Math.min(1, Math.max(0, (out - e.d) / 3))); });
     }
-    this.place(dt, false); this.camera.updateMatrixWorld(); this.built.plants.update(this.camera, b.x, b.z); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
+    this.place(dt, false); this.camera.updateMatrixWorld(); this.cells(this.camera.position.x, this.camera.position.z, this.q === 'high' ? 62 : this.q === 'medium' ? 40 : 18); this.built.plants.update(this.camera, b.x, b.z); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
   }
   private place(dt: number, snap: boolean) {
     const b = this.body, tx = b.x, ty = b.y + 1.45, tz = b.z, cp = Math.cos(this.pitch), dx = Math.sin(this.yaw) * cp, dy = Math.sin(this.pitch), dz = Math.cos(this.yaw) * cp; let d = b.ray(tx, ty, tz, dx, dy, dz, this.dist); d = Math.max(1.1, d - 0.25); if (this.kit.cave) { const c = this.kit.cave; while (d > 1.2 && Math.hypot((tx + dx * d) / c.r, (tz + dz * d) / (c.r * c.long), (ty + dy * d) / c.h) > 0.86) d -= 0.2; } this.curD = snap || d < this.curD ? d : this.curD + (d - this.curD) * Math.min(1, dt * 4);
@@ -129,7 +131,7 @@ export class SiteWorld {
     this.camera.position.lerp(this.camPos, snap ? 1 : Math.min(1, dt * 14)); this.look.set(tx, ty + 0.15, tz); this.camera.lookAt(this.look);
     const s = sunDir(this.time), snapTo = (v: number) => Math.round(v / 2) * 2, px = snapTo(b.x - dx * 14), pz = snapTo(b.z - dz * 14); this.sun.target.position.set(px, b.y, pz); this.sun.position.set(px + s.x * 150, b.y + s.y * 150, pz + s.z * 150);
   }
-  dispose() { this.built.dispose(); this.animals?.dispose(); this.scans.forEach((s) => s.dispose()); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.sky.mesh.geometry.dispose();
+  dispose() { this.gone = true; this.built.dispose(); this.animals?.dispose(); this.scans.forEach((s) => s.dispose()); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.sky.mesh.geometry.dispose();
     // Quét nốt những gì còn trong cảnh. Bộ nhớ đệm dùng chung bị giải phóng cũng không sao: three tự nạp lại khi vẽ.
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh; if (!m.geometry) return; m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose();

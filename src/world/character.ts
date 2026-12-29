@@ -64,8 +64,8 @@ function cloth(o: Outfit, color: number, isTop: boolean, waist: number, neck: nu
     const m = new THREE.MeshStandardMaterial({ color, roughness: silk ? 0.52 : 0.86, side: THREE.DoubleSide, map: pt, normalMap: weave(), normalScale: new THREE.Vector2(0.38, 0.38) }); if (pt) pt.repeat.set(1, 1);
     const belt = ['skirt', 'cham', 'court', 'tuthan', 'loin', 'soldier'].includes(o.style) ? 0.028 : 0, tc = pat('thocam').clone(); tc.repeat.set(1, 1); const band = o.pattern === 'thocam', btn = ['baba', 'soldier', 'modern'].includes(o.style) && o.id !== 'kh1' && o.id !== 'kh3' && o.id !== 'be' ? 1 : o.id === 'thai' ? 2 : 0;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uTrim: { value: new THREE.Color(o.style === 'soldier' ? 0x3c2f20 : o.trim) }, uY: { value: new THREE.Vector3(waist, neck, belt) }, uBand: { value: band ? tc : null }, uM: { value: new THREE.Vector4(isTop ? 1 : 0, band ? 1 : 0, btn, o.style === 'tuthan' ? 1 : 0) } });
-      s.vertexShader = 'varying vec3 vR;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=position;');
+      Object.assign(s.uniforms, { uTrim: { value: new THREE.Color(o.style === 'soldier' ? 0x3c2f20 : o.trim) }, uY: { value: new THREE.Vector3(waist, neck, belt) }, uBand: { value: band ? tc : null }, uPush: { value: !isTop && PIECES[o.style].flap ? 0.055 : 0 }, uM: { value: new THREE.Vector4(isTop ? 1 : 0, band ? 1 : 0, btn, o.style === 'tuthan' ? 1 : 0) } });
+      /* Quần lùi vào sau tà áo vài cm theo hướng nhìn để không bị lộ qua vải khi bước. */ s.vertexShader = 'varying vec3 vR;uniform float uPush;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=position;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=mvPosition;q.xyz*=1.+uPush/max(.5,length(q.xyz));q=projectionMatrix*q;gl_Position.z=q.z/q.w*gl_Position.w;}');
       s.fragmentShader = `varying vec3 vR;uniform vec3 uTrim;uniform vec3 uY;uniform sampler2D uBand;uniform vec4 uM;\n` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         float ax=abs(vR.x); bool torso=ax<.17;
         if(uM.x>.5){

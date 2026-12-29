@@ -34,14 +34,30 @@ export function applyOsm(kit: Kit, d: OsmPlan) {
   for (let i = 0; i < d.t.length; i += 2) kit.tree('round', d.t[i] / 10, d.t[i + 1] / 10, 0.9 + r() * 0.5);
   for (const w of d.w) { const p = pts(w, 0), x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), z0 = Math.min(...p.map((q) => q[1])), z1 = Math.max(...p.map((q) => q[1])), n = Math.min(60, ((x1 - x0) * (z1 - z0)) / 90); for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (Math.hypot(x, z) < 190 && inside(p, x, z) && !kit.paved(x, z, 1.5) && !kit.blocked(x, z, 1.5) && kit.ground(x, z) > -0.2) kit.tree(r() < 0.75 ? 'round' : 'bush', x, z, 0.85 + r() * 0.6); } }
 }
+const OLD = [0xe8bc58, 0xdcaa48, 0xe4c070, 0xd8b46a], AWN = [0xb8402e, 0x2f6a4a, 0x2f5a8a, 0xc8902c, 0x7a7a78], BOARD = [0xc83028, 0x1f5a9a, 0x1f7a4a, 0xe0a820, 0xf0eee8, 0x2a2a2c];
+/** Mặt phố: gờ sàn từng tầng, cục nóng điều hòa, mái hiên, biển hiệu và ống nước ở phía quay ra đường. */
+function street(kit: Kit, ps: number[][], top: number, lv: number, col: number, r: () => number) {
+  const lt = new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.35).getHex();
+  for (let i = 0; i < ps.length; i++) {
+    const a = ps[i], b = ps[(i + 1) % ps.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 2.6) continue; const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, road = [4, 8, 12].some((e) => kit.paved(mx + nx * e, mz + nz * e, 0));
+    kit.at(mx, top, mz, (Math.atan2(nx, nz) * 180) / Math.PI, () => {
+      for (let f = 1; f <= Math.min(lv, 7); f++) kit.box('plaster', lt, l + 0.1, 0.14, 0.24, 0, f * 3.4 - 0.12, 0); if (!road) return; const n = Math.max(1, Math.round(l / 4.5)), w = l / n;
+      for (let j = 0; j < n; j++) { const x = (j + 0.5) * w - l / 2; if (r() < 0.62 && !kit.oldTown) { const c = BOARD[Math.floor(r() * BOARD.length)]; kit.box('smooth', c, w * 0.82, 0.62, 0.14, x, 3.12, 0.12); for (let e = 0; e < 5; e++) kit.box('smooth', c === 0xf0eee8 ? 0xb82a24 : 0xf4f0e4, w * (0.05 + r() * 0.05), 0.2, 0.02, x + (e - 2) * w * 0.125, 3.34, 0.2); }
+        if (r() < 0.6) kit.sheet('smooth', AWN[Math.floor(r() * AWN.length)], 8, 2, (u, v) => [x + (u - 0.5) * w * 0.86, 3.02 - v * 0.5 - (v === 1 ? 0 : 0.02), 0.08 + v * 1.35]);
+        for (let f = 1; f < Math.min(lv, 6); f++) if (r() < 0.4) { const y = f * 3.4 + 0.45, q = x + w * 0.36; kit.box('smooth', 0xdcdcd6, 0.8, 0.56, 0.3, q, y, 0.24); kit.cyl('smooth', 0x3a3c3e, 0.2, 0.2, 0.02, q - 0.12, y + 0.28, 0.4, 12, { rx: 90 }); kit.box('metal', 0x6a6a68, 0.7, 0.04, 0.34, q, y - 0.04, 0.2); } }
+      kit.cyl('smooth', 0xb8b6ae, 0.05, 0.05, lv * 3.4, l / 2 - 0.25, 0, 0.09, 6);
+    });
+  }
+}
 /** Nhà theo đúng mặt bằng: tường có cửa sổ, ban công; mái bằng có lan can hoặc mái ngói, mái tôn. */
 function house(kit: Kit, p: number[][], lv: number, roof: number, r: () => number) {
-  const o = obb(p), base = Math.min(...p.map((q) => kit.ground(q[0], q[1]))) - 0.4, top = Math.max(...p.map((q) => kit.ground(q[0], q[1]))), H = top + lv * 3.4 + 0.15, col = WALL[Math.floor(r() * WALL.length)], area = p.reduce((s, q, i) => { const n = p[(i + 1) % p.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0) / 2, ps = area > 0 ? p : [...p].reverse();
+  if (kit.oldTown) { lv = Math.min(2, lv); roof = 1; }
+  const o = obb(p), base = Math.min(...p.map((q) => kit.ground(q[0], q[1]))) - 0.4, top = Math.max(...p.map((q) => kit.ground(q[0], q[1]))), H = top + lv * 3.4 + 0.15, WL = kit.oldTown ? OLD : WALL, col = WL[Math.floor(r() * WL.length)], area = p.reduce((s, q, i) => { const n = p[(i + 1) % p.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0) / 2, ps = area > 0 ? p : [...p].reverse();
   const mat = (lv <= 1 ? 'nha1' : lv >= 7 ? 'nha3' : 'nha2') as Mat, off = Math.floor(r() * 8) / 8, P: number[] = [], U: number[] = [], N: number[] = [];
   for (let i = 0; i < ps.length; i++) { const a = ps[i], b = ps[(i + 1) % ps.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.3) continue; const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, bays = Math.max(1, Math.round(l / 4.2)) / 4, v0 = (base - top) / 3.4 / 4, v1 = (H - top) / 3.4 / 4, u0 = l < 2.4 ? 0.985 : off, u1 = l < 2.4 ? 0.999 : off + bays;
     P.push(b[0], base, b[1], a[0], base, a[1], a[0], H, a[1], b[0], base, b[1], a[0], H, a[1], b[0], H, b[1]); U.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); for (let k = 0; k < 6; k++) N.push(nx, 0, nz); }
   const add = (m: Mat, c: number, q: number[], n: number[], u?: number[]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); if (u) { g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.userData.uv = true; } kit.add(m, c, g); };
-  add(mat, col, P, N, U);
+  add(mat, col, P, N, U); if (Math.hypot(o.x, o.z) < 125) kit.fine(() => street(kit, ps, top, lv, col, r));
   const c = Math.cos(o.ang), s = Math.sin(o.ang), at = (u: number, v: number) => [o.x + u * c - v * s, o.z + u * s + v * c], quad = ps.length === 4 || (o.hw * o.hd * 4) / Math.abs(area) < 1.15;
   if (roof && quad) {
     const e = 0.55, hw = o.hw + e, hd = o.hd + e, h = Math.min(4, o.hd * (r() < 0.5 ? 0.62 : 0.42)), y = H - 0.15, q: number[] = [], n: number[] = [], rc = ROOF[Math.floor(r() * ROOF.length)], hip = r() < 0.35 ? Math.min(o.hd, o.hw * 0.7) : 0, L = Math.hypot(hd, h);

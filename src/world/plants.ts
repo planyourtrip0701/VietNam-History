@@ -47,6 +47,16 @@ const plume = (r: Rng, n: number, y: number, len: number, w: number, droop: numb
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2)); return g;
 };
+/** Lá chuối: phiến rộng gấp chữ V quanh gân, rủ dần, mép rách theo gân phụ. */
+const blades = (r: Rng, n: number, y: number, len: number, w: number, hex: number) => {
+  const P: number[] = [], N: number[] = [], K: number[] = [], base = leafy(hex);
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4 + r() * 0.5, ca = Math.cos(a), sa = Math.sin(a), age = i / n, L = len * (0.8 + r() * 0.35), up = 1.15 - age * 0.75, tn = 0.85 + r() * 0.3, S = 13, put = (q: number, h: number, s: number, k: number, v: number) => { P.push(q * ca - s * sa, h, q * sa + s * ca); const nl = Math.hypot(1, 0.5, v); N.push((-ca * 0.35 - (v / nl) * sa * 0.5), 0.85, (-sa * 0.35 + (v / nl) * ca * 0.5)); const dry = age > 0.85 ? 1.9 : 1; K.push(base.r * k * tn * dry, base.g * k * tn, base.b * k * tn); };
+    const at = (t: number) => [t * L * (0.62 + age * 0.25), y + L * (up * t * 0.95 - t * t * (0.62 + age * 0.75))] as const, wd = (t: number) => (t < 0.16 ? 0.035 : w * 0.5 * Math.sin(Math.min(1, (t - 0.14) / 0.86) ** 0.62 * Math.PI) ** 0.6);
+    for (let j = 0; j < S; j++) { const t0 = j / S, t1 = (j + 1) / S, [q0, h0] = at(t0), [q1, h1] = at(t1); for (const sd of [-1, 1]) { const cut = t0 > 0.16 && r() < 0.42 ? 0.1 + r() * 0.12 : 0, w0 = wd(t0), dr = 0.28 + age * 0.5 + r() * 0.16, tq = t1 - cut / S * 4, [qc, hc] = at(tq), wc = wd(tq), k = 0.82 + r() * 0.34; for (const [q, h, s, e] of [[q0, h0, 0, 1.45], [q0, h0, w0, k], [q1, h1, 0, 1.45], [q1, h1, 0, 1.45], [q0, h0, w0, k], [qc, hc, wc, k]]) put(q, h - s * dr, sd * s, e, sd); } }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2)); return g;
+};
 /** Tán lá: nhiều thẻ lá xoay ngẫu nhiên, pháp tuyến toả tròn cho bóng mềm. */
 const puff = (r: Rng, n: number, c: V, rad: V, size: number, hex: number, hex2 = hex, p2 = 0) => {
   const out: THREE.BufferGeometry[] = [];
@@ -57,16 +67,6 @@ const puff = (r: Rng, n: number, c: V, rad: V, size: number, hex: number, hex2 =
     const nm = g.getAttribute('normal'); for (let j = 0; j < 4; j++) nm.setXYZ(j, dir.x * 0.8, dir.y * 0.8 + 0.45, dir.z * 0.8);
     const shade = 0.5 + 0.5 * (u * 0.5 + 0.5) * d; const h = leafy(r() < p2 ? hex2 : hex).multiplyScalar(shade);
     const ca = new Float32Array(12); for (let j = 0; j < 4; j++) { ca[j * 3] = h.r; ca[j * 3 + 1] = h.g; ca[j * 3 + 2] = h.b; } g.setAttribute('color', new THREE.BufferAttribute(ca, 3)); out.push(g);
-  }
-  return out;
-};
-const fronds = (r: Rng, n: number, y: number, len: number, w: number, droop: number, hex: number, x = 0, z = 0, up = 0.5) => {
-  const out: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < n; i++) {
-    const g = new THREE.PlaneGeometry(w, len, 2, 6), p = g.getAttribute('position'), lift = up * (0.4 + r() * 1.1);
-    for (let j = 0; j < p.count; j++) { const t = p.getY(j) / len + 0.5, s = p.getX(j); p.setXYZ(j, s, y + Math.sin(t * 1.6) * len * lift * 0.55 - t * t * len * droop - Math.abs(s) * 0.35, t * len * 0.92); }
-    g.computeVertexNormals(); const nm = g.getAttribute('normal'); for (let j = 0; j < nm.count; j++) if (nm.getY(j) < 0) nm.setXYZ(j, -nm.getX(j), -nm.getY(j), -nm.getZ(j));
-    g.rotateY((i / n) * 6.283 + r() * 0.5); g.translate(x, 0, z); out.push(col(g, hex, 0.12, r));
   }
   return out;
 };
@@ -81,7 +81,7 @@ export function plantGeo(kind: Plant): PlantGeo {
     palm: () => { const nuts: THREE.BufferGeometry[] = []; for (let i = 0; i < 6; i++) { const s = new THREE.SphereGeometry(0.15, 8, 6); s.translate(1.4 + Math.cos(i * 1.05) * 0.26, 7.55 + (i % 2) * 0.12, Math.sin(i * 1.05) * 0.26); nuts.push(col(s, 0x8f9a48)); } const T = limb(bent(7.9, 1.4), 0.23, 0.12, 0xd0c8ba, 9), F = (per: number, n: number) => merge([plume(r, n, 7.9, 3.7, 1.5, 0.62, 0x6d9440, 1.4, 0, 0.75, per)]); return { trunk: merge([T, ...nuts]), leaf: F(26, 17), farLeaf: F(11, 13), tex: 'none', bark: 'palmbark', tint: [0.2, 0.28] }; },
     areca: () => ({ trunk: merge([limb([[0, -0.4, 0], [0.04, 4, 0], [0, 8.4, 0]], 0.12, 0.09, 0xd4d0c6), limb([[0, 8.3, 0], [0, 9.2, 0]], 0.11, 0.08, 0x9fc07a)]), leaf: merge([plume(r, 10, 9.1, 2.1, 1, 0.55, 0x5f8c40, 0, 0, 0.9, 20)]), farLeaf: merge([plume(r, 8, 9.1, 2.1, 1.1, 0.55, 0x5f8c40, 0, 0, 0.9, 9)]), tex: 'none', bark: 'palmbark', tint: [0.24, 0.3] }),
     bamboo: () => { const t: THREE.BufferGeometry[] = [], l: THREE.BufferGeometry[] = []; for (let i = 0; i < 13; i++) { const a = r() * 6.28, d = r() * 0.9, h = 6 + r() * 3, b = 1 + r() * 1.5, x = Math.cos(a), z = Math.sin(a); t.push(limb([[x * d, -0.3, z * d], [x * (d + b * 0.2), h * 0.5, z * (d + b * 0.2)], [x * (d + b), h, z * (d + b)]], 0.065, 0.025, r() < 0.4 ? 0xb8a850 : 0x7f9a46, 5)); for (let j = 0; j < 3; j++) l.push(...puff(r, 4, [x * (d + b * (0.35 + j * 0.3)), h * (0.6 + j * 0.18), z * (d + b * (0.35 + j * 0.3))], [0.7, 0.6, 0.7], 1.35, 0x7fa53f, 0x9ab850, 0.3)); } return { trunk: merge(t), leaf: merge(l), tex: 'broad', tint: [0.18, 0.25] }; },
-    banana: () => ({ trunk: merge([limb([[0, -0.3, 0], [0, 1.9, 0]], 0.17, 0.12, 0x9aa860)]), leaf: merge(fronds(r, 8, 1.8, 2.3, 0.85, 0.42, 0x7db545, 0, 0, 1.3)), tex: 'none', tint: [0.22, 0.28] }),
+    banana: () => ({ trunk: merge([limb([[0, -0.3, 0], [0, 1.9, 0]], 0.17, 0.12, 0x9aa860)]), leaf: blades(r, 9, 1.75, 2.7, 0.78, 0x5c9a3a), tex: 'none', tint: [0.22, 0.28] }),
     mangrove: () => { const t: THREE.BufferGeometry[] = [limb([[0, 1.3, 0], [0.1, 3, 0], [0, 5.4, 0]], 0.16, 0.07, 0x7b6a57)]; for (let i = 0; i < 9; i++) { const a = i * 0.698, d = 1 + r() * 0.8; t.push(limb([[Math.cos(a) * d, -1.6, Math.sin(a) * d], [Math.cos(a) * d * 0.8, 0.5, Math.sin(a) * d * 0.8], [0, 1.4 + r() * 0.7, 0]], 0.05, 0.075, 0x8a7762, 5)); } return { trunk: merge(t), leaf: merge([...puff(r, 28, [0, 5.4, 0], [1.6, 1.3, 1.6], 1.65, 0x4a8636, 0x80a840, 0.3), ...puff(r, 10, [0.7, 4, 0.4], [1, 0.6, 1], 1.4, 0x457d33)]), tex: 'broad', tint: [0.22, 0.3] }; },
     melaleuca: () => { const t = [limb([[0, -1.4, 0], [0.12, 3.5, 0], [0, 8, 0.1]], 0.17, 0.06, 0xd8cfb8)], l: THREE.BufferGeometry[] = []; for (let i = 0; i < 6; i++) l.push(...puff(r, 6, [(r() - 0.5) * 1.1, 4.2 + i * 0.8, (r() - 0.5) * 1.1], [0.8, 0.55, 0.8], 1.3, 0x5f8c48, 0x86a860, 0.35)); return { trunk: merge(t), leaf: merge(l), tex: 'broad', tint: [0.22, 0.3] }; },
     frangipani: () => { const t = [limb([[0, -0.3, 0], [0, 1.2, 0]], 0.22, 0.17, 0x9a8f80)], l: THREE.BufferGeometry[] = []; for (let i = 0; i < 6; i++) { const a = i * 1.05, x = Math.cos(a) * 1.4, z = Math.sin(a) * 1.4; t.push(limb([[0, 1, 0], [x * 0.5, 1.9, z * 0.5], [x, 2.8, z]], 0.13, 0.07, 0x9a8f80)); l.push(...puff(r, 7, [x, 3.1, z], [0.55, 0.35, 0.55], 0.95, 0x5a9440), ...puff(r, 5, [x, 3.4, z], [0.45, 0.22, 0.45], 0.6, 0xfff4d8, 0xf6b8c0, 0.3)); } return { trunk: merge(t), leaf: merge(l), tex: 'broad', tint: [0.28, 0.28] }; },

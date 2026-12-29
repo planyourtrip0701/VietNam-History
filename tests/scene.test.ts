@@ -37,7 +37,7 @@ describe('dữ liệu cảnh', () => {
     for (const id of n) for (const f of ['.json', '_0.jpg', '_1.jpg']) expect(existsSync(`${D}scan/${id}${f}`), id + f).toBe(true);
   }, 60000);
   it('đám đông và đàn thú không đứng trong vật cản', () => {
-    for (const s of SITES.filter((_, i) => i % 6 === 0)) { const { k } = build(s.id); k.settle(); const c = crowd(k, s.kind, s.outfit, 18); expect(c.length, s.id).toBeGreaterThan(0); expect(c.length).toBeLessThanOrEqual(18); for (const a of placeFauna(k, s.kind)) { expect(Number.isFinite(a.x + a.z), s.id).toBe(true); } }
+    for (const s of SITES.filter((_, i) => i % 6 === 0)) { const { k } = build(s.id); k.settle(s); const c = crowd(k, s.kind, s.outfit, 18); expect(c.length, s.id).toBeGreaterThan(0); expect(c.length).toBeLessThanOrEqual(18); for (const a of placeFauna(k, s.kind)) { expect(Number.isFinite(a.x + a.z), s.id).toBe(true); } }
   }, 60000);
   it('nguồn Wikipedia trỏ đúng mã địa điểm', () => { const ids = new Set(SITES.map((s) => s.id)); for (const id of Object.keys(NGUON)) expect(ids.has(id), id).toBe(true); });
 });
