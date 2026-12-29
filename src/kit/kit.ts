@@ -8,7 +8,7 @@ import { dress } from './dress.ts';
  * nên chạy được trong Node để kiểm thử; `realize.ts` mới biến nó thành mesh.
  * Đơn vị: mét. Trục +x = đông, +z = nam. Mặt trước công trình quay về +z.
  */
-export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | 'glow' | 'glass' | 'smooth' | 'nha1' | 'nha2' | 'nha3';
+export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | 'nha1' | 'nha2' | 'nha3';
 export type Pave = 'brick' | 'stone' | 'dirt' | 'sand' | 'asphalt' | 'grass' | 'rice' | 'riceripe' | 'concrete' | 'tea' | 'flower' | 'salt' | 'wood';
 export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 'banana' | 'mangrove' | 'melaleuca' | 'frangipani' | 'flame' | 'peach' | 'bush' | 'hedge' | 'tea' | 'rice' | 'lotus' | 'reed' | 'cactus' | 'buckwheat';
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
@@ -45,7 +45,7 @@ const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3
 
 export const C = {
   white: 0xf4efe2, cream: 0xe9d8ae, ochre: 0xe2b04a, wall: 0xd9b36a, red: 0xa8281c, lacquer: 0x8c1f14, vermilion: 0xc8341f,
-  wood: 0x6b4226, dark: 0x3d2a1c, stone: 0xa9a69c, darkstone: 0x6f6d68, sandstone: 0xc9b48a, brick: 0x9c6450, cham: 0x906c58,
+  wood: 0x6b4226, dark: 0x3d2a1c, stone: 0xa9a69c, darkstone: 0x6f6d68, sandstone: 0xc9b48a, brick: 0x9c6450, cham: 0xa57662,
   tile: 0xa5482c, tileOld: 0x7d4a36, tileYellow: 0xe0a024, tileGreen: 0x2f7d5b, tileGrey: 0x5b5d60, gold: 0xf0bf3c, jade: 0x3f8f77,
   moss: 0x6f8452, thatch: 0xb0925a, bamboo: 0xc7a45c, concrete: 0xc3c0b8, black: 0x24221f, bronze: 0x7a6234, green: 0x3f7d3a, blue: 0x3b78a8, pink: 0xdf8a86,
 } as const;

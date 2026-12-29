@@ -13,7 +13,7 @@ import { placeFauna } from '../kit/fauna.ts';
 import { Body } from './player.ts';
 import { pathSteps, type Way } from './path.ts';
 import { animalFigures, bakeFigures } from './figures.ts';
-import { buckets, material, nearCells, realize, wind, type Backdrop, type Built } from './realize.ts';
+import { buckets, material, nearCells, TRONG, realize, wind, type Backdrop, type Built } from './realize.ts';
 import { Kit as KitClass } from '../kit/kit.ts';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -76,9 +76,15 @@ export class SiteWorld {
     const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); if (cave) u.skyC.value.g = -1; u.sky.value = skyTex(p); { const d = sunDir(p); u.az.value = Math.atan2(d.x, d.z); } u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } if (this.built.falls) this.built.falls.uniforms.light.value = night ? 0.35 : cave ? 0.5 : 0.95;
     if (this.built.clouds) { const u = this.built.clouds.uniforms; u.light.value = night ? 0.12 : p === 'day' ? 0.95 : 0.8; u.sun.value.set(q.sunC); }
     material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' ? 0.55 : 1.8;
-    this.pts.forEach((l) => { l.intensity = 0; }); this.renderer = renderer; this.dark = -1; if (this.kit.hang) this.sau(9);
+    this.pts.forEach((l) => { l.intensity = 0; }); this.renderer = renderer; this.dark = -1; this.phong = TRONG.value = 0; if (this.kit.hang) this.sau(9);
   }
   private renderer: THREE.WebGLRenderer | null = null; /** Độ sâu trong hang, 0 ngoài trời đến 1 trong lòng núi. */ private dark = -1;
+  private phong = 0;
+  /** Trong phòng, nắng dội từ sàn và tường làm trần sáng ấm lên; mắt quen dần nên phơi sáng tăng nhẹ. */
+  private trongPhong(dt: number) {
+    const want = this.room ? 1 : 0; if (Math.abs(want - this.phong) < 0.004) return; const t = (this.phong += (want - this.phong) * Math.min(1, dt * 2.4)), q = PRESET[this.time], n = this.time === 'night'; TRONG.value = t;
+    this.hemi.color.set(q.hemiS).lerp(SAU.set(0xfff0dc), t); this.hemi.groundColor.set(q.hemiG).lerp(SAU.set(0xe8d2b4), t); this.hemi.intensity = q.hemi + (n ? 0.1 : 0.75) * t; if (this.renderer) this.renderer.toneMappingExposure = q.exp * (1 + (n ? 0.05 : 0.14) * t);
+  }
   /** Chuyển dần ánh sáng, sương và phơi sáng khi đi từ ngoài trời vào lòng hang. */
   private sau(dt: number) {
     const q = PRESET[this.time], want = this.kit.hang!.toi(this.body.x, this.body.z); if (Math.abs(want - this.dark) < 0.002) return; const t = this.dark < 0 ? want : this.dark + (want - this.dark) * Math.min(1, dt * 1.8); this.dark = t; const mix = (a: number, b: number) => a + (b - a) * t, c = SAU;
@@ -136,7 +142,7 @@ export class SiteWorld {
       // Đèn thứ n+1 trở đi không được chiếu, nên đèn càng gần ngưỡng đó càng mờ để không nháy khi đổi đèn.
       this.pts.forEach((p, i) => { const e = l[i]; if (!e) { p.intensity = 0; return; } p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k * (this.kit.cave ? 1 : Math.min(1, Math.max(0, (out - e.d) / 3))); });
     }
-    const rm = this.kit.roomAt(b.x, b.y, b.z); if (rm?.name !== this.room?.name) { this.room = rm; this.onRoom(rm, this.fp); } this.hero.root.visible = !this.fp;
+    const rm = this.kit.roomAt(b.x, b.y, b.z); if (rm?.name !== this.room?.name) { this.room = rm; this.onRoom(rm, this.fp); } this.hero.root.visible = !this.fp; if (!this.kit.cave && !this.kit.hang) this.trongPhong(dt);
     this.place(dt, this.nhay); this.nhay = false; this.camera.updateMatrixWorld(); this.cells(this.camera.position.x, this.camera.position.z, this.q === 'high' ? 62 : this.q === 'medium' ? 40 : 18); this.built.plants.update(this.camera, b.x, b.z); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
   }
   /** Hướng nhìn thoáng nhất quanh chỗ đứng, ưu tiên `h`, để vào phòng không quay mặt vào tường. */

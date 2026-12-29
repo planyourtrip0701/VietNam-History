@@ -48,12 +48,12 @@ export function langBac(k: Kit, s: S) {
 
 // ------------------------------------------------------------------ Nhà hát Lớn
 /** Cột Ionic: đế, thân thon, hai cuộn xoắn ở đầu cột. */
-function cotIonic(k: Kit, h: number, r: number, c: number) {
+export function cotIonic(k: Kit, h: number, r: number, c: number) {
   k.box('plaster', c, r * 2.7, r * 0.5, r * 2.7); k.lathe('plaster', c, [[r * 1.3, r * 0.5], [r * 1.35, r * 0.75], [r * 1.05, r * 0.95], [r, r * 1.2], [r * 0.95, h * 0.4], [r * 0.82, h - r * 1.3], [r * 0.95, h - r * 1.1], [r * 0.85, h - r]], 20); k.box('plaster', c, r * 2.5, r * 0.4, r * 2.2, 0, h - r * 0.4, 0);
   k.fine(() => { for (const s of hai) { k.cyl('plaster', c, r * 0.5, r * 0.5, r * 2.1, s * r * 0.95, h - r * 0.75, 0, 14, { rx: 90 }); k.cyl('gold', 0xc8a050, r * 0.16, r * 0.16, r * 2.2, s * r * 0.95, h - r * 0.75, 0, 8, { rx: 90 }); } for (let i = 0; i < 14; i++) { const a = i * 0.4488; k.box('plaster', 0xe8dcb8, 0.03, h * 0.72, 0.03, Math.sin(a) * r * 0.97, h * 0.14, Math.cos(a) * r * 0.97); } });
 }
 /** Vòm chóp lợp đá đen bốn múi của hai tháp góc. */
-function vomDa(k: Kit, w: number, h: number) { const c = 0x4f565e; for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { k.sheet('tile', c, 8, 8, (u, v) => { const q = Math.cos(v * 1.35) ** 0.8, y = Math.sin(v * 1.45) * h; return [(u - 0.5) * w * q, y, (w / 2) * q]; }); k.at(0, h * 0.18, w * 0.46, 0, () => { k.box('plaster', 0xf6ecca, 1.4, 1.9, 0.5); k.cyl('smooth', 0x3a4248, 0.45, 0.45, 0.1, 0, 1, 0.25, 18, { rx: 90 }); k.slab('plaster', 0xf6ecca, [[-0.95, 0], [0.95, 0], [0, 0.6]], 0.6, 0, 1.9, 0); }); }); k.lathe('metal', 0x5a6068, [[w * 0.16, h * 0.96], [w * 0.1, h * 1.08], [0.1, h * 1.1], [0.06, h * 1.45], [0, h * 1.5]], 12); }
+export function vomDa(k: Kit, w: number, h: number) { const c = 0x4f565e; for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { k.sheet('tile', c, 8, 8, (u, v) => { const q = Math.cos(v * 1.35) ** 0.8, y = Math.sin(v * 1.45) * h; return [(u - 0.5) * w * q, y, (w / 2) * q]; }); k.at(0, h * 0.18, w * 0.46, 0, () => { k.box('plaster', 0xf6ecca, 1.4, 1.9, 0.5); k.cyl('smooth', 0x3a4248, 0.45, 0.45, 0.1, 0, 1, 0.25, 18, { rx: 90 }); k.slab('plaster', 0xf6ecca, [[-0.95, 0], [0.95, 0], [0, 0.6]], 0.6, 0, 1.9, 0); }); }); k.lathe('metal', 0x5a6068, [[w * 0.16, h * 0.96], [w * 0.1, h * 1.08], [0.1, h * 1.1], [0.06, h * 1.45], [0, h * 1.5]], 12); }
 export function nhaHatLon(k: Kit, s: S) {
   const v = 0xf0d890, tr = 0xfbf3da, xam = 0x565e66, W = 34, d1 = 13, h1 = 6.2, H = 13.4, ba = 1.3; k.biome = 'city'; k.start = { x: 0, z: 66, r: 180 }; k.radius = 122;
   pho(k, [-150, 74], [150, 74], 13); pho(k, [0, 74], [0, 170], 12); for (const e of hai) pho(k, [e * 42, 74], [e * 42, -120], 9); k.pave(0, 34, 74, 66, 'stone'); k.disc(0, 40, 9.4, 'grass');

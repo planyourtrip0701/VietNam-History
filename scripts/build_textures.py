@@ -3,9 +3,11 @@
 
     python3 scripts/build_textures.py --src <thư mục t/ gồm *_c.jpg *_n.jpg *_r.jpg> --bark <thư mục bk/> --pine <twig.jpg> --grass <grass.jpg>
 
+    python3 scripts/build_textures.py --hd <thư mục *_c _n _r _a .jpg>   (chỉ dựng bộ nét hd/)
+
 Vật liệu công trình được chuẩn hoá quanh màu trung bình để nhân với màu của từng công trình; nền đất giữ nguyên màu chụp.
 """
-import argparse, json, pathlib
+import argparse, json, pathlib, sys
 import numpy as np
 from PIL import Image
 OUT = pathlib.Path(__file__).parent.parent / "public/data/tex"
@@ -16,7 +18,22 @@ rd = lambda f, n: np.asarray(Image.open(f).convert("RGB").resize((n, n), Image.L
 sv = lambda a, f, q: Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8)).save(OUT / f, quality=q, subsampling=0 if "n" in f.split("_")[-1] else 2)
 
 
+def hd(src):
+    """Bộ nét (hd/): công trình 2048, nền 1024, nhân thêm ảnh AO vào màu để khe gạch, khe ngói có chiều sâu."""
+    (OUT / "hd").mkdir(parents=True, exist_ok=True)
+    def nr(n, s): return np.concatenate([rd(src / f"{n}_n.jpg", s)[..., :2], rd(src / f"{n}_r.jpg", s)[..., :1]], 2)
+    def ao(n, s): return 0.35 + 0.65 * rd(src / f"{n}_a.jpg", s)[..., :1]
+    for k, n in MAT.items():
+        if "bark" in k: continue
+        c = lin(rd(src / f"{n}_c.jpg", 2048)) * ao(n, 2048); c = c / c.reshape(-1, 3).mean(0); l = c.mean(2, keepdims=True); c = np.clip(l + (c - l) * 0.8, 0, 3.2)
+        sv(srgb(c * 0.3), f"hd/{k}_c.jpg", 80); sv(nr(n, 2048), f"hd/{k}_n.jpg", 78)
+    g = []
+    for n in GROUND: c = lin(rd(src / f"{n}_c.jpg", 1024)); a = c * ao(n, 1024); g.append(srgb(a * c.mean((0, 1)) / a.mean((0, 1))))
+    sv(np.concatenate(g), "hd/ground_c.jpg", 80); sv(np.concatenate([nr(n, 1024) for n in GROUND]), "hd/ground_n.jpg", 78)
+
+
 def main():
+    if "--hd" in sys.argv: return hd(pathlib.Path(sys.argv[sys.argv.index("--hd") + 1]))
     ap = argparse.ArgumentParser(); [ap.add_argument(f"--{x}", type=pathlib.Path, required=True) for x in ("src", "bark", "pine", "grass")]; a = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True); dims = {}
     def nr(n, s): N = rd(a.src / f"{n}_n.jpg", s); r = rd(a.src / f"{n}_r.jpg", s)[..., :1]; return np.concatenate([N[..., :2], r], 2)
     for k, n in MAT.items():

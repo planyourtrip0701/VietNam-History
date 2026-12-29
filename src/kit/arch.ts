@@ -266,42 +266,42 @@ export function stupa(k: Kit, r: number, levels: number, lh: number, o: { n?: nu
 /** Tháp Chăm (kalan) gạch nung nhiều tầng thu nhỏ. */
 export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: number; ruined?: number; long?: number; arch?: boolean } = {}) {
   const c = o.color ?? C.cham, n = o.tiers ?? 3, l = o.long ?? 1, body = h * 0.44;
-  k.box('brick', 0x80604e, w * 1.28, 1.5, w * 1.28 * l, 0, -0.7, 0); k.box('brick', c, w * 1.15, 0.5, w * 1.15 * l, 0, 0.8, 0);
+  k.box('cham', 0x80604e, w * 1.28, 1.5, w * 1.28 * l, 0, -0.7, 0); k.box('cham', c, w * 1.15, 0.5, w * 1.15 * l, 0, 0.8, 0);
   const lvl = (s: number, y: number, hh: number, main: boolean) => {
     const a = w * s, b = a * l;
-    if (!main) k.box('brick', c, a, hh, b, 0, y, 0);
+    if (!main) k.box('cham', c, a, hh, b, 0, y, 0);
     for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const t of [-0.4, -0.2, 0.2, 0.4]) {
-      if (ax) k.box('brick', 0xa65637, a * 0.06, hh * 0.94, a * 0.1, (ax * a) / 2, y, t * b); else k.box('brick', 0xa65637, a * 0.1, hh * 0.94, a * 0.06, t * a, y, (az * b) / 2);
+      if (ax) k.box('cham', 0xab6f56, a * 0.06, hh * 0.94, a * 0.1, (ax * a) / 2, y, t * b); else k.box('cham', 0xab6f56, a * 0.1, hh * 0.94, a * 0.06, t * a, y, (az * b) / 2);
     }
-    for (let i = 0; i < 3; i++) k.box('brick', i % 2 ? 0x9c5236 : c, a * (1.05 + i * 0.05), hh * 0.05, a * (1.05 + i * 0.05) + (b - a), 0, y + hh * (0.86 + i * 0.05), 0);
+    for (let i = 0; i < 3; i++) k.box('cham', i % 2 ? 0xa26a54 : c, a * (1.05 + i * 0.05), hh * 0.05, a * (1.05 + i * 0.05) + (b - a), 0, y + hh * (0.86 + i * 0.05), 0);
     k.fine(() => { for (const r of [0, 90, 180, 270]) k.at(0, y, 0, r, () => { const W = r % 180 ? b : a, z = (r % 180 ? a : b) / 2, m = Math.round(W / 0.42); // trụ ốp khía dọc, gờ chỉ và hoa văn sa thạch góc
-      for (const t of [-0.4, -0.2, 0.2, 0.4]) for (const e of [-1, 0, 1]) k.box('brick', 0xb0684a, W * 0.018, hh * 0.76, 0.06, t * W + e * W * 0.033, hh * 0.06, z + a * 0.03);
-      for (let i = 0; i < 6; i++) k.box('brick', i % 2 ? 0x9c5236 : 0xb0684a, W * (1.015 + (i % 3) * 0.018), hh * 0.018, 0.12 + (i % 3) * 0.06, 0, hh * (0.012 + i * 0.026), z);
-      for (let i = 0; i < m; i++) k.box('brick', 0xa65a3e, 0.2, hh * 0.05, 0.16, ((i + 0.5) / m - 0.5) * W, hh * 0.815, z + 0.06, { rz: 0 });
+      for (const t of [-0.4, -0.2, 0.2, 0.4]) for (const e of [-1, 0, 1]) k.box('cham', 0xb0684a, W * 0.018, hh * 0.76, 0.06, t * W + e * W * 0.033, hh * 0.06, z + a * 0.03);
+      for (let i = 0; i < 6; i++) k.box('cham', i % 2 ? 0xa26a54 : 0xb0684a, W * (1.015 + (i % 3) * 0.018), hh * 0.018, 0.12 + (i % 3) * 0.06, 0, hh * (0.012 + i * 0.026), z);
+      for (let i = 0; i < m; i++) k.box('cham', 0xa65a3e, 0.2, hh * 0.05, 0.16, ((i + 0.5) / m - 0.5) * W, hh * 0.815, z + 0.06, { rz: 0 });
       for (const e of [-1, 1]) for (let i = 0; i < 4; i++) k.box('stone', 0xb8a284, a * (0.05 - i * 0.008), a * 0.035, a * 0.07, e * W * (0.53 + i * 0.012), hh * (0.86 + i * 0.05) + a * 0.02 * i, z + a * 0.02 * i, { rz: -e * 18 }); }); });
     // cửa giả hình mũi giáo ở các mặt
     for (const r of [0, 90, 180, 270]) k.at(0, y, 0, r, () => {
       const z = (r % 180 ? a : b) / 2, dw = a * 0.2, dh = hh * 0.62;
-      if (main && r === 0) return; k.slab('brick', 0xa65637, [[-dw, 0], [dw, 0], [dw, dh * 0.6], [dw * 1.15, dh * 0.72], [0, dh * 1.25], [-dw * 1.15, dh * 0.72], [-dw, dh * 0.6]], a * 0.16, 0, 0, z);
-      k.fine(() => { const o2: [number, number][] = [[-dw * 1.05, 0], [-dw * 1.05, dh * 0.62], [-dw * 1.18, dh * 0.74], [0, dh * 1.28], [dw * 1.18, dh * 0.74], [dw * 1.05, dh * 0.62], [dw * 1.05, 0]]; for (let i = 0; i < 6; i++) k.beam('brick', 0xb97a58, [...o2[i], z + a * 0.09], [...o2[i + 1], z + a * 0.09], a * 0.024, 0.1); if (hh > 2) k.at(0, dh * 0.1, z + a * 0.09, 0, () => k.figure('person', 'phat', dh * 0.6, { pose: 'hold', mat: 'stone', color: 0xa07a5c })); });
+      if (main && r === 0) return; k.slab('cham', 0xab6f56, [[-dw, 0], [dw, 0], [dw, dh * 0.6], [dw * 1.15, dh * 0.72], [0, dh * 1.25], [-dw * 1.15, dh * 0.72], [-dw, dh * 0.6]], a * 0.16, 0, 0, z);
+      k.fine(() => { const o2: [number, number][] = [[-dw * 1.05, 0], [-dw * 1.05, dh * 0.62], [-dw * 1.18, dh * 0.74], [0, dh * 1.28], [dw * 1.18, dh * 0.74], [dw * 1.05, dh * 0.62], [dw * 1.05, 0]]; for (let i = 0; i < 6; i++) k.beam('cham', 0xb97a58, [...o2[i], z + a * 0.09], [...o2[i + 1], z + a * 0.09], a * 0.024, 0.1); if (hh > 2) k.at(0, dh * 0.1, z + a * 0.09, 0, () => k.figure('person', 'phat', dh * 0.6, { pose: 'hold', mat: 'stone', color: 0xa07a5c })); });
       k.slab('stone', 0x7c4530, [[-dw * 0.55, 0], [dw * 0.55, 0], [dw * 0.55, dh * 0.62], [0, dh * 0.9], [-dw * 0.55, dh * 0.62]], a * 0.18, 0, 0, z);
     });
   };
   // thân tháp rỗng: bốn vách dày, cửa trước thông qua tiền sảnh vào hốc thờ
-  const cw = Math.max(1.3, w * 0.2), ch = Math.max(2.1, body * 0.42), t = w * 0.2, ia = w - 2 * t, ib = w * l - 2 * t, mui: [number, number][] = [[-cw / 2, 0], [cw / 2, 0], [cw / 2, ch * 0.8], [0, ch * 1.12], [-cw / 2, ch * 0.8]], tuong = (W: number, H: number, dd: number, z: number, y = 1.3) => { k.slab('brick', c, [[-W / 2, 0], [W / 2, 0], [W / 2, H], [-W / 2, H]], dd, 0, y, z, [mui.map(([p, q]): [number, number] => [p, q || 0.003])]); for (const s of [-1, 1]) k.solid((W - cw) / 2, dd, H, s * (cw / 2 + (W - cw) / 4), z, y); k.solid(cw, dd, H - ch, 0, z, y + ch); };
-  tuong(w, body, t, (w * l) / 2 - t / 2); k.box('brick', c, w, body, t, 0, 1.3, -(w * l) / 2 + t / 2); k.solid(w, t, body, 0, -(w * l) / 2 + t / 2, 1.3); for (const s of [-1, 1]) { k.box('brick', c, t, body, ib, s * (w / 2 - t / 2), 1.3, 0); k.solid(t, ib, body, s * (w / 2 - t / 2), 0, 1.3); }
+  const cw = Math.max(1.3, w * 0.2), ch = Math.max(2.1, body * 0.42), t = w * 0.2, ia = w - 2 * t, ib = w * l - 2 * t, mui: [number, number][] = [[-cw / 2, 0], [cw / 2, 0], [cw / 2, ch * 0.8], [0, ch * 1.12], [-cw / 2, ch * 0.8]], tuong = (W: number, H: number, dd: number, z: number, y = 1.3) => { k.slab('cham', c, [[-W / 2, 0], [W / 2, 0], [W / 2, H], [-W / 2, H]], dd, 0, y, z, [mui.map(([p, q]): [number, number] => [p, q || 0.003])]); for (const s of [-1, 1]) k.solid((W - cw) / 2, dd, H, s * (cw / 2 + (W - cw) / 4), z, y); k.solid(cw, dd, H - ch, 0, z, y + ch); };
+  tuong(w, body, t, (w * l) / 2 - t / 2); k.box('cham', c, w, body, t, 0, 1.3, -(w * l) / 2 + t / 2); k.solid(w, t, body, 0, -(w * l) / 2 + t / 2, 1.3); for (const s of [-1, 1]) { k.box('cham', c, t, body, ib, s * (w / 2 - t / 2), 1.3, 0); k.solid(t, ib, body, s * (w / 2 - t / 2), 0, 1.3); }
   k.solid(w, w * l, h - body, 0, 0, 1.3 + body); k.solid(w * 1.28, w * 1.28 * l, 0.5, 0, 0, 0.3); k.floor(w * 1.15, w * 1.15 * l, 1.3); k.at(0, 1.3, 0, 0, () => N.longThapCham(k, ia, ib, body * 0.96)); lvl(1, 1.3, body, true);
   let y = 1.3 + body, s = 0.76; const cut = o.ruined ?? 0;
   for (let i = 0; i < n - cut; i++) {
     const hh = (h * 0.4 / n) * (1 - i * 0.12); lvl(s, y, hh, false);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.lathe('brick', c, [[w * 0.07, 0], [w * 0.075, hh * 0.35], [w * 0.05, hh * 0.45], [w * 0.055, hh * 0.6], [0, hh * 1.05]], 6, sx * w * s * 0.62, y, sz * w * s * l * 0.62);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.lathe('cham', c, [[w * 0.07, 0], [w * 0.075, hh * 0.35], [w * 0.05, hh * 0.45], [w * 0.055, hh * 0.6], [0, hh * 1.05]], 6, sx * w * s * 0.62, y, sz * w * s * l * 0.62);
     y += hh; s *= 0.74;
   }
   if (!cut) k.lathe('stone', 0x9a7a5e, [[w * s * 0.6, 0], [w * s * 0.72, h * 0.03], [w * s * 0.45, h * 0.08], [w * s * 0.2, h * 0.12], [0, h * 0.17]], 8, 0, y, 0);
-  else { for (let i = 0; i < 9; i++) k.box('brick', 0x8f4b33, w * 0.16, w * (0.05 + k.rand() * 0.13), w * 0.16, (k.rand() - 0.5) * w * s, y, (k.rand() - 0.5) * w * s * l); }
+  else { for (let i = 0; i < 9; i++) k.box('cham', 0x8f4b33, w * 0.16, w * (0.05 + k.rand() * 0.13), w * 0.16, (k.rand() - 0.5) * w * s, y, (k.rand() - 0.5) * w * s * l); }
   // tiền sảnh
-  const sw = Math.max(w * 0.42, cw + 0.8), sh = Math.max(body * 0.62, ch * 1.2); tuong(sw, sh, w * 0.34, (w * l) / 2 + w * 0.14); k.floor(sw, w * 0.34, 1.3, 1.3, 0, (w * l) / 2 + w * 0.14); k.slab('brick', 0xa65637, [[-sw * 0.62, 0], [sw * 0.62, 0], [0, w * 0.42]], w * 0.36, 0, 1.3 + sh, (w * l) / 2 + w * 0.15);
-  k.stairs(Math.max(1.6, w * 0.5), 1.3, (w * l) / 2 + w * 0.32, 0, 0x9c5236, 'brick');
+  const sw = Math.max(w * 0.42, cw + 0.8), sh = Math.max(body * 0.62, ch * 1.2); tuong(sw, sh, w * 0.34, (w * l) / 2 + w * 0.14); k.floor(sw, w * 0.34, 1.3, 1.3, 0, (w * l) / 2 + w * 0.14); k.slab('cham', 0xab6f56, [[-sw * 0.62, 0], [sw * 0.62, 0], [0, w * 0.42]], w * 0.36, 0, 1.3 + sh, (w * l) / 2 + w * 0.15);
+  k.stairs(Math.max(1.6, w * 0.5), 1.3, (w * l) / 2 + w * 0.32, 0, 0xa26a54, 'cham');
 }
 export function stele(k: Kit, x: number, z: number, h = 1.8, o: { turtle?: boolean; r?: number; color?: number; text?: string } = {}) {
   k.at(x, 0, z, o.r ?? 0, () => {

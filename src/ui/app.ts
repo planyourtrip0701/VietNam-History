@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ContactPass, SharpenPass } from '../world/post.ts';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -46,7 +47,7 @@ export class App {
     } catch { document.getElementById('boot-t')!.textContent = 'Trình duyệt này chưa bật WebGL nên không hiển thị được cảnh 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome, Edge, Safari bản mới.'; return; }
     this.quality = save.quality === 'auto' ? this.guess() : save.quality; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.toneMapping = THREE.NeutralToneMapping; bar.style.width = '30%';
     this.map = new VietnamMap(this.canvas);
-    try { const [, t] = await Promise.all([this.map.load(DATA), fetch(DATA + 'terrain/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), loadPeople(DATA + 'people/'), loadPbr(DATA + 'tex/'), loadSky(this.time, DATA + 'sky/'), fetch(DATA + 'osm/index.json').then(async (r) => { if (r.ok) this.plans = new Set(await r.json()); }).catch(() => undefined)]); this.terrain = t; } catch (e) { document.getElementById('boot-t')!.textContent = `Không tải được dữ liệu bản đồ (${(e as Error).message}). Kiểm tra mạng rồi tải lại trang.`; return; }
+    try { const [, t] = await Promise.all([this.map.load(DATA), fetch(DATA + 'terrain/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), loadPeople(DATA + 'people/'), loadPbr(DATA + 'tex/', this.quality !== 'low' && !matchMedia('(pointer:coarse)').matches), loadSky(this.time, DATA + 'sky/'), fetch(DATA + 'osm/index.json').then(async (r) => { if (r.ok) this.plans = new Set(await r.json()); }).catch(() => undefined)]); this.terrain = t; } catch (e) { document.getElementById('boot-t')!.textContent = `Không tải được dữ liệu bản đồ (${(e as Error).message}). Kiểm tra mạng rồi tải lại trang.`; return; }
     bar.style.width = '85%'; this.map.setDots(SITES); this.map.onPick = (i) => this.openProv(PROVINCES[i].id);
     this.ui.append(this.labels, this.panel, this.card, this.hud); this.card.hidden = true; this.hud.hidden = true; this.makeLabels(); this.resize(); this.map.home(true); this.renderPanel(); this.bind();
     this.renderer.setAnimationLoop((t) => this.frame(t)); await document.fonts?.ready; this.route(); const b = document.getElementById('boot')!; b.style.opacity = '0'; setTimeout(() => b.remove(), 550);
@@ -72,8 +73,10 @@ export class App {
   /** Đổi độ phân giải khung vẽ mà không dựng lại cảnh. */
   private rescale() { const r = Math.min(devicePixelRatio, QUALITY[this.quality].dpr) * this.drs.scale; this.renderer.setPixelRatio(r); this.renderer.setSize(innerWidth, innerHeight, false); this.composer!.setPixelRatio(r); }
   private makeComposer() {
-    this.composer?.dispose(); const w = innerWidth, ht = innerHeight, r = this.renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(w * r, ht * r, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : 4 }); const c = new EffectComposer(this.renderer, rt); c.setPixelRatio(r); c.setSize(w, ht); c.addPass(new RenderPass(this.world!.scene, this.world!.camera));
-    if (this.quality !== 'low') c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, ht / 2), this.time === 'night' || this.world!.kit.cave ? 0.42 : 0.14, 0.5, 0.92)); c.addPass(new OutputPass()); this.composer = c;
+    this.composer?.dispose(); const w = innerWidth, ht = innerHeight, r = this.renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(w * r, ht * r, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : 4 }); if (this.quality !== 'low') rt.depthTexture = new THREE.DepthTexture(w * r, ht * r, THREE.UnsignedIntType); const c = new EffectComposer(this.renderer, rt); c.setPixelRatio(r); c.setSize(w, ht); c.addPass(new RenderPass(this.world!.scene, this.world!.camera));
+    if (this.quality !== 'low') c.addPass(new ContactPass(this.world!.camera, this.quality === 'high' ? 16 : 10));
+    const glow = this.time === 'night' || !!this.world!.kit.cave; // ban ngày chỉ đèn và nắng loá mới toả sáng, tường trắng thì không
+    if (this.quality !== 'low') c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, ht / 2), glow ? 0.42 : 0.1, 0.5, glow ? 0.92 : 2.2)); c.addPass(new OutputPass()); c.addPass(new SharpenPass(this.quality === 'low' ? 0.14 : 0.17)); this.composer = c;
   }
   // ---------------------------------------------------------------- bản đồ
   private makeLabels() {
