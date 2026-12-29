@@ -484,8 +484,8 @@ export function block(k: Kit, w: number, h: number, d: number, o: { floors?: num
   if (o.roof === null) { k.box('plaster', tr, w + 0.5, 0.7, d + 0.5, 0, h, 0); } else k.at(0, h, 0, 0, () => roof(k, w + 1, d + 1, o.roofH ?? d * 0.3, { color: o.roof ?? C.tile, lift: 0, orn: 'none', sag: 0, ridge: 1 - d / w }));
 }
 /** Nhà thờ: hai tháp hoặc một tháp, thân dài về -z. */
-export function church(k: Kit, w = 16, len = 34, h = 12, o: { towers?: 1 | 2; th?: number; color?: number; mat?: Mat; spire?: number; spireC?: number; trim?: number; gothic?: boolean; rose?: boolean; roof?: number } = {}) {
-  const c = o.color ?? 0xb7b2a6, m = o.mat ?? 'stone', th = o.th ?? h * 2, tr = o.trim ?? 0xd8d2c4, g = o.gothic !== false, sp = o.spire ?? h * 0.7, tw = w * 0.3;
+export function church(k: Kit, w = 16, len = 34, h = 12, o: { towers?: 1 | 2; th?: number; color?: number; mat?: Mat; spire?: number; spireC?: number; trim?: number; gothic?: boolean; rose?: boolean; roof?: number; /** bề rộng tháp */ tw?: number } = {}) {
+  const c = o.color ?? 0xb7b2a6, m = o.mat ?? 'stone', th = o.th ?? h * 2, tr = o.trim ?? 0xd8d2c4, g = o.gothic !== false, sp = o.spire ?? h * 0.7, tw = o.tw ?? w * 0.3;
   k.box('stone', C.stone, w + 2, 1.6, len + 3, 0, -1, -len / 2 + 1);
   const nb = Math.round(len / 4.4), one = o.towers === 1, dm = one ? Math.max(1.5, tw * 0.5) : Math.max(1.6, w * 0.15), dh = h * 0.36, vm = g ? 'nhon' : 'tron', lot = (e: number): [number, -1 | 1] | undefined => (m === 'wood' ? undefined : [0xf2e9d8, e > 0 ? 1 : -1]), bay = (i: number) => -(i + 0.7) * (len / nb) + 0.6;
   k.at(0, 0.6, 0, 0, () => { // tường rỗng quanh lòng nhà thờ, ô cửa kính trổ thật
