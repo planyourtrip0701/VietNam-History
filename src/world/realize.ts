@@ -143,7 +143,10 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
  float wB=smoothstep(.46,.66,mac+(dot(cB,vec3(.33))-dot(cA,vec3(.33)))*1.2)*.85;vec3 gc=mix(cA,cB,wB)*vColor.rgb;
  float st=smoothstep(uK.x>.5?.86:.8,uK.x>.5?.62:.55,wn.y+(mac-.5)*.12);vec2 rp=abs(wn.x)>abs(wn.z)?vWp.zy:vWp.xy;vec3 rk=texture(uGC,vec3(lp(4.,rp),4.)).rgb*LG[4];gc=mix(gc,rk,st);
  float sh=uL.z*smoothstep(-.04,-.42,vWp.y+(mac-.5)*.3)*(1.-st*.8),wet=uL.z*smoothstep(-.3,-.62,vWp.y);vec3 sd=texture(uGC,vec3(lp(13.,P),13.)).rgb*LG[13];gc=mix(gc,sd,sh)*mix(1.,.55,wet);
- float fr=smoothstep(130.,270.,D)*uK.z;if(fr>0.){vec3 sc=uL.w>.5?texture2D(uSat,vec2((P.x*uN.x-P.y*uN.y)*uK.y+.5,.5-(P.x*uN.y+P.y*uN.x)*uK.y)).rgb*vec3(.6,.66,.55):uF*(.8+mac*.5);float dl=dot(texture(uGC,vec3(P/38.,1.)).rgb,vec3(.33))/.075;gc=mix(gc,sc*mix(1.,clamp(dl,.55,1.6),.55*(1.-smoothstep(500.,1100.,D))),fr);}
+ float fr=smoothstep(130.,270.,D)*uK.z;if(fr>0.){vec3 sc=uL.w>.5?texture2D(uSat,vec2((P.x*uN.x-P.y*uN.y)*uK.y+.5,.5-(P.x*uN.y+P.y*uN.x)*uK.y)).rgb*vec3(.6,.66,.55):uF*(.8+mac*.5);float gr=smoothstep(-.01,.05,sc.g-max(sc.r,sc.b)*.96);sc=mix(sc,vec3(dot(sc,vec3(.33)))*vec3(.92,1.06,.66),.45*gr);
+  // Tán rừng xa: nhiều cỡ hạt xoay lệch nhau nên không lộ ô lặp; hõm giữa các tán tối hơn.
+  float d1=dot(texture(uGC,vec3(P/23.,1.)).rgb,vec3(.33)),d2=dot(texture(uGC,vec3(rt(P)/71.+.37,1.)).rgb,vec3(.33)),lp1=ns(P*.31),lp2=ns(P*.083+7.),lump=smoothstep(.12,.75,lp1*.6+lp2*.4);float dl=mix(clamp((d1+d2)/.15,.5,1.7),1.,.35)*mix(1.,.42+.95*lump,gr);
+  float cl=smoothstep(.8,.62,wn.y);sc=mix(sc,rk*.75,cl*.7*(1.-gr*.5));gc=mix(gc,sc*mix(1.,dl,.85*(1.-smoothstep(600.,1500.,D))),fr);}
  vec4 pv=D<200.*1.42?texture2D(map,vMapUv):vec4(0.);float pid=floor(texture2D(uId,vec2(vMapUv.x,1.-vMapUv.y)).r*255.+.5)-1.;float pa=smoothstep(.1,.9,pv.a);float nl=uL.x,nk=1.;
  if(pid>=0.&&pa>0.){vec3 pc=pv.rgb/max(pv.a,.001);if(pid<13.5){vec3 q=texture(uGC,vec3(lp(pid,P),pid)).rgb*LG[int(pid)];if(pid>6.5&&pid<7.5)q=dot(q,vec3(.4,.35,.25))*vec3(1.42,.86,.68);pc*=q*mix(.72,1.12,smoothstep(.25,.7,ns(P*.18)*.6+ns(P*1.1)*.4));}else pc*=.55+1.1*dot(cA,vec3(.33))/.13*.5;gc=mix(gc,pc,pa);if(pa>.5&&pid<13.5){nl=pid;st=0.;sh=0.;}}
  vec3 nt;vec2 np=P;if(st>.5){nl=4.;np=rp;}else if(sh>.5)nl=13.;nt=texture(uGN,vec3(lp(nl,np),nl)).rgb;float nf=(1.-smoothstep(60.,170.,length(vWp-cameraPosition)));diffuseColor.rgb=gc;`)

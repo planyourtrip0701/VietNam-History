@@ -13,7 +13,7 @@ export const PRESET: Record<TimeOfDay, Preset> = {
   dawn: { sun: [13, 105], sunC: 0xffc595, sunI: 3.4, top: 0x5a8fc4, mid: 0xc9cfd6, low: 0xe6dccf, fog: 0xd3cfcb, hemiS: 0xbfcfe6, hemiG: 0x6f6250, hemi: 0.35, exp: 0.95, cloud: 0xffe4cf, env: 0.75 },
   day: { sun: [48, 38], sunC: 0xfff3e2, sunI: 4.6, top: 0x2f7fd0, mid: 0xa8b7d2, low: 0xc4c9d3, fog: 0xbcc6d2, hemiS: 0xcfe0f6, hemiG: 0x6f6b52, hemi: 0.4, exp: 0.86, cloud: 0xffffff, env: 0.85 },
   dusk: { sun: [10, -68], sunC: 0xffa468, sunI: 3.4, top: 0x39497f, mid: 0xc9b8bc, low: 0xe0c0a8, fog: 0xbdb2b6, hemiS: 0xb7b0cc, hemiG: 0x6a5648, hemi: 0.35, exp: 0.95, cloud: 0xffb48c, env: 0.7 },
-  night: { sun: [34, 150], sunC: 0xa9c0ff, sunI: 0.85, top: 0x060b1f, mid: 0x1c2c44, low: 0x2a3d53, fog: 0x1c2733, hemiS: 0x5670a0, hemiG: 0x25262c, hemi: 0.5, exp: 1.2, cloud: 0x2c3a5e, env: 0.55 },
+  night: { sun: [34, 150], sunC: 0xa9c0ff, sunI: 0.85, top: 0x060b1f, mid: 0x1c2c44, low: 0x2a3d53, fog: 0x1c2733, hemiS: 0x5670a0, hemiG: 0x3a3a42, hemi: 1.15, exp: 1.5, cloud: 0x2c3a5e, env: 0.8 },
 };
 const NOISE = /* glsl */ `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}

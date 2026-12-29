@@ -30,7 +30,7 @@ export function karstRing(k: Kit, n: number, r0: number, r1: number, h0: number,
 }
 export function boulder(k: Kit, x: number, z: number, r: number, o: { y?: number; color?: number; sy?: number; solid?: boolean } = {}) {
   const sd = k.rand() * 99, sy = o.sy ?? 0.75, y = o.y ?? 0, gy = k.m.elements[13] === 0 ? k.ground(x, z) : 0;
-  k.sheet('rock', o.color ?? 0x9a9488, 16, 9, (u, v) => { const a = u * 6.2832, b = (v - 0.5) * Math.PI, c = Math.cos(b), n = 1 + 0.42 * fbm(Math.sin(a) * c * 1.4 + sd, Math.sin(b) * 1.4, Math.cos(a) * c * 1.4, 3); return [x + Math.sin(a) * c * r * n, gy + y + Math.sin(b) * r * sy * n + r * sy * 0.45, z + Math.cos(a) * c * r * n]; }, [r * 5, r * 2.5], (_p, ny) => lerp3([0.78, 0.78, 0.76], [1, 1, 0.98], smooth(-0.4, 0.8, ny)));
+  k.sheet('rock', o.color ?? 0xd8d2c4, 16, 9, (u, v) => { const a = u * 6.2832, b = (v - 0.5) * Math.PI, c = Math.cos(b), n = 1 + 0.42 * fbm(Math.sin(a) * c * 1.4 + sd, Math.sin(b) * 1.4, Math.cos(a) * c * 1.4, 3); return [x + Math.sin(a) * c * r * n, gy + y + Math.sin(b) * r * sy * n + r * sy * 0.45, z + Math.cos(a) * c * r * n]; }, [r * 5, r * 2.5], (_p, ny) => lerp3([0.78, 0.78, 0.76], [1, 1, 0.98], smooth(-0.4, 0.8, ny)));
   if (o.solid !== false && r > 0.6) k.post(x, z, r * 0.88, r * sy * 1.5 + y, gy);
 }
 export function boulders(k: Kit, n: number, r0: number, r1: number, s0: number, s1: number, o: { color?: number; a0?: number; a1?: number; minH?: number } = {}) {
@@ -91,6 +91,6 @@ export function trail(k: Kit, p: [number, number][], w = 3.2, mat: Mat = 'stone'
   for (let i = 0; i < p.length - 1; i++) {
     const [ax, az] = p[i], [bx, bz] = p[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.floor(L / 0.9), a = (Math.atan2(bx - ax, bz - az) * 180) / Math.PI;
     if (Math.abs(k.ground(ax, az) - k.ground(bx, bz)) / L < 0.09) continue;
-    for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; k.box(mat, C.stone, w, 0.6, 0.5, x, k.ground(x, z) - 0.48, z, { ry: a }); }
+    for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; k.box(mat, mat === 'brick' ? C.brick : C.stone, w, 0.6, 0.5, x, k.ground(x, z) - 0.48, z, { ry: a }); }
   }
 }

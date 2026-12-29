@@ -1,6 +1,6 @@
 # Việt Nam 3D
 
-Bản đồ 3D của Việt Nam với 34 tỉnh thành. Chọn một tỉnh (hoặc gõ tên vào ô tìm kiếm), chọn một địa điểm, rồi điều khiển nhân vật mặc trang phục Việt Nam đi bộ quanh mô hình 3D của nơi đó. Có 305 địa điểm, xếp từ Mũi Cà Mau ra tới Điện Biên, gồm cả Hoàng Sa và Trường Sa.
+Bản đồ 3D của Việt Nam với 34 tỉnh thành. Chọn một tỉnh (hoặc gõ tên vào ô tìm kiếm), chọn một địa điểm, rồi điều khiển nhân vật mặc trang phục Việt Nam đi bộ quanh mô hình 3D của nơi đó. Có 369 địa điểm, xếp từ Mũi Cà Mau ra tới Điện Biên, gồm cả Hoàng Sa và Trường Sa.
 
 ## Chạy
 
@@ -52,7 +52,7 @@ scripts/   tạo dữ liệu bản đồ và địa hình
 tests/     dữ liệu, va chạm, và đi bộ thử ở mọi địa điểm
 ```
 
-Một địa điểm là một hàm nhận `Kit` rồi đặt khối, địa hình, cây, người. `Kit` không phụ thuộc WebGL nên test dựng được cả 305 cảnh trong Node, dùng đúng mô hình va chạm của game để tìm đường từ điểm xuất phát tới từng điểm tham quan.
+Một địa điểm là một hàm nhận `Kit` rồi đặt khối, địa hình, cây, người. `Kit` không phụ thuộc WebGL nên test dựng được cả 369 cảnh trong Node, dùng đúng mô hình va chạm của game để tìm đường từ điểm xuất phát tới từng điểm tham quan.
 
 ## Thêm địa điểm
 
@@ -77,14 +77,49 @@ Các script Python cần `numpy`, `pillow`, `shapely`, `pyshp`.
 
 ## Nguồn dữ liệu
 
+- Bản quét thật (photogrammetry), CC BY 4.0, lấy qua Objaverse, đã giảm lưới, trải lại ảnh và cắt bớt cây:
+  - Nhà bia lăng Tự Đức: [Tu Duc's Tomb - Stele Building (CyArk Dataset)](https://sketchfab.com/3d-models/b5d78ecd5e62483192d7ccd193bc063b), Vasilis Haroupas
+  - Cung An Định: [An Dinh Palace - Open Heritage 3D](https://sketchfab.com/3d-models/b6143a3e8ff1446aa0c6d5694d08f9e7), Alexei Tiong
+  - Tháp G4 Mỹ Sơn: [G4 building at MySon (Vietnam)](https://sketchfab.com/3d-models/518acfd077b14520bd126dee56cd2dbf), Computer Vision and Reverse Engineering Lab
+  - Tượng ở Mỹ Sơn: [Statue in Mỹ Sơn, Vietnam](https://sketchfab.com/3d-models/a283dde8a7da4211af6cd4f4e9914164), xorgol
+  - Kim Thân Phật Tổ, chùa Long Sơn: [Buddha](https://sketchfab.com/3d-models/5eff064d4bb7455c804fa085e0855a7f), garrryman
+  - Tháp Trầm Hương: [Lotus](https://sketchfab.com/3d-models/cb427979804740258e43835de08955b4), garrryman
+  - Tượng Shiva, Bảo tàng Chăm: [The Lord SIVA _ XIII-XIVth century](https://sketchfab.com/3d-models/53511798f33a4ca8a2ef4cd9c5fbbb28), MicMac
+- Thú vật, CC BY 4.0, có chỉnh sửa:
+  - bò: [Cow](https://sketchfab.com/3d-models/99d333e3b4e4470a8d7d38436489c001), Josué Boisvert
+  - trâu: [Cow frame test](https://sketchfab.com/3d-models/c5782e43dcf442718a25b49bed00f582), Nyilonelycompany
+  - voi: [Asian Female Elephant](https://sketchfab.com/3d-models/4745c4a7b42c467c91851c17de3c8fbe), BlueMesh
+  - ngựa: [Horse Walk](https://sketchfab.com/3d-models/93b53ddcec414592842753d1819f3133), Amitesh Nandan
+  - dê: [goat animation](https://sketchfab.com/3d-models/6efcfd71eb54471da0ddeccc79336d80), dinomaster
+  - chó: [Animated Dog, Shiba Inu](https://sketchfab.com/3d-models/9abfce885a834399b2c3ccaed51cd474), quander
+  - gà: [Chicken- Free](https://sketchfab.com/3d-models/f0acb761248b489689ef87c726d43959), animated3d.us
+  - gà mái: [chicken](https://sketchfab.com/3d-models/fef7c1969ee2420ea0e1481c3b4e6ec0), polyplant3d
+  - vịt: [Redhead Duck](https://sketchfab.com/3d-models/14f196c232d14b4d819c9377463169ff), Innovation Studio
+  - lợn: [Pig](https://sketchfab.com/3d-models/6d78fe9cec03483ba6d3e4ff30dc6265), BojanBabic
+  - khỉ: [Realsitic Monkey](https://sketchfab.com/3d-models/50e4b1da03494429b1265fc095f2c530), TdoubleU8
+  - hươu: [Walk Deer](https://sketchfab.com/3d-models/7d988ce63dae499297bc2c46007240f0), Eseyeyo
+  - hải âu, cò: [1 seagull](https://sketchfab.com/3d-models/c6017a4c52a544a6a3f8244c80bb9e2c), vicente betoret ferrero
+  - bướm: [Blue Monarch Butterfly](https://sketchfab.com/3d-models/1684014e89534311b149b165828c23dc), Kianga
+  - cá: [Tosakin goldfish](https://sketchfab.com/3d-models/b2f0681c1e2145bcb0289f03ed75ea37), somitsu
+  - bồ câu: [Pigeon](https://sketchfab.com/3d-models/5884a0f5200c44ceaa7d0399bea577f9), FourthGreen
+  - mèo: [3d modelling my cat: Fripouille](https://sketchfab.com/3d-models/0ab14bf98e754f8d90fe1bf1c84ca66c), guillaume bolis
+- Người: cơ thể MakeHuman (CC0). Dáng đi: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- Mặt bằng nhà, đường, cây: © OpenStreetMap contributors, ODbL. Các tệp trong `public/data/osm/` là dữ liệu phái sinh, cùng giấy phép ODbL.
+- Ảnh vệ tinh: Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0.
+- Ảnh vật liệu, cây, bầu trời: Poly Haven (CC0).
 - Ranh giới tỉnh: Natural Earth 1:10m (public domain), gộp từ 63 tỉnh cũ theo Nghị quyết 202/2025/QH15.
 - Địa hình: Terrain Tiles trên AWS Open Data (Mapzen/Tilezen, tổng hợp SRTM, GMTED2010, ETOPO1 và các nguồn khác). Núi non phía xa ở mỗi địa điểm là địa hình thật thu nhỏ còn 1/10.
+- Nội dung: đối chiếu với Wikipedia tiếng Việt (CC BY-SA 4.0), bài dùng cho từng nơi ghi ở `src/data/nguon.ts`.
 - Phông chữ: Phudu, Be Vietnam Pro (SIL OFL).
+
+## Hiệu năng
+
+`src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.
 
 ## Giới hạn cần biết
 
-- Đây là bộ chọn lọc 305 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
-- Mô hình được dựng bằng code theo hình dáng đặc trưng của từng nơi, có giản lược và thay đổi tỉ lệ. Đây không phải bản quét hay bản đo vẽ. Nhiều chùa, bãi biển, làng bản dùng chung mẫu cảnh rồi biến tấu.
+- Đây là bộ chọn lọc 369 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
+- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; nhiều chùa, bãi biển, làng bản dùng chung mẫu cảnh.
 - Không dùng ảnh hay dữ liệu của Google Maps vì điều khoản sử dụng không cho phép.
-- Lời giới thiệu và tọa độ được biên soạn từ kiến thức chung. Tọa độ đã so tự động với Wikidata ở những nơi trùng tên, còn nội dung thì chưa đối chiếu từng mục với nguồn chính thức. Cần rà soát trước khi dùng cho giảng dạy hoặc xuất bản.
+- Năm và số liệu được so tự động với bài Wikipedia ở những nơi có bài, phần lệch đã xem lại bằng tay. Các câu không chứa số và những nơi chưa có bài thì chưa kiểm. Một số nơi mới thêm chỉ biết tọa độ tới cấp xã, có ghi rõ trên thẻ. Cần rà soát trước khi dùng cho giảng dạy hoặc xuất bản.
 - Đường ranh giới tỉnh là gần đúng, không có giá trị pháp lý.

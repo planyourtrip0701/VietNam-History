@@ -21,8 +21,8 @@ export class VietnamMap {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(38, 1, 1, 900); controls: MapControls;
   hover = -1; selected = -1; onPick: (i: number) => void = () => {}; onHover: (i: number) => void = () => {};
   centers: THREE.Vector3[] = []; boxes: { cx: number; cz: number; r: number }[] = [];
-  private u = { uH: { value: -1 }, uS: { value: -1 }, uT: { value: 0 }, uId: { value: null as THREE.Texture | null } };
-  private grid!: Grid; private dem!: Int16Array; private owner!: Uint8Array; private outline: THREE.Mesh | null = null; private geo!: Record<string, [number, number][][]>; private fly: { t: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Vector3; q1: THREE.Vector3 } | null = null; private dots: THREE.InstancedMesh | null = null; private pad = { l: 0, b: 0 };
+  private u = { uH: { value: -1 }, uS: { value: -1 }, uT: { value: 0 }, uV: { value: 0.42 }, uId: { value: null as THREE.Texture | null } };
+  private sat: HTMLImageElement | null = null; private grid!: Grid; private dem!: Int16Array; private owner!: Uint8Array; private outline: THREE.Mesh | null = null; private geo!: Record<string, [number, number][][]>; private fly: { t: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Vector3; q1: THREE.Vector3 } | null = null; private dots: THREE.InstancedMesh | null = null; private pad = { l: 0, b: 0 };
   private dom: HTMLElement;
 
   constructor(dom: HTMLElement) {
@@ -37,6 +37,7 @@ export class VietnamMap {
   }
   async load(base: string) {
     const [g, d, o, p] = await Promise.all([fetch(base + 'vietnam-dem.json').then((r) => r.json()), fetchBin(base + 'vietnam-dem-h.json'), fetchBin(base + 'vietnam-owner.json'), fetch(base + 'provinces.json').then((r) => r.json())]);
+    this.sat = await new THREE.ImageLoader().loadAsync(base + 'sat/vietnam.jpg').catch(() => null); if (this.sat) this.u.uV.value = 0.06;
     this.grid = g; this.dem = new Int16Array(d); this.owner = new Uint8Array(o); this.geo = p; this.build();
   }
   private order() { return Object.keys(this.geo); }
@@ -46,9 +47,11 @@ export class VietnamMap {
     // hai canvas: màu & chỉ số tỉnh
     const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, A = mk(), B = mk(), a = A.getContext('2d')!, b = B.getContext('2d')!, X = (lon: number) => ((lon - west) / step + 0.5) * K, Y = (lat: number) => ((north - lat) / step + 0.5) * K;
     a.fillStyle = '#c9cfae'; a.fillRect(0, 0, W, H); b.fillStyle = '#ff0000'; b.fillRect(0, 0, W, H); b.imageSmoothingEnabled = false;
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const q = this.owner[j * cols + i]; if (q < 250) { const pi = idx2p[q]; a.fillStyle = TINT[NEAR[PROVINCES[pi].id] ?? 0]; a.fillRect(i * K, j * K, K, K); b.fillStyle = `rgb(${pi * 6},0,0)`; b.fillRect(i * K, j * K, K, K); } }
+    // Ảnh vệ tinh Sentinel-2 làm nền; sắc từng tỉnh chỉ phủ nhẹ để phân biệt.
+    if (this.sat) { a.filter = 'brightness(1.25) saturate(1.15)'; a.drawImage(this.sat, K / 2, K / 2, (cols - 1) * K, (rows - 1) * K); a.filter = 'none'; }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const q = this.owner[j * cols + i]; if (q < 250) { const pi = idx2p[q]; a.fillStyle = TINT[NEAR[PROVINCES[pi].id] ?? 0]; if (!this.sat) a.fillRect(i * K, j * K, K, K); b.fillStyle = `rgb(${pi * 6},0,0)`; b.fillRect(i * K, j * K, K, K); } }
     const trace = (c: CanvasRenderingContext2D, pg: [number, number][]) => { c.beginPath(); pg.forEach((q, i) => (i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1])))); c.closePath(); };
-    key.forEach((k, i) => { const pi = idx2p[i]; for (const pg of this.geo[k]) { trace(a, pg); a.fillStyle = TINT[NEAR[k] ?? 0]; a.fill(); trace(b, pg); b.fillStyle = `rgb(${pi * 6},0,0)`; b.fill(); } });
+    key.forEach((k, i) => { const pi = idx2p[i]; for (const pg of this.geo[k]) { trace(a, pg); a.fillStyle = TINT[NEAR[k] ?? 0]; a.globalAlpha = this.sat ? 0.16 : 1; a.fill(); a.globalAlpha = 1; trace(b, pg); b.fillStyle = `rgb(${pi * 6},0,0)`; b.fill(); } });
     key.forEach((k) => { for (const pg of this.geo[k]) { trace(a, pg); a.lineJoin = 'round'; a.strokeStyle = 'rgba(80,40,20,.55)'; a.lineWidth = 4; a.stroke(); a.strokeStyle = 'rgba(255,244,214,.9)'; a.lineWidth = 1.8; a.stroke(); } });
     const map = new THREE.CanvasTexture(A); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const id = new THREE.CanvasTexture(B); id.minFilter = id.magFilter = THREE.NearestFilter; id.generateMipmaps = false; this.u.uId.value = id;
     // lưới địa hình
@@ -63,9 +66,9 @@ export class VietnamMap {
     for (let n = 0; n < far.length; n++) if (far[n] > 0 && pos[n * 3 + 1] > 0) pos[n * 3 + 1] *= Math.max(0.05, 1 - far[n] / 75);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('far', new THREE.BufferAttribute(far, 1)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
     const m = new THREE.MeshStandardMaterial({ map, roughness: 0.92, transparent: true }); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u); s.vertexShader = 'attribute float far;varying float vF;varying float vH;varying vec2 vXZ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vH=position.y;vF=far;vXZ=position.xz;');
-      s.fragmentShader = 'uniform float uH,uS,uT;uniform sampler2D uId;varying float vH,vF;varying vec2 vXZ;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      s.fragmentShader = 'uniform float uH,uS,uT,uV;uniform sampler2D uId;varying float vH,vF;varying vec2 vXZ;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
  float pid=floor(texture2D(uId,vMapUv).r*255./6.+.5);bool vn=pid<34.5;float up=smoothstep(.6,5.,vH);
- if(vn){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.33,.13),up*.42);if(uS>-.5){if(abs(pid-uS)>.5)diffuseColor.rgb=mix(diffuseColor.rgb*.62,vec3(.2,.38,.36),.35);else diffuseColor.rgb*=1.12;}if(abs(pid-uH)<.5&&abs(pid-uS)>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.93,.6),.42);}
+ if(vn){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.33,.13),up*uV);if(uS>-.5){if(abs(pid-uS)>.5)diffuseColor.rgb=mix(diffuseColor.rgb*.62,vec3(.2,.38,.36),.35);else diffuseColor.rgb*=1.12;}if(abs(pid-uH)<.5&&abs(pid-uS)>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.93,.6),.42);}
  else {diffuseColor.rgb=mix(vec3(.5,.66,.58),vec3(.36,.52,.45),up);diffuseColor.a=1.-smoothstep(10.,48.,vF);}`); };
     this.scene.add(new THREE.Mesh(g, m));
     this.sea();

@@ -21,6 +21,9 @@ import { fetchBin } from '../core/bin.ts';
 import { search } from '../core/text.ts';
 import { persist, save } from '../core/store.ts';
 import { Music } from '../core/audio.ts';
+import { Drs } from '../core/drs.ts';
+import { ANIMALS, SCANS } from '../data/credits.ts';
+import { NGUON } from '../data/nguon.ts';
 import { icon } from './icons.ts';
 
 const DATA = new URL('./data/', document.baseURI).href;
@@ -34,7 +37,7 @@ export class App {
   private ui = document.getElementById('ui')!; private canvas = document.getElementById('gl') as HTMLCanvasElement;
   private renderer!: THREE.WebGLRenderer; private composer: EffectComposer | null = null; private map!: VietnamMap; private world: SiteWorld | null = null; private site: Site | null = null;
   private plans = new Set<string>(); private quality: Quality = 'medium'; private time: TimeOfDay = 'day'; private keys = new Set<string>(); private music = new Music(); private jumpReq = false;
-  private panel = h('aside', 'panel'); private labels = h('div', 'labels'); private card = h('section', 'card'); private pins: { el: HTMLElement; v: THREE.Vector3 }[] = []; private names: { el: HTMLElement; v: THREE.Vector3; big?: boolean; pri?: number }[] = []; private hud = h('div'); private query = ''; private say: HTMLElement | null = null; private last = 0; private slow = 0; private frames = 0; private terrain: Record<string, { ids: string[]; elev: number[]; n: number; size: number }> = {}; private busy = false;
+  private panel = h('aside', 'panel'); private labels = h('div', 'labels'); private card = h('section', 'card'); private pins: { el: HTMLElement; v: THREE.Vector3 }[] = []; private names: { el: HTMLElement; v: THREE.Vector3; big?: boolean; pri?: number }[] = []; private hud = h('div'); private query = ''; private say: HTMLElement | null = null; private last = 0; private drs = new Drs(); private terrain: Record<string, { ids: string[]; elev: number[]; n: number; size: number }> = {}; private busy = false;
 
   async boot() {
     const bar = document.getElementById('boot-b')!;
@@ -56,13 +59,18 @@ export class App {
     if (this.world) {
       const k = this.keys, has = (...a: string[]) => a.some((x) => k.has(x)); let x = 0, y = 0; if (has('ArrowUp', 'KeyW')) y += 1; if (has('ArrowDown', 'KeyS')) y -= 1; if (has('ArrowLeft', 'KeyA')) x -= 1; if (has('ArrowRight', 'KeyD')) x += 1;
       this.world.update(dt, { x, y, run: has('ShiftLeft', 'ShiftRight'), jump: this.jumpReq }); this.jumpReq = false; this.composer!.render();
-      if (save.quality === 'auto' && !this.busy && document.visibilityState === 'visible') { this.frames++; if (raw > 45) this.slow++; if (this.frames > 150) { if (this.slow > 100 && this.quality !== 'low') { this.quality = this.quality === 'high' ? 'medium' : 'low'; this.resize(); this.toast('Đã giảm chất lượng để chạy mượt hơn'); } this.frames = this.slow = 0; } }
+      if (!this.busy && document.visibilityState === 'visible') {
+        if (this.drs.push(raw) !== null) this.rescale();
+        if (save.quality === 'auto' && this.drs.exhausted && this.quality !== 'low') { this.quality = this.quality === 'high' ? 'medium' : 'low'; this.drs.reset(); this.resize(); this.toast('Đã giảm chất lượng để chạy mượt hơn'); }
+      }
     } else { this.map.update(dt); this.renderer.render(this.map.scene, this.map.camera); this.placeLabels(); }
   }
   private resize() {
-    const w = innerWidth, ht = innerHeight; this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.world ? QUALITY[this.quality].dpr : 2)); this.renderer.setSize(w, ht, false); for (const c of [this.map.camera, this.world?.camera]) if (c) { c.aspect = w / ht; if (c === this.world?.camera) c.fov = w < ht ? 68 : 56; c.updateProjectionMatrix(); }
+    const w = innerWidth, ht = innerHeight; this.renderer.setPixelRatio(this.world ? Math.min(devicePixelRatio, QUALITY[this.quality].dpr) * this.drs.scale : Math.min(devicePixelRatio, 2)); this.renderer.setSize(w, ht, false); for (const c of [this.map.camera, this.world?.camera]) if (c) { c.aspect = w / ht; if (c === this.world?.camera) c.fov = w < ht ? 68 : 56; c.updateProjectionMatrix(); }
     if (this.world) this.makeComposer(); const m = w <= 760; this.map.setPad(m ? 0 : 384 / w, m ? 0.5 : 0);
   }
+  /** Đổi độ phân giải khung vẽ mà không dựng lại cảnh. */
+  private rescale() { const r = Math.min(devicePixelRatio, QUALITY[this.quality].dpr) * this.drs.scale; this.renderer.setPixelRatio(r); this.renderer.setSize(innerWidth, innerHeight, false); this.composer!.setPixelRatio(r); }
   private makeComposer() {
     this.composer?.dispose(); const w = innerWidth, ht = innerHeight, r = this.renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(w * r, ht * r, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : 4 }); const c = new EffectComposer(this.renderer, rt); c.setPixelRatio(r); c.setSize(w, ht); c.addPass(new RenderPass(this.world!.scene, this.world!.camera));
     if (this.quality !== 'low') c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, ht / 2), this.time === 'night' || this.world!.kit.cave ? 0.42 : 0.14, 0.5, 0.92)); c.addPass(new OutputPass()); this.composer = c;
@@ -102,7 +110,7 @@ export class App {
     this.openProv(s.prov, true); this.pins.forEach((p) => p.el.classList.toggle('on', p.el.dataset.id === s.id)); if (['hoang-sa', 'truong-sa'].includes(s.id)) { const [x, z] = project(s.lon, s.lat); this.map.flyTo(x, z, 90, 0.4); }
     const c = this.card; c.replaceChildren(); c.hidden = false; const x = h('button', 'x', icon('close')); x.setAttribute('aria-label', 'Đóng'); x.onclick = () => { c.hidden = true; }; const t = h('h2'); t.textContent = s.name; const m = h('p', 'meta'); m.textContent = [provName(s.prov), s.era].filter(Boolean).join(' · '); const g = h('div', 'tags'); const a = h('span'); a.textContent = KINDS[s.kind]; g.append(a); if (s.unesco) g.append(h('span', 'u', 'Di sản thế giới UNESCO')); const p = h('p'); p.textContent = s.intro + (s.gan ? ' (Vị trí trên bản đồ là gần đúng, lấy theo xã hoặc phường.)' : ''); const b = h('button', 'start red', icon('walk') + 'Vào tham quan'); b.onclick = () => this.enter(s.id); c.append(x, t, m, g, p, b, this.links(s));
   }
-  private links(s: Site) { const l = h('div', 'links'), q = encodeURIComponent(`${s.name} ${provName(s.prov)}`); for (const [t, u] of [['Google Maps', `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`], ['Ảnh thật', `https://www.google.com/search?tbm=isch&q=${q}`], ['Wikipedia', `https://vi.wikipedia.org/w/index.php?search=${encodeURIComponent(s.name)}`]]) { const a = h('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; l.append(a); } return l; }
+  private links(s: Site) { const l = h('div', 'links'), q = encodeURIComponent(`${s.name} ${provName(s.prov)}`); for (const [t, u] of [['Google Maps', `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`], ['Ảnh thật', `https://www.google.com/search?tbm=isch&q=${q}`], ['Wikipedia', NGUON[s.id] ? `https://vi.wikipedia.org/wiki/${encodeURIComponent(NGUON[s.id].replace(/ /g, '_'))}` : `https://vi.wikipedia.org/w/index.php?search=${encodeURIComponent(s.name)}`]]) { const a = h('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; l.append(a); } return l; }
 
   // ---------------------------------------------------------------- vào địa điểm
   private route() { const id = location.hash.slice(1); if (id && byId(id)) void this.enter(id); else if (!id && this.world) this.leave(false); }
@@ -115,7 +123,7 @@ export class App {
       const kit = new Kit(s.id); s.build(kit); const plan = await this.plan(s.id); if (plan) applyOsm(kit, plan); const old = this.world; const scans = (await Promise.all(kit.scans.map((q) => loadScan(DATA + 'scan/', q.id).then((d) => ({ s: q, d })).catch(() => null)))).filter((q) => q !== null); const w = new SiteWorld(kit, bd, save.localOutfit ? s.outfit : save.outfit, this.quality, s.kind, s.outfit, DATA, scans); this.world = w; this.site = s; await w.setTime(this.time, this.renderer); this.map.controls.enabled = false; this.resize(); w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.querySelector('#auto')?.setAttribute('aria-pressed', 'false'); }; this.music.setWater(kit.falls.length ? 0.5 : kit.water === 'sea' ? 0.34 : 0.04);
       (v.querySelector('i') as HTMLElement).style.width = '80%'; await wait(); await this.renderer.compileAsync(w.scene, w.camera).catch(() => undefined); old?.dispose(); /* hủy sau khi biên dịch để dùng lại shader */ this.labels.hidden = this.panel.hidden = this.card.hidden = true; this.renderHud();
     } catch (e) { console.error(e); this.toast(`Không dựng được ${s.name}. Thử lại hoặc chọn nơi khác.`); }
-    this.frames = this.slow = 0; await wait(); v.style.opacity = '0'; setTimeout(() => v.remove(), 480); this.busy = false;
+    this.drs.reset(); this.resize(); await wait(); v.style.opacity = '0'; setTimeout(() => v.remove(), 480); this.busy = false;
   }
   private leave(hash = true) { const s = this.site; this.world?.dispose(); this.world = null; this.site = null; this.composer?.dispose(); this.composer = null; this.say = null; this.hud.hidden = true; this.labels.hidden = this.panel.hidden = false; this.map.controls.enabled = true; this.renderer.toneMappingExposure = 1; if (hash) history.replaceState(null, '', location.pathname + location.search); this.resize(); this.map.setDots(SITES); if (s) { this.map.selected = -2; this.openCard(s); } this.renderPanel(); }
   private renderHud() {
@@ -154,7 +162,15 @@ export class App {
     for (const o of OUTFITS.filter((x) => !x.npc)) { const e = h('button'), im = h('img'); im.src = this.thumbs.get(o.id)!; im.alt = ''; const s = h('span'); s.append(o.name); const m = h('small'); m.textContent = o.region; s.append(m); e.title = o.note; e.setAttribute('aria-pressed', String(o.id === cur)); e.append(im, s); e.onclick = () => { save.outfit = o.id; save.localOutfit = false; persist(); this.world!.setOutfit(o.id); close(); }; g.append(e); } b.append(l, g);
   }
   private help() { const { b } = this.dialog('Cách tham quan'); b.append(h('div', 'keys', '<kbd>↑ ↓ ← →</kbd><span>Di chuyển nhân vật (hoặc W A S D, hoặc các nút mũi tên trên màn hình)</span><kbd>Shift</kbd><span>Giữ để chạy</span><kbd>Phím cách</kbd><span>Nhảy</span><kbd>Kéo chuột</kbd><span>Xoay góc nhìn, vuốt trên màn hình cảm ứng</span><kbd>Cuộn</kbd><span>Lại gần hoặc ra xa, chụm hai ngón trên cảm ứng</span><kbd>Hoa sen</kbd><span>Bước vào vòng sáng có hoa sen để nghe thuyết minh</span>')); }
-  private about() { const { b } = this.dialog('Nguồn dữ liệu và giới hạn'); const d = h('div'); d.style.display = 'grid'; d.style.gap = '12px'; d.innerHTML = '<p><b>Mô hình là bản dựng cách điệu.</b> Công trình được dựng lại theo đặc điểm kiến trúc đã biết, không phải bản quét hay số đo thực địa. Khoảng cách giữa các công trình được rút ngắn để đi bộ thuận tiện.</p><p><b>Núi non xung quanh là địa hình thật</b>, lấy từ dữ liệu độ cao Terrain Tiles (Mapzen/Tilezen, tổng hợp SRTM, GMTED, ETOPO1), thu nhỏ theo góc nhìn và tăng chiều cao 1,6 lần.</p><p><b>Ranh giới tỉnh</b> lấy từ Natural Earth, gộp thành 34 đơn vị theo Nghị quyết 202/2025/QH15. Đường ranh giới đã đơn giản hoá, không dùng cho mục đích pháp lý.</p><p><b>Toạ độ</b> đối chiếu một phần với Wikidata (CC0). Bộ địa điểm là tuyển chọn tiêu biểu, chưa phải toàn bộ di tích đã xếp hạng của cả nước.</p>'; b.append(d); }
+  private about() { const { b } = this.dialog('Nguồn dữ liệu và giới hạn'); const d = h('div'); d.style.display = 'grid'; d.style.gap = '12px'; const cr = (l: typeof SCANS) => l.map(([u, n, w, , url]) => `<li>${u}: <a href="${url}" target="_blank" rel="noopener">${n}</a>, ${w}</li>`).join('');
+    d.innerHTML = `<p><b>Phần quét từ hiện vật thật</b> (CC BY 4.0; đã giảm lưới, trải lại ảnh, cắt bớt cây):</p><ul>${cr(SCANS)}</ul>
+<p><b>Các công trình còn lại là bản dựng</b> theo đặc điểm kiến trúc đã biết, không phải bản quét hay số đo thực địa. Khoảng cách giữa các công trình được rút ngắn để đi bộ thuận tiện. Người đi lại và thú vật là minh hoạ.</p>
+<p><b>Nhà, đường, cây quanh nhiều địa điểm</b> theo mặt bằng của <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL). Chiều cao và màu tường ở nơi thiếu dữ liệu là ước đoán.</p>
+<p><b>Núi non xung quanh là địa hình thật</b>, lấy từ Terrain Tiles (Mapzen/Tilezen, tổng hợp SRTM, GMTED, ETOPO1), thu nhỏ theo góc nhìn và tăng chiều cao 1,6 lần. Ảnh vệ tinh: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0.</p>
+<p><b>Con người:</b> cơ thể MakeHuman (CC0); dáng đi thu từ người thật. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</p>
+<p><b>Thú vật</b> (CC BY 4.0, có chỉnh sửa):</p><ul>${cr(ANIMALS)}</ul>
+<p><b>Ảnh vật liệu, cây, bầu trời:</b> Poly Haven (CC0). <b>Ranh giới tỉnh:</b> Natural Earth, gộp thành 34 đơn vị theo Nghị quyết 202/2025/QH15, đã đơn giản hoá, không dùng cho mục đích pháp lý.</p>
+<p><b>Lời giới thiệu</b> đối chiếu năm và số liệu với Wikipedia tiếng Việt (CC BY-SA 4.0) ở những nơi có bài; phần chưa có bài thì chưa kiểm được. Toạ độ đối chiếu một phần với Wikidata (CC0). Bộ địa điểm là tuyển chọn, chưa phải toàn bộ di tích đã xếp hạng của cả nước.</p>`; b.append(d); }
   private toast(t: string) { this.ui.querySelector('.toast')?.remove(); const e = h('div', 'toast'); e.setAttribute('role', 'status'); e.textContent = t; this.ui.append(e); setTimeout(() => e.remove(), 3200); }
   // ---------------------------------------------------------------- điều khiển
   private bind() {

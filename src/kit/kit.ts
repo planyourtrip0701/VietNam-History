@@ -24,7 +24,7 @@ export interface PlantI { kind: Plant; x: number; y: number; z: number; s: numbe
 export interface ScanRef { id: string; x: number; y: number; z: number; r: number; s: number; w: number; d: number; solid: boolean }
 export interface Npc { x: number; y: number; z: number; r: number; outfit: string; act: 'idle' | 'wave' | 'sit'; auto?: 0 | 1 | 2 }
 export interface Fall { m: THREE.Matrix4; w: number; h: number }
-export interface Lamp { x: number; y: number; z: number; color: number; power: number }
+export interface Lamp { x: number; y: number; z: number; color: number; power: number; /** Chỉ thắp ban đêm. */ night?: boolean }
 export type PaveOp =
   | { t: 'rect'; x: number; z: number; w: number; d: number; r: number; s: Pave }
   | { t: 'circle'; x: number; z: number; rad: number; s: Pave }
@@ -313,7 +313,7 @@ export class Kit {
     this.signs.push({ text, w, h, m: this.m.clone().multiply(this.local(x, y, z, { ry: o.r ?? 0 })), bg: o.bg ?? '#8c1f14', fg: o.fg ?? '#ffd86b', vertical: !!o.vertical });
   }
   flag(x: number, y: number, z: number, w = 2.4, kind: Flag['kind'] = 'vn') { this.flags.push({ m: this.m.clone().multiply(this.local(x, y, z)), w, kind }); }
-  lamp(x: number, y: number, z: number, color = 0xffb054, power = 1) { const p = this.world(x, y, z); this.lamps.push({ x: p[0], y: p[1], z: p[2], color, power }); }
+  lamp(x: number, y: number, z: number, color = 0xffb054, power = 1, night = false) { const p = this.world(x, y, z); this.lamps.push({ x: p[0], y: p[1], z: p[2], color, power, night }); }
   fall(w: number, h: number, x = 0, y = 0, z = 0, ry = 0) { this.falls.push({ m: this.m.clone().multiply(this.local(x, y, z, { ry })), w, h }); }
   /** Nhóm chuyển động (thuyền bập bềnh, cánh quạt, thuyền chạy). */
   move(kind: DynKind, x: number, y: number, z: number, r: number, fn: (k: Kit) => void, speed = 1) {

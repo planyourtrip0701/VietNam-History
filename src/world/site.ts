@@ -43,7 +43,7 @@ export class SiteWorld {
     for (const s of kit.spots) this.markers.push({ g: this.marker(s), s, seen: false });
     crowd(kit, kind, local, Q.npc).forEach((n, i) => { const c = new Character(outfitById(n.outfit)), y = n.y ?? this.body.support(n.x, n.z, this.built.height(n.x, n.z) + 0.6); c.root.position.set(n.x, y, n.z); c.root.rotation.y = n.r; this.scene.add(c.root); this.npcs.push({ c, act: n.act, walk: !!n.walk, r: n.r, hx: n.x, hz: n.z, tx: n.x, tz: n.z, v: 0, wait: (i % 5) * 0.8, vm: 0.95 + ((i * 37) % 40) / 100, skip: 0 }); });
     if (dataUrl) { this.animals = new Animals(kit, this.built.height); this.scene.add(this.animals.group); void this.animals.load(dataUrl + 'animals/', placeFauna(kit, kind)); }
-    for (let i = 0; i < (kit.cave ? 6 : 3 /* số đèn cố định để mọi cảnh dùng chung shader đã biên dịch */); i++) { const p = new THREE.PointLight(0xffffff, 0, kit.cave ? 60 : 16, 1.7); this.pts.push(p); this.scene.add(p); }
+    for (let i = 0; i < (kit.cave ? 6 : 4 /* số đèn cố định để mọi cảnh dùng chung shader đã biên dịch */); i++) { const p = new THREE.PointLight(0xffffff, 0, kit.cave ? 60 : 16, 1.7); this.pts.push(p); this.scene.add(p); }
     if (Q.grass && kit.grassy > 0) this.makeGrass(Math.round(Q.grass * Math.min(1.4, kit.grassy)));
     this.place(0, true);
   }
@@ -115,7 +115,11 @@ export class SiteWorld {
     this.people(dt); this.hero.lod(this.dist);
     for (const f of this.built.anim) f(this.t, dt); this.sky.mat.uniforms.t.value = this.t; this.updateGrass();
     let best: Spot | null = null, bd = 2.7; for (const m of this.markers) { const f = m.g.getObjectByName('f')!; f.rotation.y = this.t * 0.8; f.position.y = 1.55 + Math.sin(this.t * 2 + m.s.x) * 0.1; const d = Math.hypot(m.s.x - b.x, m.s.z - b.z); if (d < bd && Math.abs(m.s.y - b.y) < 4) { bd = d; best = m.s; } } if (best !== this.near) { this.near = best; this.onNear(best); }
-    if (this.pts.length) { const l = this.kit.lamps.map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), k = this.kit.cave ? 34 : this.time === 'night' ? 9 : 4; this.pts.forEach((p, i) => { const e = l[i]; if (!e) return; p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k; }); }
+    if (this.pts.length) {
+      const night = this.time === 'night', k = this.kit.cave ? 34 : night ? 9 : 4, l = this.kit.lamps.filter((q) => night || !q.night).map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), n = this.pts.length, out = Math.max(l[n]?.d ?? 60, 6);
+      // Đèn thứ n+1 trở đi không được chiếu, nên đèn càng gần ngưỡng đó càng mờ để không nháy khi đổi đèn.
+      this.pts.forEach((p, i) => { const e = l[i]; if (!e) { p.intensity = 0; return; } p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k * (this.kit.cave ? 1 : Math.min(1, Math.max(0, (out - e.d) / 3))); });
+    }
     this.place(dt, false); this.camera.updateMatrixWorld(); this.built.plants.update(this.camera, b.x, b.z); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
   }
   private place(dt: number, snap: boolean) {

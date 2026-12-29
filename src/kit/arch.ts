@@ -150,12 +150,15 @@ export function crane(k: Kit, x: number, z: number, h = 1.8, color: number = C.b
   }, h / 1.8);
 }
 export function lantern(k: Kit, x: number, y: number, z: number, s = 1, color = 0xe0341c) {
+  k.lamp(x, y - 0.6 * s, z, 0xffa45c, 1.5, true);
   k.at(x, y, z, 0, () => { k.cyl('wood', C.dark, 0.01, 0.01, 0.3, 0, -0.3, 0, 4); k.lathe('glow', color, [[0.09, -0.86], [0.24, -0.72], [0.28, -0.58], [0.24, -0.44], [0.09, -0.3]], 10); k.cyl('gold', C.gold, 0.1, 0.1, 0.05, 0, -0.32, 0, 8); k.cyl('gold', C.gold, 0.1, 0.1, 0.05, 0, -0.9, 0, 8); k.cyl('gold', 0xd9a02a, 0.02, 0.05, 0.25, 0, -1.14, 0, 6); }, s);
 }
 export function stoneLamp(k: Kit, x: number, z: number, s = 1) {
+  k.lamp(x, 1.9 * s, z, 0xffb860, 1.3, true);
   k.at(x, 0, z, 0, () => { k.cyl('stone', C.stone, 0.3, 0.38, 0.25, 0, 0, 0, 6); k.cyl('stone', C.stone, 0.12, 0.16, 0.8, 0, 0.25, 0, 6); k.cyl('stone', C.stone, 0.32, 0.2, 0.15, 0, 1.05, 0, 6); k.cyl('glow', 0xffb860, 0.19, 0.19, 0.3, 0, 1.2, 0, 6); k.cyl('stone', C.darkstone, 0.05, 0.42, 0.3, 0, 1.5, 0, 6); k.ball('stone', C.stone, 0.08, 0, 1.85, 0); k.post(0, 0, 0.35, 1.8); }, s);
 }
 export function lampPost(k: Kit, x: number, z: number, h = 4) {
+  k.lamp(x, h - 0.1, z, 0xffd2a0, 3.2, true);
   k.at(x, 0, z, 0, () => { k.cyl('metal', 0x2c3a36, 0.05, 0.1, h, 0, 0, 0, 8); k.ball('glow', 0xffe0a0, 0.2, 0, h + 0.15, 0); k.post(0, 0, 0.12, h); });
 }
 export function incense(k: Kit, x: number, z: number, s = 1) {
