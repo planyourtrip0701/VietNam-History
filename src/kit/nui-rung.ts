@@ -330,15 +330,15 @@ export function anPhu(k: Kit, s: S) {
   P.people(k, 'bac', [[3, 82], [20, 34], [3, -46], [-2, 0]]); dat(k, s, [[0, 80], [-6, -2], [0, -51], [7, -46]]);
 }
 export function nonNuoc(k: Kit, s: S) {
-  nen(k, { bio: 'grass', suong: 0, z: 76, cay: [['round', 60], ['bush', 60]], r0: 40 }); k.theme = 'lich-su'; k.waterColor = 0x7a8a5a;
+  nen(k, { bio: 'grass', suong: 0, z: 76, cay: [['round', 60], ['bush', 60]], r0: 40 }); k.theme = 'lich-su'; k.waterColor = 0x7a8a5a; k.xanh = -0.4;
   nui(k, 0, -34, 24, 11, 32, 0.5); k.river([[60, 170], [40, 60], [34, -10], [30, -80], [70, -170]], 24); k.river([[-170, -96], [-70, -80], [30, -80]], 26);
-  leo(k, [[0, 18, 1], [-4, 9, 6.4], [-6, 6, 6.8], [4, -2, 12], [6, -5, 12.4], [-2, -14, 18.6], [-4, -17, 19], [0, -25, 24]], { w: 2.8, lan: 'da', c: 0xaaa494 }); k.path([[0, 100], [0, 18]], 5, 'stone'); k.disc(0, -34, 10, 'stone');
+  leo(k, [[0, 18, 1], [-4, 9, 6.4], [-6, 6, 6.8], [4, -2, 12], [6, -5, 12.4], [-2, -14, 18.6], [-4, -17, 19], [0, -25, 24]], { w: 2.8, lan: 'da', c: 0xaaa494 }); k.pave(-14, 62, 84, 96, 'grass'); k.path([[0, 100], [0, 18]], 5, 'stone'); k.disc(0, -34, 10, 'stone');
   for (const [x, z, r, h] of [[-24, -34, 9, 20], [22, -40, 8, 21], [-14, -56, 10, 22], [10, -60, 9, 19], [-22, -10, 6, 11], [18, -10, 6, 12]] as const) N.karst(k, x, z, r, h, { veg: 0.6, notch: x > 10 });
   len(k, 0, -35, 0, () => A.pavilion(k, 3.2, 4, { base: 0.6, tiers: 2 })); len(k, -7, -29, 40, () => { A.stele(k, 0, 0, 1.6, { text: 'NGHINH PHONG CÁC' }); });
   // Vách thơ Hán Nôm khắc trên đá, bia Trương Hán Siêu
   k.on(-15, 8, 0, () => { k.sheet('rock', 0xe0d8c8, 40, 16, (u, v) => { const x = (u - 0.5) * 17, m = 6.4 * (1 - 0.35 * (2 * u - 1) ** 4); return [x, v * m - 0.4, 0.35 * fbm(x * 0.5, v * 4, 3, 3) - v * v * 2.2 - 4 * Math.abs(2 * u - 1) ** 6]; }, [17, 6]); k.solid(16, 3, 6, 0, -1.6); for (let i = 0; i < 9; i++) k.at(-6 + (i % 5) * 3, 1 + Math.floor(i / 5) * 2, 0.3 - Math.floor(i / 5) * 0.55, 0, () => { k.box('stone', 0xb8b2a2, 1.25, 1.75, 0.1, 0, 0, 0, { rx: -7 }); k.sign('詩\n山\n水', 0.6, 1.5, 0, 0.88, 0.09, { bg: '#8a8474', fg: '#2a2620', vertical: true }); }); }); k.path([[0, 22], [-16, 14]], 3, 'stone');
   k.on(16, 30, -90, () => den(k, 10, 6.4, 'ĐỀN TRƯƠNG HÁN SIÊU'), 1, 8); k.path([[0, 30], [10, 30]], 3, 'stone'); k.on(-14, 30, 90, () => { A.pedestal(k, 1.6, 1.4, { text: 'LƯƠNG VĂN TỤY' }); k.at(0, 1.4, 0, 0, () => A.statue(k, 2.6, { color: 0x8a8578 })); });
-  for (let i = 0; i < 10; i++) k.on(i < 5 ? -16 : -34, 48 + (i % 5) * 6.4, 90, () => A.shop(k, 5.5, 9, { floors: 2 + (i % 3), style: 'hanoi' }), 1, 6); for (let i = 0; i < 5; i++) A.boat(k, i % 2 ? 'sampan' : 'market', 36 + (i % 2) * 5, 40 - i * 24, 5 + i * 9); k.on(34, 44, 90, () => A.truss(k, 6, 30, 5, 3.4, 0x6a7a80)); ghe(k, [[5, 40, -90], [5, 52, -90]]);
+  for (let i = 0; i < 10; i++) k.on(i < 5 ? -16 : -34, 48 + (i % 5) * 6.4, 90, () => A.shop(k, 5.5, 9, { floors: 2 + (i % 3), style: 'cholon', color: [0xe8e2d2, 0xd8dcd8, 0xe6d6b4, 0xd4ccc0, 0xc8d4cc][i % 5] }), 1, 6); for (let i = 0; i < 5; i++) A.boat(k, i % 2 ? 'sampan' : 'market', 36 + (i % 2) * 5, 40 - i * 24, 5 + i * 9); k.on(34, 44, 90, () => A.truss(k, 6, 30, 5, 3.4, 0x6a7a80)); ghe(k, [[5, 40, -90], [5, 52, -90]]);
   P.people(k, 'bac', [[3, 60], [-10, 15], [3, -30]]); dat(k, s, [[0, 24], [-5, 7.4], [0, -29], [-12, 13]]);
 }
 

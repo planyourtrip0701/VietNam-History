@@ -8,21 +8,21 @@ const lerp3 = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] +
 /** Khối núi đá vôi dựng đứng, đỉnh phủ cây. */
 export function karst(k: Kit, x: number, z: number, r: number, h: number, o: { veg?: number; y?: number; color?: number; lean?: number; notch?: boolean; solid?: boolean; sharp?: number } = {}) {
   if (k.hang && k.hang.at(x, z).o < r * 1.2) return; // không đè lên hang
-  const sd = k.rand() * 100, y0 = o.y ?? -3, nu = r > 14 ? 40 : 26, nv = r > 14 ? 22 : 15, veg = o.veg ?? 0.75, lean = (o.lean ?? 0.12) * h, la = k.rand() * 6.28, sharp = o.sharp ?? 0.42;
+  const sd = k.rand() * 100, y0 = o.y ?? -3, nu = r > 14 ? 40 : 26, nv = r > 14 ? 22 : 15, veg = o.veg ?? 0.75, lean = (o.lean ?? 0.12) * h, la = k.rand() * 6.28, sharp = o.sharp ?? 0.42, /* núi có rừng phủ thì dốc thoải dần lên đỉnh, núi trọc giữ vách dựng */ ph = o.sharp === undefined ? smooth(0.35, 0.65, veg) : 0;
   const f = (u: number, v: number): P3 => {
     const a = u * Math.PI * 2, t = v, sa = Math.sin(a), ca = Math.cos(a);
-    let q = Math.pow(1 - Math.pow(t, 2.6), sharp) * (1.06 - 0.22 * t);
+    let q = Math.pow(1 - Math.pow(t, 2.6 - 0.75 * ph), sharp + 0.2 * ph) * (1.06 - 0.22 * t);
     if (o.notch !== false && y0 < 0) q *= 1 - 0.13 * Math.exp(-(((t * h + y0 - 0.6) / 1.3) ** 2));
     const n = fbm(sa * 1.6 + sd, t * h * 0.045, ca * 1.6 + sd, 4), rib = Math.abs(noise3(sa * 5 + sd, t * 1.3, ca * 5));
     const rr = r * q * (1 + 0.5 * n + 0.14 * rib);
     return [x + sa * rr + Math.sin(la) * lean * t * t, y0 + h * t * (1 + 0.12 * n * t), z + ca * rr + Math.cos(la) * lean * t * t];
   };
   k.sheet('rock', o.color ?? 0xffffff, nu, nv, f, [r * 6, h], (p, ny) => {
-    const n = fbm(p[0] * 0.09, p[1] * 0.09, p[2] * 0.09, 3), g = smooth(0.18, 0.5, ny + n * 0.55 + (veg - 0.7) * 0.7) * smooth(0, 3, p[1] - 0.5);
+    const n = fbm(p[0] * 0.09, p[1] * 0.09, p[2] * 0.09, 3), m = fbm(p[0] * 0.045 + sd, p[1] * 0.02, p[2] * 0.045, 2), g = smooth(0.18, 0.5, ny + n * 0.55 + (veg - 0.7) * 0.7 + ph * (0.3 + m * 0.9)) * smooth(0, 3 - 1.6 * ph, p[1] - 0.5);
     return lerp3(lerp3(GREY, DARK, smooth(-0.3, 0.4, n)), lerp3(GREEN, [0.42, 0.56, 0.22], n + 0.4), g * Math.min(1, veg * 1.3));
   });
-  const nb = Math.round(veg * Math.min(46, 6 + (r * h) / 26));
-  for (let i = 0; i < nb; i++) { const u = k.rand(), v = 0.3 + k.rand() * 0.68, p = f(u, v), w = k.world(...p); if (w[1] > 1) k.plants.push({ kind: 'bush', x: w[0], y: w[1] - 0.6, z: w[2], s: 1.5 + k.rand() * (r > 14 ? 2.6 : 1.3), r: k.rand() * 6, tint: k.rand() }); }
+  const nb = Math.round(veg * Math.min(46 + 44 * ph, 6 + (r * h) / (26 - 12 * ph)));
+  for (let i = 0; i < nb; i++) { const u = k.rand(), v = 0.3 - 0.16 * ph + k.rand() * (0.68 + 0.16 * ph), p = f(u, v), w = k.world(...p); if (w[1] > 1) k.plants.push({ kind: 'bush', x: w[0], y: w[1] - 0.6, z: w[2], s: 1.5 + k.rand() * (r > 14 ? 2.6 : 1.3), r: k.rand() * 6, tint: k.rand() }); }
   if (o.solid !== false) k.post(x, z, r * 0.98, h, y0);
 }
 /** Dãy núi đá nằm rải quanh cảnh (góc theo độ, 0 = nam). */

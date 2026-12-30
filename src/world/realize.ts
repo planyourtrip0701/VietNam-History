@@ -218,7 +218,7 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = i / n * 2 - 1, b = j / n * 2 - 1, x = sea ? warp(a) : a * R, z = sea ? warp(b) : b * R; pos.push(x, 0, z); dep.push(-0.6 - height(x, z)); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, d = [a, a + 1, a + n + 1, a + n + 2].map((k) => dep[k]); if (Math.max(...d) < 0) continue; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('depth', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx); water = waterMaterial(); own.push(g, water);
-    const base = new THREE.Color(kit.waterColor); water.uniforms.deep.value = base.clone().multiplyScalar(0.62 + 0.3 * kit.duc); water.uniforms.duc.value = kit.duc; water.uniforms.shallow.value = base.clone().lerp(new THREE.Color(0xd9f2df), 0.42 * (1 - kit.duc));
+    const duc = kit.duc ?? (sea ? 0 : 0.35), base = new THREE.Color(!sea && kit.waterColor === 0x2f7f86 ? 0x567a56 : kit.waterColor); /* ao hồ nước ngọt thường xanh rêu */ if (!sea && base.b > base.r) base.lerp(new THREE.Color(0x5a7348), 0.45); water.uniforms.deep.value = base.clone().multiplyScalar(0.62 + 0.3 * duc); water.uniforms.duc.value = duc; water.uniforms.shallow.value = base.clone().lerp(new THREE.Color(sea ? 0xd9f2df : 0xb4c096), (sea ? 0.42 : 0.3) * (1 - duc));
     const m = new THREE.Mesh(g, water); m.position.y = -0.6; m.renderOrder = 1; group.add(m); const w = water; anim.push((t) => { w.uniforms.t.value = t; });
   }
   // -------- thác

@@ -93,8 +93,8 @@ export class Kit {
   radius = 130;
   water: 'none' | 'local' | 'sea' = 'none';
   waterColor = 0x2f7f86;
-  /** Độ đục của nước: 0 trong, 1 đặc màu (phù sa, nước tràm, mặt bèo phủ kín thì ít phản chiếu trời). */
-  duc = 0;
+  /** Độ đục của nước: 0 trong, 1 đặc màu (phù sa, nước tràm, mặt bèo phủ kín thì ít phản chiếu trời). Để trống: biển 0, hồ ao sông trong đất liền 0,35. */
+  duc: number | null = null;
   cave: { r: number; h: number; color: number; long: number } | null = null;
   /** Tỉ lệ nhà cao tầng ở phông nền đô thị. */
   skyline = 0;

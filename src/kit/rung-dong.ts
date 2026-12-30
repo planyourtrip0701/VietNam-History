@@ -147,7 +147,7 @@ export function mocChau(k: Kit, s: S) {
   P.people(k, 'nui', [[3, 80], [-44, 26], [4, -26], [46, 24]]); dat(k, s, [[-44, 24], [2, -29], [44, 23]]);
 }
 /** Ruộng bậc thang thật: cắt sườn núi thành bậc phẳng theo đường đồng mức, bờ đất hẹp. */
-function bac(k: Kit, vung: (x: number, z: number) => number, loi: M[][], h = 1.15) {
+export function bac(k: Kit, vung: (x: number, z: number) => number, loi: M[][], h = 1.15) {
   let q = -1; const cach = (x: number, z: number) => Math.min(...loi.map((p) => gan(p, x, z)[0])), tinh = (x: number, z: number) => vung(x, z) * smooth(6, 9, cach(x, z)); k.heights.push((x, z, y) => { const m = vung(x, z); q = m >= 1 && y > h * 0.5 ? y / h + 0.18 * fbm(x * 0.03, 7, z * 0.03, 2) : -1; if (q < 0) return y; const i = Math.floor(q), t = (i + smooth(0.76, 0.86, q - i)) * h; return t; }); k.chim = (x, z) => (Math.hypot(x, z) < 121 ? tinh(x, z) * 2.4 : 0);
   // Cắt từng ô lưới theo đường đồng mức: mặt ruộng phẳng, vách đất và bờ cỏ sắc nét
   k.later.push(() => {
