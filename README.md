@@ -137,6 +137,8 @@ Cạnh của các khối được vát và sờn ngay trong shader (`boCanh`, `s
 
 Đã tìm ảnh chụp thật cho cả 371 nơi rồi so cạnh nhau với cảnh dựng; chỗ lệch rõ thì dựng lại. Trên một trăm nơi không tìm được ảnh dùng được (không có ảnh, hoặc ảnh chụp thứ khác), nên các nơi đó vẫn chỉ dựa vào tư liệu chữ. Ảnh chỉ dùng để đối chiếu, không nằm trong kho mã.
 
+Một phần nhóm không có ảnh đã được chỉnh theo mô tả kiến trúc trong báo và trang di tích: đền Cuông, Trần Thương, Đền Đô, Lam Kinh, Mê Linh, Hát Môn, đình Chèm, Mao Điền, Nguyễn Du, Phù Đổng, Mai Hắc Đế, Nguyễn Xí, đình So, mũi Sa Vĩ, Bạch Đằng Giang, thành Vinh, thành Xương Giang, nhà tù Sơn La, chùa Cổ Lễ. Tư liệu cho biết có hạng mục gì, số tầng, chất liệu và đôi khi kích thước; vị trí chính xác, tỉ lệ và màu vôi vẫn là ước lượng. Ruộng lúa thêm quanh các đền ở đồng bằng cũng là ước lượng. Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
+
 ## Hiệu năng
 
 Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình (`src/world/path.ts`) nên không khựng ở cảnh lớn. `src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.

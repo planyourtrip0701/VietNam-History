@@ -34,7 +34,7 @@ export interface Fall { m: THREE.Matrix4; w: number; h: number }
 export interface Figure { m: THREE.Matrix4; kind: 'person' | 'animal'; id: string; pose: string; mat: Mat; color: number; h: number; /** Đặt trong `fine`: chỉ vẽ khi lại gần. */ near?: boolean }
 export interface Lamp { x: number; y: number; z: number; color: number; power: number; /** Chỉ thắp ban đêm. */ night?: boolean }
 export type PaveOp =
-  | { t: 'rect'; x: number; z: number; w: number; d: number; r: number; s: Pave }
+  | { t: 'rect'; x: number; z: number; w: number; d: number; r: number; s: Pave; /** Đất canh tác: nằm dưới đường thật của OSM. */ nen?: boolean }
   | { t: 'circle'; x: number; z: number; rad: number; s: Pave }
   | { t: 'path'; p: [number, number][]; w: number; s: Pave };
 type HeightOp = (x: number, z: number, h: number) => number;
@@ -343,6 +343,8 @@ export class Kit {
 
   // ---------- nền ----------
   pave(x: number, z: number, w: number, d: number, s: Pave = 'brick', r = 0) { this.paves.push({ t: 'rect', x, z, w, d, r, s }); }
+  /** Thửa ruộng chia bờ, nằm dưới mọi lối đi; cây lúa rải sau cùng. */
+  ruong(x: number, z: number, w: number, d: number, n = 2, cay = true) { const u = d / n; for (let i = 0; i < n; i++) this.paves.unshift({ t: 'rect', x, z: z + (i - (n - 1) / 2) * u, w, d: u - 0.7, r: 0, s: (i + (x > 0 ? 1 : 0)) % 3 ? 'rice' : 'riceripe', nen: true }); if (cay) this.later.push(() => { for (const s of ['rice', 'riceripe'] as const) this.scatter('rice', Math.round((w * d) / 14), 0, Math.hypot(w, d) / 2, 1, { x, z, on: s }); }); }
   disc(x: number, z: number, rad: number, s: Pave = 'brick') { this.paves.push({ t: 'circle', x, z, rad, s }); }
   path(p: [number, number][], w = 4, s: Pave = 'brick') { this.paves.push({ t: 'path', p, w, s }); }
   paved(x: number, z: number, pad = 0.6): Pave | null {

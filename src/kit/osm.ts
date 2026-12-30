@@ -28,8 +28,8 @@ export const inside = (p: number[][], x: number, z: number) => { let k = false; 
 export const pts = (a: number[], o: number) => { const p: number[][] = []; for (let i = o; i < a.length; i += 2) p.push([a[i] / 10, a[i + 1] / 10]); return p; };
 
 export function applyOsm(kit: Kit, d: OsmPlan) {
-  const r = rng(hash(kit.id + 'osm')); kit.north = d.a; kit.real = true; const own = kit.paves; kit.paves = [];
-  for (const q of d.r) kit.path(pts(q, 2) as [number, number][], q[0] / 10, PV[q[1]]); kit.paves.push(...own);
+  const r = rng(hash(kit.id + 'osm')); kit.north = d.a; kit.real = true; const nen = (o: (typeof kit.paves)[number]) => o.t === 'rect' && !!o.nen, own = kit.paves.filter((o) => !nen(o)); kit.paves = kit.paves.filter(nen); const co = kit.paves.length > 0;
+  for (const q of d.r) kit.path(pts(q, 2) as [number, number][], q[0] / 10, PV[q[1]]); kit.paves.push(...own); if (co) kit.plants = kit.plants.filter((p) => p.kind !== 'rice' || (kit.paved(p.x, p.z, 0.3) ?? 'rice').startsWith('rice'));
   for (const q of d.b) house(kit, pts(q, 2), q[0], q[1], r);
   for (let i = 0; i < d.t.length; i += 2) kit.tree('round', d.t[i] / 10, d.t[i + 1] / 10, 0.9 + r() * 0.5);
   for (const w of d.w) { const p = pts(w, 0), x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), z0 = Math.min(...p.map((q) => q[1])), z1 = Math.max(...p.map((q) => q[1])), n = Math.min(60, ((x1 - x0) * (z1 - z0)) / 90); for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (Math.hypot(x, z) < 190 && inside(p, x, z) && !kit.paved(x, z, 1.5) && !kit.blocked(x, z, 1.5) && kit.ground(x, z) > -0.2) kit.tree(r() < 0.75 ? 'round' : 'bush', x, z, 0.85 + r() * 0.6); } }
