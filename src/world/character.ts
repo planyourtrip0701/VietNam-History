@@ -35,6 +35,7 @@ export const OUTFITS: Outfit[] = [
   { id: 'be', name: 'Em nhỏ', note: '', region: '', npc: true, f: true, body: 'be', style: 'modern', top: 0xf6f4ee, bottom: 0x2b3d6b, trim: 0xd8342c, hat: 'none' },
   { id: 'nongdan', name: 'Bác nông dân', note: '', region: '', npc: true, f: false, style: 'baba', top: 0x4d4238, bottom: 0x2c2824, trim: 0x3f362d, hat: 'non', skin: 0xdcb08c },
   { id: 'nongdannu', name: 'Cô nông dân', note: '', region: '', npc: true, f: true, style: 'baba', top: 0x9c6f86, bottom: 0x1e1b1e, trim: 0x7a5468, hat: 'non' },
+  { id: 'sukhmer', name: 'Sư Nam tông Khmer', note: 'Áo cà sa vàng cam của sư sãi Nam tông.', region: '', npc: true, f: false, style: 'monk', top: 0xd8841e, bottom: 0xc87418, trim: 0xb0600f, hat: 'shaved' },
   { id: 'quet', name: 'Người quét sân', note: '', region: '', npc: true, f: false, body: 'ong', style: 'monk', top: 0x8d7a62, bottom: 0x85735c, trim: 0x75644e, hat: 'shaved', prop: 'choi' },
 ];
 export const outfitById = (id: string) => OUTFITS.find((o) => o.id === id) ?? OUTFITS[0];

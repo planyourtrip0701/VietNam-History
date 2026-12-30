@@ -1,6 +1,5 @@
 import { C, type Biome, type Kit, type Pave, type Plant } from './kit.ts';
 import * as A from './arch.ts';
-import * as L from './landmarks.ts';
 import * as N from './nature.ts';
 
 /** [tên, thuyết minh] gán lần lượt vào các điểm neo của bố cục. */
@@ -16,57 +15,9 @@ export function trees(k: Kit, list: [Plant, number][], r0 = 34, r1 = 125) { for 
 export interface PagodaOpt { name: string; short?: string; hall?: [number, number]; tiers?: number; gate?: 'tam' | 'simple' | 'none'; stupa?: [r: number, n: number, h: number] | null; stupaC?: number; bell?: boolean; folk?: Folk; veg?: [Plant, number][]; roof?: number; wall?: number; side?: boolean; pond?: boolean; altar?: 'buddha' | 'hero' | 'ancestor'; biome?: Biome; back?: boolean; hill?: number; quanAm?: number; karst?: boolean; col?: number; pave?: Pave; dragon?: boolean }
 /** Chùa/đền theo trục nam–bắc: tam quan, sân, chính điện, hậu đường, tháp và gác chuông. */
 /** Kiểu cổng suy từ tên để các chùa, đền không giống hệt nhau: cổng gỗ ba gian, nghi môn tứ trụ, tam quan vôi hoặc gạch. */
-function gateOf(k: Kit, o: PagodaOpt) {
-  if (o.gate === 'simple') return [-1, 1].forEach((q) => k.at(q * 3.4, 0, 0, 0, () => A.pillar(k, 5.4)));
-  const v = [...o.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % 5, roof = o.roof ?? C.tile;
-  if (o.folk === 'nam' || o.folk === 'trung' || v === 0) return A.tamQuan(k, 14, { name: o.name, roof: o.roof, bell: true });
-  if (v === 1) { // cổng gỗ ba gian mở
-    k.box('stone', C.stone, 13.4, 0.16, 6.4); k.floor(13.4, 6.4, 0.16);
-    for (const x of [-5.6, -2.2, 2.2, 5.6]) for (const z of [-2.2, 2.2]) { k.cyl('stone', C.stone, 0.32, 0.36, 0.3, x, 0.16, z, 14); k.cyl('wood', C.wood, 0.2, 0.23, 3.5, x, 0.4, z, 14); k.post(x, z, 0.3, 4); }
-    for (const z of [-2.2, 2.2]) { k.box('wood', C.wood, 11.8, 0.3, 0.2, 0, 3.4, z); k.box('wood', C.wood, 11.8, 0.18, 0.14, 0, 2.9, z); }
-    k.at(0, 3.75, 0, 0, () => A.roof(k, 14.4, 7.4, 3, { color: roof })); k.sign(o.name, 3.8, 0.8, 0, 3.15, 2.42, { bg: '#7a1f16' }); return;
-  }
-  if (v === 2) { // nghi môn tứ trụ
-    for (const q of [-1, 1]) {
-      k.at(q * 2.9, 0, 0, 0, () => A.pillar(k, 7.4)); k.at(q * 7.6, 0, 0, 0, () => A.pillar(k, 5.6));
-      for (const [x, w] of [[3.85, 0.9], [6.7, 0.9]]) k.box('plaster', C.cream, w, 3.1, 0.5, q * x, 0, 0, { solid: true });
-      k.box('plaster', C.cream, 3.7, 0.9, 0.5, q * 5.25, 3.1, 0); k.at(q * 5.25, 4, 0, 0, () => A.roof(k, 4.4, 1.9, 0.9, { color: roof, orn: 'plain' })); k.box('plaster', 0xb8452e, 1.5, 0.5, 0.56, q * 5.25, 3.3, 0);
-    }
-    for (const y of [4.35, 5.7]) k.box('wood', C.wood, 5.2, 0.22, 0.24, 0, y, 0);
-    return k.sign(o.name, 4.2, 0.9, 0, 5.12, 0, { bg: '#8a1f16' });
-  }
-  A.tamQuan(k, 14, v === 3 ? { name: o.name, roof: o.roof, bell: true, color: 0xb86a48, mat: 'brick' } : { name: o.name, roof: o.roof, bell: true, color: 0xf3efe2, tiers: 1 });
-}
-export function pagoda(k: Kit, s: Spots, o: PagodaOpt) {
-  k.biome = o.biome ?? 'grass'; const [w, d] = o.hall ?? [18, 12]; k.rough(1.2, 0.015, 60); if (o.hill) { k.hill(0, -78, 95, o.hill); k.hill(-90, -20, 60, o.hill * 0.6); k.flat(0, 0, 52, 0); }
-  if (o.pond) k.pond(Math.max(26, w / 2 + 17), 30, 11, 9); k.start = { x: 0, z: 62, r: 180 };
-  k.pave(0, 10, w + 22, 62, o.pave ?? 'brick'); k.path([[0, 100], [0, 40]], 6, 'stone'); k.pave(0, 24, 5, 34, 'stone');
-  const roof = o.roof ? { color: o.roof } : undefined;
-  if (o.gate !== 'none') k.at(0, 0, 42, 0, () => gateOf(k, o));
-  k.at(0, 0, 11, 0, () => A.court(k, w + 24, 62, o.gate === 'none' ? 14 : 24, 1.7));
-  k.at(0, 0, 4, 0, () => A.hall(k, w, d, { name: o.short ?? o.name, altar: o.altar ?? 'buddha', tiers: o.tiers ?? 1, base: 0.9, roof, wall: o.wall, col: o.col, dragon: o.dragon }));
-  if (o.back !== false) k.at(0, 0, -13, 0, () => A.hall(k, w * 0.85, 8, { name: 'HẬU ĐƯỜNG', altar: 'ancestor', base: 0.9, roof, wall: o.wall, col: o.col }));
-  if (o.side !== false) for (const q of [-1, 1]) k.at(q * (w / 2 + 7), 0, 8, -q * 90, () => A.hall(k, 14, 5, { base: 0.35, h: 2.6, roofH: 1.9, altar: 'none', roof: { orn: 'plain', ...roof } }));
-  if (o.stupa) k.at(-(w / 2 + 17), 0, -4, 0, () => A.stupa(k, o.stupa![0], o.stupa![1], o.stupa![2], { color: o.stupaC })); if (o.bell !== false) k.at(w / 2 + 5, 0, 30, 0, () => A.pavilion(k, 2, 4, { bell: true, roof: o.roof }));
-  if (o.quanAm) k.on(w / 2 + 19, -6, 0, () => { k.box('stone', C.stone, 4, 1, 4); k.at(0, 1, 0, 0, () => A.quanAm(k, o.quanAm!)); k.solid(4, 4, 6); });
-  A.incense(k, 0, 17.5); for (const q of [-1, 1]) { A.stoneLamp(k, q * 5, 22); A.stoneLamp(k, q * 5, 30); k.tree('frangipani', q * 7.5, 34); k.tree('round', q * (w / 2 + 14), 36); }
-  if (o.karst) N.karstRing(k, 9, 105, 160, 40, 80, 110, 250); trees(k, o.veg ?? [['round', 26], ['bamboo', 10], ['areca', 10], ['bush', 24]], 48);
-  if (o.pond) k.scatter('lotus', 26, 0, 12, 1, { x: Math.max(26, w / 2 + 17), z: 30, inWater: true });
-  people(k, o.folk ?? 'chua', [[3.5, 26], [-4.5, 20], [-6, 33]]); put(k, s, [[0, 36], [0, 14], [-(w / 2 + 11), 2], [w / 2 + 2, 26], [5, -4]]);
-}
 export interface TempleOpt extends Omit<PagodaOpt, 'stupa'> { yard?: number; statue?: boolean }
-/** Đền thờ: nghi môn, phương đình, đại bái, hậu cung. */
-export function temple(k: Kit, s: Spots, o: TempleOpt) { pagoda(k, s, { bell: false, altar: 'hero', folk: 'bac', ...o }); for (const q of [-1, 1]) { k.on(q * 3.8, 37, 180, () => { A.pedestal(k, 0.7, 0.6); }); L.voi(k, q * 5.2, 39, 0, 0.7); A.stele(k, q * (6.5), 27, 1.9, { r: 0 }); } }
 
 export interface TombOpt { name: string; h?: number; graves?: [number, number]; statue?: Parameters<typeof A.statue>[2]; folk?: Folk; veg?: [Plant, number][]; house?: string; biome?: Biome; lake?: boolean }
-/** Khu tưởng niệm: quảng trường, tượng đài, nhà lưu niệm, hàng bia. */
-export function memorial(k: Kit, s: Spots, o: TombOpt) {
-  k.biome = o.biome ?? 'grass'; k.rough(1, 0.015, 60); if (o.lake) k.pond(0, -62, 34, 16); k.start = { x: 0, z: 58, r: 180 }; k.pave(0, 18, 44, 60, 'stone'); k.path([[0, 100], [0, 46]], 10, 'stone');
-  if (o.statue) k.on(0, 0, 0, () => { k.box('stone', C.stone, 13, 0.5, 13); k.box('stone', C.stone, 10, 0.5, 10, 0, 0.5, 0); k.at(0, 1, 0, 0, () => { A.pedestal(k, 3.4, 3.6, { text: o.name }); k.at(0, 3.6, 0, 0, () => A.statue(k, o.h ?? 6, { color: 0x8d7a4c, mat: 'metal', ...o.statue })); }); k.solid(13, 13, 1); }); else k.on(0, 0, 0, () => A.obelisk(k, o.h ?? 17, { text: o.name }));
-  if (o.house) k.at(0, 0, -34, 0, () => A.hall(k, 22, 12, { name: o.house, altar: 'hero', base: 1 })); if (o.graves) for (const q of [-1, 1]) k.on(q * 34, 0, 0, () => A.graves(k, o.graves![0], o.graves![1]));
-  for (const q of [-1, 1]) { for (let i = 0; i < 4; i++) { A.lampPost(k, q * 12, 8 + i * 12); k.tree('hedge', q * 9.5, 12 + i * 9); } k.tree('areca', q * 17, 0); k.tree('areca', q * 17, 16); k.tree('areca', q * 17, 32); k.at(q * 27, 0, 34, -q * 90, () => A.stele(k, 0, 0, 2.4, { turtle: false })); } A.incense(k, 0, 10.5); A.flagpole(k, -20, 46, 11);
-  trees(k, o.veg ?? [['round', 30], ['pine', 14], ['bush', 20]], 52); people(k, o.folk ?? 'linh', [[4, 14], [-6, 26], [9, 38]]); put(k, s, [[0, 13.5], [0, -24], [28, 14], [-23, 30], [20, 40]]);
-}
 export interface BeachOpt { dir?: number; palms?: number; rocks?: number; rockC?: number; boats?: A.BoatKind[]; light?: number; hill?: number; village?: number; water?: number; far?: number; folk?: Folk; basket?: boolean; extra?: Fn }
 /** Bãi biển hướng `dir` (0 = nam, 90 = đông, 270 = tây). */
 export function beach(k: Kit, s: Spots, o: BeachOpt = {}) {
@@ -131,12 +82,6 @@ export function bay(k: Kit, s: Spots, o: { n?: number; h?: [number, number]; col
 }
 export function cave(k: Kit, s: Spots, o: Parameters<typeof N.caveRoom>[3] & { r?: number; h?: number; folk?: Folk; altar?: boolean } = {}) {
   const r = o.r ?? 36, long = o.long ?? 1.5; N.caveRoom(k, r, o.h ?? 22, { long, ...o }); const at: XZ[] = [[r * 0.24, r * long * 0.5], [r * 0.14, 0], [r * 0.29, -r * long * 0.38], [r * 0.1, -r * long * 0.72]]; if (o.altar) k.on(r * 0.1, -r * long * 0.8, 0, () => A.altar(k, 0, 0, 3.4, 'buddha')); if (o.river) { A.boat(k, 'sampan', -r * 0.22, r * long * 0.2, 170); A.boat(k, 'sampan', -r * 0.36, -r * long * 0.3, 190); } k.npc(r * 0.33, r * long * 0.46, o.folk === 'nui' ? 'hmong' : 'aodai', -90); put(k, s, at);
-}
-/** Di tích chiến trường: đồi, hào, lô cốt, pháo, xe tăng. */
-export function battle(k: Kit, s: Spots, o: { hill?: number; tank?: string; plane?: boolean; guns?: number; bunkers?: number; name?: string; biome?: Biome; house?: string; veg?: [Plant, number][]; heli?: boolean; extra?: Fn }) {
-  k.biome = o.biome ?? 'grass'; const h = o.hill ?? 9; k.hill(0, -24, 72, h, 0.9); k.rough(1.8, 0.05); L.chienHao(k, [[-46, 10], [-28, 2], [-20, -14], [-4, -8], [10, -16], [26, -6], [44, -14]]); L.chienHao(k, [[-20, -14], [-14, -36], [4, -44], [24, -38], [26, -6]]); k.flat(0, -25, 9); k.start = { x: 0, z: 58, r: 180 }; k.path([[0, 100], [0, 34], [-4, 12], [0, -14]], 4, 'stone'); k.disc(0, -25, 8, 'stone');
-  for (let i = 0; i < (o.bunkers ?? 4); i++) L.bunker(k, [-34, 34, -26, 30][i % 4], [-4, -26, -38, 14][i % 4], i * 70); k.on(0, -26, 0, () => A.obelisk(k, 11, { text: o.name ?? 'TỔ QUỐC GHI CÔNG' })); if (o.tank) k.on(17, 32, -30, () => L.tank(k, 0, 0, 0, { text: o.tank }), 1, 6); if (o.plane) k.on(-24, 38, 40, () => L.plane(k, 0, 0), 1, 9); if (o.heli) k.on(34, 44, 20, () => L.heli(k), 1, 8); for (let i = 0; i < (o.guns ?? 2); i++) k.on(-14 + i * 9, 24, 150 + i * 30, () => L.phao(k, 0, 0), 1, 3); if (o.house) k.on(42, 58, -40, () => A.hall(k, 16, 10, { name: o.house, altar: 'hero' }), 1, 12); o.extra?.(k);
-  N.boulders(k, 8, 30, 100, 0.4, 1.2, { color: 0x9a8a6c }); trees(k, o.veg ?? [['round', 34], ['bush', 40], ['bamboo', 8]], 46, 126); people(k, 'linh', [[5, 40], [-8, -20]]); put(k, s, [[0, -17.5], [-19, -8], [12, 30], [-9, 30], [28, -32]]);
 }
 export function church(k: Kit, s: Spots, o: { build: Fn; folk?: Folk; veg?: [Plant, number][]; city?: boolean; mary?: boolean; biome?: Biome }) { plaza(k, s, { build: o.build, city: o.city, folk: o.folk, veg: o.veg, w: 44, front: [[0, 15], [-12, 34], [12, 34], [0, 50]] }); if (o.biome) k.biome = o.biome; if (o.mary !== false) k.at(-12, 0, 27, 0, () => { A.pedestal(k, 1.8, 2.2); k.at(0, 2.2, 0, 0, () => A.statue(k, 3, { pose: 'robe', color: 0xf4f2ec, mat: 'smooth', hat: 'hair' })); }); }
 export function forest(k: Kit, s: Spots, o: { water?: boolean; plant?: Plant; under?: Plant; tower?: number; boats?: number; folk?: Folk; biome?: Biome; color?: number; n?: number; center?: Fn } = {}) {

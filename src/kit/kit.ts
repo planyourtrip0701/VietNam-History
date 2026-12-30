@@ -138,7 +138,7 @@ export class Kit {
     const e = m.elements, r = lin((color >> 16) & 255), g = lin((color >> 8) & 255), l = lin(color & 255), s = [w / 2, h / 2, d / 2], L = [0, 4, 8].map((c) => Math.hypot(e[c], e[c + 1], e[c + 2]));
     for (const [ax, sg, v] of BOX) {
       const c = ax * 4, q = sg / (L[ax] || 1), nx = e[c] * q, ny = e[c + 1] * q, nz = e[c + 2] * q;
-      for (let i = 0; i < 18; i += 3) { const x = v[i] * s[0], y = v[i + 1] * s[1], z = v[i + 2] * s[2]; b.pos.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); b.nor.push(nx, ny, nz); if (ax === 0) b.uv.push(z * L[2], y * L[1]); else if (ax === 1) b.uv.push(x * L[0], z * L[2]); else b.uv.push(x * L[0], y * L[1]); b.col.push(r, g, l); }
+      for (let i = 0; i < 18; i += 3) { const x = v[i] * s[0], y = v[i + 1] * s[1], z = v[i + 2] * s[2]; b.pos.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); b.nor.push(nx, ny, nz); const iu = ax === 0 ? 2 : 0, iv = ax === 1 ? 2 : 1, P = [x * L[0], y * L[1], z * L[2]], doc = mat === 'wood' && s[iv] * L[iv] > s[iu] * L[iu]; b.uv.push(P[doc ? iv : iu], P[doc ? iu : iv]); b.col.push(r, g, l); }
     }
   }
   add(mat: Mat, color: number, g: THREE.BufferGeometry, local?: THREE.Matrix4) {
@@ -154,6 +154,9 @@ export class Kit {
     // đổi sRGB → linear cho vertex color
     const lin = (c: number) => (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     const lr = lin(cr), lg = lin(cg), lb = lin(cb);
+    // ảnh vân gỗ chạy theo U: thớ phải theo chiều dài nhất của cấu kiện (cột dựng đứng, xà nằm ngang)
+    const go = mat === 'wood' && !keepUv; let dx = 0, dy = 0, dz = 0; if (go) { g.computeBoundingBox(); const q = g.boundingBox!; dx = (q.max.x - q.min.x) * sx; dy = (q.max.y - q.min.y) * sy; dz = (q.max.z - q.min.z) * sz; }
+    const uv = (a: number, c: number, la: number, lc: number) => { if (go && lc > la) b.uv.push(c, a); else b.uv.push(a, c); };
     for (let i = 0; i < p.count; i++) {
       const k = flip ? i - (i % 3) + (2 - (i % 3)) : i;
       const x = p.getX(k), y = p.getY(k), z = p.getZ(k), nx = n.getX(k), ny = n.getY(k), nz = n.getZ(k);
@@ -164,9 +167,9 @@ export class Kit {
         // chiếu theo trục trội của tam giác để texture giữ đúng tỉ lệ mét
         const t = k - (k % 3);
         const ax = Math.abs(n.getX(t) + n.getX(t + 1) + n.getX(t + 2)), ay = Math.abs(n.getY(t) + n.getY(t + 1) + n.getY(t + 2)), az = Math.abs(n.getZ(t) + n.getZ(t + 1) + n.getZ(t + 2));
-        if (ay > ax && ay > az) b.uv.push(x * sx, z * sz);
-        else if (ax > az) b.uv.push(z * sz, y * sy);
-        else b.uv.push(x * sx, y * sy);
+        if (ay > ax && ay > az) uv(x * sx, z * sz, dx, dz);
+        else if (ax > az) uv(z * sz, y * sy, dz, dy);
+        else uv(x * sx, y * sy, dx, dy);
       }
       if (vc) b.col.push(lr * vc.getX(k), lg * vc.getY(k), lb * vc.getZ(k)); else b.col.push(lr, lg, lb);
     }
