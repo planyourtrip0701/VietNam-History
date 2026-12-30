@@ -137,7 +137,14 @@ Cạnh của các khối được vát và sờn ngay trong shader (`boCanh`, `s
 
 Đã tìm ảnh chụp thật cho cả 371 nơi rồi so cạnh nhau với cảnh dựng; chỗ lệch rõ thì dựng lại. Trên một trăm nơi không tìm được ảnh dùng được (không có ảnh, hoặc ảnh chụp thứ khác), nên các nơi đó vẫn chỉ dựa vào tư liệu chữ. Ảnh chỉ dùng để đối chiếu, không nằm trong kho mã.
 
-Một phần nhóm không có ảnh đã được chỉnh theo mô tả kiến trúc trong báo và trang di tích: đền Cuông, Trần Thương, Đền Đô, Lam Kinh, Mê Linh, Hát Môn, đình Chèm, Mao Điền, Nguyễn Du, Phù Đổng, Mai Hắc Đế, Nguyễn Xí, đình So, mũi Sa Vĩ, Bạch Đằng Giang, thành Vinh, thành Xương Giang, nhà tù Sơn La, chùa Cổ Lễ. Tư liệu cho biết có hạng mục gì, số tầng, chất liệu và đôi khi kích thước; vị trí chính xác, tỉ lệ và màu vôi vẫn là ước lượng. Ruộng lúa thêm quanh các đền ở đồng bằng cũng là ước lượng. Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
+Một phần nhóm không có ảnh đã được chỉnh theo mô tả kiến trúc trong báo và trang di tích: đền Cuông, Trần Thương, Đền Đô, Lam Kinh, Mê Linh, Hát Môn, đình Chèm, Mao Điền, Nguyễn Du, Phù Đổng, Mai Hắc Đế, Nguyễn Xí, đình So, mũi Sa Vĩ, Bạch Đằng Giang, thành Vinh, thành Xương Giang, nhà tù Sơn La, chùa Cổ Lễ. Tư liệu cho biết có hạng mục gì, số tầng, chất liệu và đôi khi kích thước; vị trí chính xác, tỉ lệ và màu vôi vẫn là ước lượng. Ruộng lúa thêm quanh các đền ở đồng bằng cũng là ước lượng.
+
+Đợt tư liệu thứ hai có số đo rõ hơn nên dựng lại được thêm:
+
+- Theo số đo hoặc bố cục trong tư liệu: tháp Vĩnh Hưng, bảo tàng Văn hóa các dân tộc (Thái Nguyên), phù điêu Him Lam, khu tưởng niệm Vương triều Mạc, Truông Bồn, bến K15, cầu Hàm Rồng, đền Bà Triệu, đền Đa Hòa, cây dã hương Tiên Lục.
+- Chỉ biết có hạng mục, hình dáng là ước lượng: đài hoa hữu nghị Việt – Lào, hình khắc trên sáu trụ và hai nhóm tượng Truông Bồn, từng nhân vật trên phù điêu Him Lam, mô hình tàu ở bến K15, mái và màu sơn bảo tàng Thái Nguyên.
+
+Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
 
 ## Hiệu năng
 

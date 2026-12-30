@@ -391,3 +391,9 @@ export function dienGio(k: Kit, s: S) {
   A.boat(k, 'sampan', -20, 30, 40); A.boat(k, 'fishing', 24, 90, 80); X.cay(k, [['mangrove', 130], ['reed', 80], ['palm', 24], ['melaleuca', 20]], 24, 124); P.people(k, 'nam', [[5, -16], [2, 40], [-6, -10]]); dat(k, s, [[0, 30, 1.5], [62, 54, 1.5], [6, -20]]);
 }
 export { nhaBe, beCa, cauCang, vinhKarst, tauVinh };
+/** Cầu Hàm Rồng: hai nhịp dàn thép trên một trụ giữa, rộng 17 m; đường sắt nằm trong dàn, đường bộ hai bên. */
+export function hamRong(k: Kit) {
+  A.deck(k, 17, 96, 3, 0, { mat: 'stone', color: 0x7a7872, rail: 0x5a6a5a, railMat: 'metal', piers: 1, pierC: 0xb8b2a4 }); for (const z of [-23, 23]) k.at(0, 0, z, 0, () => A.truss(k, 7, 45, 8, 3, 0x5a6f62, 0)); k.slab('stone', 0xb0aa9c, [[-8.6, -6], [8.6, -6], [9, 1.6], [9.4, 2.4], [-9.4, 2.4], [-9, 1.6]], 5, 0, 0, 0); for (const e of [-1, 1]) k.cyl('stone', 0xb0aa9c, 2.5, 2.5, 7.4, e * 8.4, -6, 0, 24);
+  for (const e of [-1, 1]) { k.box('metal', 0x8a7a6c, 0.08, 0.16, 96, e * 0.5, 3.12, 0); for (let i = 0; i < 13; i++) { const z = -46 + i * 7.66; k.beam('metal', 0x5a6f62, [e * 3.5, 1.2, z], [e * 8.4, 2.7, z], 0.24); } k.box('metal', 0x5a6f62, 0.24, 0.6, 96, e * 3.5, 2.2, 0); k.box('metal', 0x5a6f62, 0.2, 0.4, 96, e * 8.3, 2.4, 0); k.box('stone', 0xb0aca0, 1.3, 0.14, 96, e * 7.6, 3, 0); }
+  k.fine(() => { for (let i = 0; i < 128; i++) k.box('wood', 0x4e3c2c, 1.9, 0.12, 0.24, 0, 3.02, -47.6 + i * 0.75); });
+}
