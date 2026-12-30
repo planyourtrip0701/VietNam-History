@@ -16,7 +16,8 @@ export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud'
 export type Theme = 'den' | 'lang' | 'pho' | 'bien' | 'nui' | 'lich-su' | 'khong';
 export type DynKind = 'bob' | 'spin' | 'sail';
 
-export interface Bucket { pos: number[]; nor: number[]; uv: number[]; col: number[] }
+export interface Bucket { pos: number[]; nor: number[]; uv: number[]; col: number[]; /** Mỗi tam giác 4 số: chiều cao tới từng cạnh gãy (`XA` nếu cạnh nằm trong mặt phẳng) và độ dày cho phép vát. */ gay: number[] }
+export const XA = 6e4;
 export interface Box { x: number; z: number; hw: number; hd: number; c: number; s: number; y0: number; y1: number }
 export interface Floor { x: number; z: number; hw: number; hd: number; c: number; s: number; y0: number; y1: number }
 /** Gian trong nhà đi vào được: khung hộp để biết nhân vật đang ở trong, và điểm đứng thử của kiểm thử. */
@@ -54,6 +55,16 @@ const lin = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 :
 /** Sáu mặt hộp đơn vị [trục, dấu, 6 đỉnh], lấy đúng thứ tự đỉnh của BoxGeometry. */
 const BOX: [number, number, number[]][] = (() => { const g = new THREE.BoxGeometry(2, 2, 2).toNonIndexed(), p = [...g.getAttribute('position').array], n = g.getAttribute('normal'); return Array.from({ length: 6 }, (_, i) => { const a = [n.getX(i * 6), n.getY(i * 6), n.getZ(i * 6)], x = a.findIndex((v) => Math.abs(v) > 0.5); return [x, a[x], p.slice(i * 18, i * 18 + 18)]; }); })();
 const TRONG: { boxes: Box[]; posts: { x: number; z: number; r: number; y0: number; y1: number }[]; floors: Floor[] } = { boxes: [], posts: [], floors: [] };
+const vP = Array.from({ length: 3 }, () => new THREE.Vector3()), vN = new THREE.Vector3(), vA = new THREE.Vector3(), vB = new THREE.Vector3();
+/** Tìm cạnh gãy lồi (góc giữa hai mặt trên ~37°) của lưới bất kỳ, ghi chiều cao thật tới từng cạnh cho mỗi tam giác. */
+function canhGay(p: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, m: THREE.Matrix4, flip: boolean, out: number[]) {
+  const n = p.count / 3, id = new Map<number, number>(), V: number[] = [], P: number[] = [], N: number[] = [], C: number[] = [], H: number[] = [], E = new Map<number, number[]>(); let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; const sc = [0, 1, 2].map((i) => vA.setFromMatrixColumn(m, i).length());
+  for (let i = 0; i < p.count; i++) { const k = flip ? i - (i % 3) + (2 - (i % 3)) : i, x = p.getX(k), y = p.getY(k), z = p.getZ(k); lo = [Math.min(lo[0], x), Math.min(lo[1], y), Math.min(lo[2], z)]; hi = [Math.max(hi[0], x), Math.max(hi[1], y), Math.max(hi[2], z)]; const q = Math.round(x * 2000) * 73856093 + Math.round(y * 2000) * 19349663 + Math.round(z * 2000) * 83492791; let v = id.get(q); if (v === undefined) id.set(q, (v = id.size)); V.push(v); vA.set(x, y, z).applyMatrix4(m); P.push(vA.x, vA.y, vA.z); }
+  for (let t = 0; t < n; t++) { for (let j = 0; j < 3; j++) vP[j].fromArray(P, (t * 3 + j) * 3); vN.crossVectors(vA.subVectors(vP[1], vP[0]), vB.subVectors(vP[2], vP[0])); const S = vN.length(); vN.multiplyScalar(1 / (S || 1)); N.push(vN.x, vN.y, vN.z); for (let a = 0; a < 3; a++) C.push((vP[0].getComponent(a) + vP[1].getComponent(a) + vP[2].getComponent(a)) / 3);
+    for (let j = 0; j < 3; j++) { const a = (j + 1) % 3, c = (j + 2) % 3, L = vP[a].distanceTo(vP[c]); H.push(L > 1e-6 ? S / L : XA); const u = V[t * 3 + a], w = V[t * 3 + c], key = u < w ? u * 65536 + w : w * 65536 + u, l = E.get(key); if (l) l.push(t); else E.set(key, [t]); } }
+  const day = Math.min(...[0, 1, 2].map((i) => (hi[i] - lo[i]) * sc[i])) * 0.2;
+  for (let t = 0; t < n; t++) { for (let j = 0; j < 3; j++) { const u = V[t * 3 + ((j + 1) % 3)], w = V[t * 3 + ((j + 2) % 3)], l = E.get(u < w ? u * 65536 + w : w * 65536 + u)!; let g = false; for (const o of l) if (o !== t && N[t * 3] * N[o * 3] + N[t * 3 + 1] * N[o * 3 + 1] + N[t * 3 + 2] * N[o * 3 + 2] < 0.8 && (C[o * 3] - C[t * 3]) * N[t * 3] + (C[o * 3 + 1] - C[t * 3 + 1]) * N[t * 3 + 1] + (C[o * 3 + 2] - C[t * 3 + 2]) * N[t * 3 + 2] < 0) g = true; out.push(g ? Math.min(H[t * 3 + j], XA) : XA); } out.push(day); }
+}
 export class Kit {
   readonly id: string;
   readonly rand: Rng;
@@ -62,6 +73,8 @@ export class Kit {
   near = new Map<string, { mat: Mat; x: number; z: number; /** Nửa cạnh ô và phần tầm nhìn được dùng. */ half: number; k: number; b: Bucket }>(); private isFine = false; private isIn = 0;
   /** Tắt khi chỉ cần kiểm tra va chạm, đường đi. */
   static detail = true;
+  /** Ghi thông tin cạnh gãy để shader bo và làm mòn mép khối (chỉ mức Cao). */
+  static vat = false;
   figures: Figure[] = []; theme: Theme | null = null;
   boxes: Box[] = []; posts: { x: number; z: number; r: number; y0: number; y1: number }[] = [];
   floors: Floor[] = []; rooms: Room[] = []; spots: Spot[] = []; signs: Sign[] = []; flags: Flag[] = [];
@@ -128,20 +141,25 @@ export class Kit {
     let b: Bucket | undefined;
     if (this.isFine) {
       const e = this.m.elements, S = this.isIn ? 12 : 32, cx = Math.floor(e[12] / S), cz = Math.floor(e[14] / S), key = `${mat}|${cx}|${cz}${this.isIn ? '|' + this.isIn : ''}`; let q = this.near.get(key);
-      if (!q) this.near.set(key, (q = { mat, x: (cx + 0.5) * S, z: (cz + 0.5) * S, half: S / 2, k: this.isIn || 1, b: { pos: [], nor: [], uv: [], col: [] } })); b = q.b;
-    } else { b = this.buckets.get(mat); if (!b) this.buckets.set(mat, (b = { pos: [], nor: [], uv: [], col: [] })); }
+      if (!q) this.near.set(key, (q = { mat, x: (cx + 0.5) * S, z: (cz + 0.5) * S, half: S / 2, k: this.isIn || 1, b: { pos: [], nor: [], uv: [], col: [], gay: [] } })); b = q.b;
+    } else { b = this.buckets.get(mat); if (!b) this.buckets.set(mat, (b = { pos: [], nor: [], uv: [], col: [], gay: [] })); }
     return b;
   }
   /** Hộp là hình dùng nhiều nhất: ghi thẳng 36 đỉnh, khỏi dựng BufferGeometry; kết quả trùng với `add(BoxGeometry)`. */
   private addBox(mat: Mat, color: number, w: number, h: number, d: number, local: THREE.Matrix4) {
     const b = this.bucket(mat), m = _m.multiplyMatrices(this.m, local); if (m.determinant() < 0) { this.add(mat, color, new THREE.BoxGeometry(w, h, d), local); return; }
     const e = m.elements, r = lin((color >> 16) & 255), g = lin((color >> 8) & 255), l = lin(color & 255), s = [w / 2, h / 2, d / 2], L = [0, 4, 8].map((c) => Math.hypot(e[c], e[c + 1], e[c + 2]));
+    const T = [L[0] * w, L[1] * h, L[2] * d], day = Math.min(...T) * 0.2;
     for (const [ax, sg, v] of BOX) {
+      if (Kit.vat) for (const o of [0, 9]) { // cạnh chéo của mặt chữ nhật là cạnh dài nhất: không phải cạnh gãy
+        const P = [0, 3, 6].map((i) => [v[o + i] * T[0], v[o + i + 1] * T[1], v[o + i + 2] * T[2]]), l = [0, 1, 2].map((i) => { const a = P[(i + 1) % 3], c = P[(i + 2) % 3]; return Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) / 2; }), x = l[0] > l[1] && l[0] > l[2] ? 0 : l[1] > l[2] ? 1 : 2, y = (x + 1) % 3, z = (x + 2) % 3, k = [XA, XA, XA];
+        k[y] = l[z]; k[z] = l[y]; b.gay.push(k[0], k[1], k[2], day);
+      }
       const c = ax * 4, q = sg / (L[ax] || 1), nx = e[c] * q, ny = e[c + 1] * q, nz = e[c + 2] * q;
       for (let i = 0; i < 18; i += 3) { const x = v[i] * s[0], y = v[i + 1] * s[1], z = v[i + 2] * s[2]; b.pos.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); b.nor.push(nx, ny, nz); const iu = ax === 0 ? 2 : 0, iv = ax === 1 ? 2 : 1, P = [x * L[0], y * L[1], z * L[2]], doc = mat === 'wood' && s[iv] * L[iv] > s[iu] * L[iu]; b.uv.push(P[doc ? iv : iu], P[doc ? iu : iv]); b.col.push(r, g, l); }
     }
   }
-  add(mat: Mat, color: number, g: THREE.BufferGeometry, local?: THREE.Matrix4) {
+  add(mat: Mat, color: number, g: THREE.BufferGeometry, local?: THREE.Matrix4, gay = false) {
     const src = g.index ? g.toNonIndexed() : g;
     const b = this.bucket(mat);
     const m = local ? _m.multiplyMatrices(this.m, local) : _m.copy(this.m);
@@ -157,6 +175,7 @@ export class Kit {
     // ảnh vân gỗ chạy theo U: thớ phải theo chiều dài nhất của cấu kiện (cột dựng đứng, xà nằm ngang)
     const go = mat === 'wood' && !keepUv; let dx = 0, dy = 0, dz = 0; if (go) { g.computeBoundingBox(); const q = g.boundingBox!; dx = (q.max.x - q.min.x) * sx; dy = (q.max.y - q.min.y) * sy; dz = (q.max.z - q.min.z) * sz; }
     const uv = (a: number, c: number, la: number, lc: number) => { if (go && lc > la) b.uv.push(c, a); else b.uv.push(a, c); };
+    if (Kit.vat) { if (gay) canhGay(p, m, flip, b.gay); else for (let i = 0; i < p.count; i += 3) b.gay.push(XA, XA, XA, 0); }
     for (let i = 0; i < p.count; i++) {
       const k = flip ? i - (i % 3) + (2 - (i % 3)) : i;
       const x = p.getX(k), y = p.getY(k), z = p.getZ(k), nx = n.getX(k), ny = n.getY(k), nz = n.getZ(k);
@@ -197,8 +216,8 @@ export class Kit {
   }
   cyl(mat: Mat, color: number, rt: number, rb: number, h: number, x = 0, y = 0, z = 0, seg = 14, o?: PartOpt) {
     const g = new THREE.CylinderGeometry(rt, rb, h, seg, 1);
-    if (seg <= 8) { const f = g.toNonIndexed(); f.computeVertexNormals(); this.add(mat, color, f, this.local(x, y + h / 2, z, o)); }
-    else this.add(mat, color, g, this.local(x, y + h / 2, z, o));
+    if (seg <= 8) { const f = g.toNonIndexed(); f.computeVertexNormals(); this.add(mat, color, f, this.local(x, y + h / 2, z, o), rb > 0.03); }
+    else this.add(mat, color, g, this.local(x, y + h / 2, z, o), rb > 0.03);
     if (o?.solid) this.post(x, z, Math.max(rt, rb), h, y);
   }
   ball(mat: Mat, color: number, r: number, x = 0, y = 0, z = 0, sy = 1, seg = 14) {
@@ -217,7 +236,7 @@ export class Kit {
     const s = new THREE.Shape(pts.map((p) => new THREE.Vector2(...p)));
     for (const h of holes) s.holes.push(new THREE.Path(h.map((p) => new THREE.Vector2(...p))));
     const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); g.translate(0, 0, -depth / 2);
-    this.add(mat, color, g, this.local(x, y, z, o));
+    this.add(mat, color, g, this.local(x, y, z, o), true);
   }
   /** Lưới tham số (u, v ∈ [0,1]) → điểm. */
   sheet(mat: Mat, color: number, nu: number, nv: number, f: (u: number, v: number) => V3, uvScale: [number, number] = [1, 1], tint?: (p: V3, ny: number) => V3) {

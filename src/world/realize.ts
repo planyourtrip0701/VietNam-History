@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fbm, rng, smooth } from '../core/random.ts';
 import type { Biome, Bucket, Kit, Mat, Pave } from '../kit/kit.ts';
+import { XA } from '../kit/kit.ts';
 import { canvasTex, flagTex, signTex } from './textures.ts';
 import { isHd, LAYER, LGAIN, LSIZE, NOISE2, ground as GR, packedNormal, tex } from './pbr.ts';
 import { facade } from './facade.ts';
@@ -85,6 +86,22 @@ const BONG = () => { const t = canvasTex('gachbong', 1024, (c, s, r) => {
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 /** 1 khi người xem đứng trong phòng: tường, trần trong nhà không dính vệt mưa nắng. */
 export const TRONG = { value: 0 };
+/** Bán kính bo mép (m), độ sứt và độ đổi màu ở mép theo vật liệu. */
+const VAT: Partial<Record<Mat, [number, number, number]>> = { stone: [0.022, 1, 1.28], plaster: [0.014, 0.8, 0.9], brick: [0.014, 1, 1.12], cham: [0.016, 1.2, 1.15], wood: [0.009, 0.35, 1.3], tile: [0.01, 0.5, 1.12], smooth: [0.008, 0, 1.06], gold: [0.006, 0, 1.12], metal: [0.005, 0, 1.2], glass: [0.004, 0, 1.1] };
+/** Bo tròn, sứt mòn mép khối ngay trong shader: bẻ pháp tuyến ở dải sát cạnh gãy, không thêm tam giác. Ở xa, dải được nới tới một điểm ảnh rồi giảm lực nên không nhấp nháy. */
+function boCanh(q: THREE.MeshStandardMaterial, m: Mat) {
+  const [R, sut, mau] = VAT[m]!, old = q.onBeforeCompile; q.onBeforeCompile = (s, r) => { old.call(q, s, r); const wp = s.vertexShader.includes('vWp=');
+    s.vertexShader = `attribute vec4 gay;varying vec4 vGay;${wp ? '' : 'varying vec3 vWp;'}\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vGay=gay;${wp ? '' : 'vWp=(modelMatrix*vec4(position,1.)).xyz;'}`);
+    s.fragmentShader = `varying vec4 vGay;${wp ? '' : 'varying vec3 vWp;' + NOISE2}\n` + s.fragmentShader.replace('#include <color_fragment>', `
+ vec3 gT=vec3(0.);float gR=min(${R.toFixed(4)},-vGay.w);
+ if(gR>.0004){vec3 gd=vGay.xyz,gw=fwidth(gd);gw=mix(gw,vec3(1.),step(vec3(3e4),gd));
+  ${sut ? `float gn=ns(vec2(vWp.x+vWp.z*.7,vWp.y+vWp.z*.6)*38.)*.6+ns(vec2(vWp.x-vWp.z,vWp.y*1.3-vWp.x*.4)*11.)*.7;gd-=gR*${sut.toFixed(2)}*max(0.,gn-.55)*2.2;` : ''}
+  vec3 re=max(vec3(gR),gw*1.3);gT=clamp(1.-gd/re,0.,1.)*min(vec3(1.),gR*1.6/re)*step(gd,vec3(3e4));}
+ float gE=max(gT.x,max(gT.y,gT.z));diffuseColor.rgb*=mix(1.,${mau.toFixed(2)},gE*gE);\n#include <color_fragment>`)
+      .replace('#include <clearcoat_normal_fragment_begin>', ` if(gE>.001){vec3 gx=dFdx(vViewPosition),gy=dFdy(vViewPosition),gN=normalize(cross(gx,gy)),g1=cross(gy,gN),g2=cross(gN,gx);float gD=dot(gx,g1);gD=sign(gD)*max(abs(gD),1e-9);
+  for(int i=0;i<3;i++)if(gT[i]>0.){vec3 gg=(g1*dFdx(vGay[i])+g2*dFdy(vGay[i]))/gD;normal+=gg*(-gT[i]*.95/max(length(gg),1e-5));}normal=normalize(normal);}\n#include <clearcoat_normal_fragment_begin>`); };
+  q.customProgramCacheKey = () => 'vat-' + m;
+}
 export function material(m: Mat): THREE.MeshStandardMaterial {
   let q = mats.get(m); if (q) return q;
   if (m === 'glow') q = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.6 });
@@ -119,6 +136,7 @@ ${m === 'plaster' ? ' /* vữa quét vôi: mặt mịn, chỉ còn nửa độ g
   }
   if (m === 'glow') q.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;'); };
   if (m === 'rock' || m === 'smooth' || m === 'glass') q.side = THREE.DoubleSide;
+  if (isHd() && VAT[m]) boCanh(q, m);
   mats.set(m, q); return q;
 }
 /** Nén pháp tuyến, màu thành số nguyên để cảnh nhiều chi tiết vẫn nhẹ bộ nhớ. */
@@ -131,7 +149,7 @@ export function nearCells(kit: Kit, group: THREE.Group) {
 }
 export function buckets(b: Map<Mat, Bucket>): THREE.Group {
   const g = new THREE.Group();
-  for (const [m, q] of b) { if (!q.pos.length) continue; const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(q.pos, 3)); e.setAttribute('normal', new THREE.BufferAttribute(pack(q.nor, Int8Array, 127, 4), 4, true)); e.setAttribute('uv', new THREE.Float32BufferAttribute(q.uv, 2)); e.setAttribute('color', new THREE.BufferAttribute(pack(q.col, Uint16Array, 65535, 4), 4, true)); q.pos = []; q.nor = []; q.uv = []; q.col = []; const o = new THREE.Mesh(e, material(m)); o.castShadow = m !== 'glow'; o.receiveShadow = m !== 'glow'; g.add(o); }
+  for (const [m, q] of b) { if (!q.pos.length) continue; const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(q.pos, 3)); e.setAttribute('normal', new THREE.BufferAttribute(pack(q.nor, Int8Array, 127, 4), 4, true)); e.setAttribute('uv', new THREE.Float32BufferAttribute(q.uv, 2)); e.setAttribute('color', new THREE.BufferAttribute(pack(q.col, Uint16Array, 65535, 4), 4, true)); if (q.gay.length) { const n = q.gay.length / 4, a = new Uint16Array(n * 12), H = THREE.DataUtils.toHalfFloat; for (let t = 0; t < n; t++) for (let j = 0; j < 3; j++) { const o = t * 12 + j * 4; for (let i = 0; i < 3; i++) { const v = q.gay[t * 4 + i]; a[o + i] = i === j || v >= XA ? H(Math.min(v, XA)) : 0; } a[o + 3] = H(-q.gay[t * 4 + 3]); } e.setAttribute('gay', new THREE.Float16BufferAttribute(a, 4)); } q.gay = []; q.pos = []; q.nor = []; q.uv = []; q.col = []; const o = new THREE.Mesh(e, material(m)); o.castShadow = m !== 'glow'; o.receiveShadow = m !== 'glow'; g.add(o); }
   return g;
 }
 

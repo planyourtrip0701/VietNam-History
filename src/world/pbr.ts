@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Kit } from '../kit/kit.ts';
 
 /** Vật liệu quét thật (Poly Haven, CC0) đóng gói bởi scripts/build_textures.py. */
 let base = 'data/tex/', hd = false; const loader = new THREE.TextureLoader(), cache = new Map<string, THREE.Texture>();
@@ -17,7 +18,7 @@ export interface TreeData { H: number; cell: number; P: number[]; N: number[]; U
 export const trees: Partial<Record<'co' | 'cong' | 'phuong', TreeData>> = {};
 const img = (u: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(u)); i.src = u; });
 export async function loadPbr(url: string, net = false) {
-  base = url; hd = net; const strip = async (f: string, srgb: boolean) => {
+  base = url; hd = net; Kit.vat = net; const strip = async (f: string, srgb: boolean) => {
     const i = await img(url + (hd ? 'hd/' : '') + f), s = i.width, cv = document.createElement('canvas'); cv.width = s; cv.height = s; const c = cv.getContext('2d', { willReadFrequently: true })!, a = new Uint8Array(s * s * 4 * NL);
     for (let k = 0; k < NL; k++) { c.drawImage(i, 0, -k * s); a.set(c.getImageData(0, 0, s, s).data, k * s * s * 4); }
     const t = new THREE.DataArrayTexture(a, s, s, NL); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = hd ? 16 : 8; t.needsUpdate = true;
