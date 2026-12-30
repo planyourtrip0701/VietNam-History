@@ -47,9 +47,9 @@ export const flagTex = (kind: string) => canvasTex('flag-' + kind, 256, (c, s) =
   else if (kind === 'buddha') { ['#2456a8', '#f3c623', '#d5302a', '#ffffff', '#ee7f22'].forEach((x, i) => { c.fillStyle = x; c.fillRect((i * s) / 6, 0, s / 6 + 1, s); c.fillRect((5 * s) / 6, (i * s) / 5, s / 6, s / 5 + 1); }); }
   else ['#2f8f5b', '#e23a2e', '#f2c53d', '#2d6cb5', '#d8232a'].forEach((x, i) => { c.fillStyle = x; const p = (i * s) / 10; c.fillRect(p, p, s - 2 * p, s - 2 * p); });
 });
-export function signTex(text: string, w: number, h: number, bg: string, fg: string, vertical: boolean) {
+export function signTex(text: string, w: number, h: number, bg: string, fg: string, vertical: boolean, tron = false) {
   const cv = document.createElement('canvas'), W = 512, H = Math.max(64, Math.min(1024, Math.round((512 * h) / w))); cv.width = W; cv.height = H;
-  const c = cv.getContext('2d')!; c.fillStyle = bg; c.fillRect(0, 0, W, H); c.strokeStyle = fg; c.lineWidth = Math.min(W, H) * 0.035; const p = Math.min(W, H) * 0.06; c.strokeRect(p, p, W - 2 * p, H - 2 * p);
+  const c = cv.getContext('2d')!; c.fillStyle = bg; c.fillRect(0, 0, W, H); c.strokeStyle = fg; c.lineWidth = Math.min(W, H) * 0.035; const p = Math.min(W, H) * 0.06; if (!tron) c.strokeRect(p, p, W - 2 * p, H - 2 * p);
   c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
   const lines = vertical ? text.split(' ') : text.split('\n'); let f = (H * 0.72) / lines.length;
   const font = (q: number) => `700 ${q}px "Phudu Variable", Phudu, "Be Vietnam Pro", sans-serif`;

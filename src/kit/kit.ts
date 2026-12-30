@@ -23,7 +23,7 @@ export interface Floor { x: number; z: number; hw: number; hd: number; c: number
 /** Gian trong nhà đi vào được: khung hộp để biết nhân vật đang ở trong, và điểm đứng thử của kiểm thử. */
 export interface Room { x: number; z: number; hw: number; hd: number; c: number; s: number; y0: number; y1: number; name: string; tx: number; tz: number }
 export interface Spot { x: number; y: number; z: number; name: string; text: string; auto?: 0 | 1 | 2 }
-export interface Sign { text: string; w: number; h: number; m: THREE.Matrix4; bg: string; fg: string; vertical: boolean }
+export interface Sign { text: string; w: number; h: number; m: THREE.Matrix4; bg: string; fg: string; vertical: boolean; tron: boolean }
 export interface Flag { m: THREE.Matrix4; w: number; kind: 'vn' | 'fest' | 'buddha' }
 export interface PlantI { kind: Plant; x: number; y: number; z: number; s: number; r: number; tint: number }
 /** Bản quét thật đặt trong cảnh; w, d là kích thước chiếm chỗ (m) để cây và nhà không mọc đè lên. */
@@ -429,8 +429,8 @@ export class Kit {
     const S = this.start, hit = (p: { x: number; z: number }) => Math.hypot(S.x - p.x, S.z - p.z) < 6.5 || this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6) || (!!this.hang && !this.hang.giu.has(p) && (this.hang.at(p.x, p.z).o < 1 || this.quangLoi(p.x, p.z))) || this.rooms.some((r) => { const dx = p.x - r.x, dz = p.z - r.z; return Math.abs(dx * r.c - dz * r.s) < r.hw + 1.6 && Math.abs(dx * r.s + dz * r.c) < r.hd + 1.6; }), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }
     return this;
   }
-  sign(text: string, w: number, h: number, x: number, y: number, z: number, o: { r?: number; bg?: string; fg?: string; vertical?: boolean } = {}) {
-    this.signs.push({ text, w, h, m: this.m.clone().multiply(this.local(x, y, z, { ry: o.r ?? 0 })), bg: o.bg ?? '#8c1f14', fg: o.fg ?? '#ffd86b', vertical: !!o.vertical });
+  sign(text: string, w: number, h: number, x: number, y: number, z: number, o: { r?: number; bg?: string; fg?: string; vertical?: boolean; /** Chữ gắn thẳng lên tường, không viền bảng. */ tron?: boolean } = {}) {
+    this.signs.push({ text, w, h, m: this.m.clone().multiply(this.local(x, y, z, { ry: o.r ?? 0 })), bg: o.bg ?? '#8c1f14', fg: o.fg ?? '#ffd86b', vertical: !!o.vertical, tron: !!o.tron });
   }
   flag(x: number, y: number, z: number, w = 2.4, kind: Flag['kind'] = 'vn') { this.flags.push({ m: this.m.clone().multiply(this.local(x, y, z)), w, kind }); }
   lamp(x: number, y: number, z: number, color = 0xffb054, power = 1, night = false) { const p = this.world(x, y, z); this.lamps.push({ x: p[0], y: p[1], z: p[2], color, power, night }); }

@@ -25,7 +25,7 @@ export function khueVanCac(k: Kit) {
 }
 /** Liên Hoa Đài: trụ đá 1,2 m, tám dầm cong đỡ sàn vuông, gỗ sẫm, mái ngói nâu; cầu thang là khối xây đặc nối vào bờ. */
 export function motCot(k: Kit) {
-  const go = 0x4a3022, go2 = 0x5c3c2a, voi = 0xb9b5a8, ngoi = 0x83483a, F = 3.68; k.cyl('stone', 0xb4b0a4, 0.6, 0.62, 5.4, 0, -2, 0, 22); k.post(0, 0, 0.7, 4);
+  const go = 0x35261e, go2 = 0x45332a, voi = 0xd2cfc4, ngoi = 0x74493a, F = 3.68; k.cyl('stone', 0xb4b0a4, 0.6, 0.62, 5.4, 0, -2, 0, 22); k.post(0, 0, 0.7, 4);
   for (let i = 0; i < 8; i++) k.at(0, 0, 0, i * 45, () => { const q = i % 2 ? 1.36 : 1; k.tube('wood', go, [[0, 1.25, 0.5], [0, 1.4, 0.95 * q], [0, 1.95, 1.5 * q], [0, 2.8, 1.78 * q], [0, 3.34, 1.84 * q]], 0.13, 8); k.box('wood', go, 0.24, 0.26, 1.5 * q, 0, 2.1, 0.5 + 0.55 * q); k.box('wood', go, 0.22, 0.24, 1.9 * q, 0, 3.1, 0.95 * q); });
   for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { k.box('wood', go2, 4.5, 0.26, 0.2, 0, 3.34, 2.12); k.box('wood', go, 3.8, 0.2, 0.18, 0, 3.0, 1.84); }); k.box('wood', go2, 4.4, 0.12, 4.4, 0, F - 0.12, 0); k.floor(4.4, 4.4, F);
   k.at(0, F, 0, 0, () => {
@@ -55,19 +55,25 @@ export function thapRua(k: Kit) {
   k.at(0, 8.3, 0, 0, () => { roof(k, 3.9, 2.9, 0.6, { color: 0x8b8272, lift: 0.5, orn: 'plain', ridge: 0.7, ridgeColor: 0xb3a98e }); k.box('plaster', c, 1.5, 0.95, 1.5, 0, 0.35, 0); for (const r of [0, 90, 180, 270]) k.at(0, 0.45, 0, r, () => k.slab('stone', 0x2f2b24, A.archWin(0.6, 0.7), 0.05, 0, 0, 0.75)); k.at(0, 1.25, 0, 0, () => roof(k, 2.5, 2.5, 0.95, { color: 0x8b8272, lift: 0.5, orn: 'plain', ridge: 0.35, ridgeColor: 0xb3a98e })); }); A.star(k, 0, 10.75, 0, 0.26); k.solid(9.4, 7.2, 9);
 }
 export function theHuc(k: Kit, len = 30) { A.deck(k, 2.8, len, 1.1, 1.1, { color: 0xb8402a, rail: 0xd8321e, piers: 7, pierC: 0xb03020, railH: 0.95 }); }
+const hai2 = [-1, 1] as const;
+/** Lăng Bác: bệ đá granite xám giật cấp, sáu cột vuông mỗi mặt ở tầng trên, mái tam cấp loe; cửa vào ở chân bệ. */
 export function langBac(k: Kit) {
-  const g = 0xb5b1a8; k.box('stone', 0xc4c0b6, 44, 1.2, 44, 0, 0, 0); k.box('stone', 0xbab6ac, 38, 1.2, 38, 0, 1.2, 0); k.solid(44, 44, 1.15); k.solid(38, 38, 1.1, 0, 0, 1.2); k.solid(32, 32, 1.5, 0, 0, 2.4); k.box('smooth', g, 32, 1.6, 32, 0, 2.4, 0); k.stairs(12, 4, 16, 0, 0xc4c0b6, 'stone', 0, 2.2); k.floor(44, 44, 1.2); k.floor(38, 38, 2.4); k.floor(32, 32, 4);
-  for (const r of [0, 90, 180, 270]) k.at(0, 4, 0, r, () => N.vach(k, r % 180 ? 20.2 : 21, 8.6, 0.4, 'smooth', 0x9a958c, r ? [] : [{ x: 0, w: 4.2, h: 5.4 }], { z: 10.3, lot: [0xa39a90, -1] })); k.solid(31, 31, 2, 0, 0, 12.6); for (const r of [0, 90, 180, 270]) k.at(0, 4, 0, r, () => { for (let i = 0; i < 5; i++) k.solid(1.5, 1.5, 8, -12.5 + i * 6.25, 13.2); }); for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { for (let i = 0; i < 5; i++) k.box('smooth', g, 1.5, 8.6, 1.5, -12.5 + i * 6.25, 4, 13.2); }); k.box('smooth', g, 31, 2.6, 31, 0, 12.6, 0); k.box('smooth', 0xa8a49b, 27, 1, 27, 0, 15.2, 0); k.box('smooth', g, 24, 1.1, 24, 0, 16.2, 0); k.box('smooth', 0xa8a49b, 20, 0.7, 20, 0, 17.3, 0);
-  k.sign('CHỦ TỊCH HỒ-CHÍ-MINH', 17, 1.5, 0, 13.9, 15.55, { bg: '#b5b1a8', fg: '#6a1c18' }); for (const s of [-1, 1]) k.at(s * 2.1, 4, 10.3, s * 80, () => { k.box('wood', 0x3a2015, 2.05, 5.3, 0.14, -s * 1.02, 0.02, 0); k.fine(() => { for (let i = 0; i < 4; i++) D.frame(k, 'wood', 0x5a3422, 1.4, 1, -s * 1.02, 0.4 + i * 1.2, 0.08, 0.06, 0.05); }); });
-  k.fine(() => {
-    for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { // mạch đá granite, bậc tam cấp mái, gờ cột vuông
-      for (let i = 0; i < 5; i++) { const x = -12.5 + i * 6.25; for (const [y, w] of [[4, 1.9], [12.25, 1.9], [4.35, 1.7], [11.95, 1.7]]) k.box('stone', 0xc2beb5, w, 0.35, w, x, y, 13.2); for (let j = 1; j < 5; j++) k.box('stone', 0x5f5d58, 1.52, 0.025, 1.52, x, 4 + j * 1.72, 13.2); }
-      for (let i = 1; i < 12; i++) k.box('stone', 0x5f5d58, 0.03, 2.6, 0.03, -15.5 + i * 2.58, 12.6, 15.5); k.box('stone', 0x5f5d58, 31, 0.03, 0.03, 0, 13.7, 15.5); for (const [w, y] of [[31, 15], [27, 16], [24, 17.1], [20, 17.8]]) k.box('stone', 0xccc8be, w + 0.3, 0.2, 0.3, 0, y, w / 2);
-      for (let i = 1; i < 9; i++) if (r || Math.abs(-10.5 + i * 2.33) > 2.2) k.box('stone', 0x55534f, 0.03, 8.6, 0.03, -10.5 + i * 2.33, 4, 10.52); for (let j = 1; j < 6; j++) for (const e of r ? [0] : [-1, 1]) k.box('stone', 0x55534f, e ? 8.3 : 21, 0.03, 0.03, e * 6.35, 4 + j * 1.43, 10.52); for (let i = 1; i < 16; i++) { k.box('stone', 0x7d796f, 0.03, 1.2, 0.03, -22 + i * 2.75, 0, 22); k.box('stone', 0x7d796f, 0.03, 1.2, 0.03, -19 + i * 2.37, 1.2, 19.01); }
-    });
-    for (const s of [-1, 1]) void s; D.frame(k, 'stone', 0x8f3a30, 5, 5.7, 0, 4, 10.72, 0.3, 0.2);
-    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) k.at(s * (8.5 + i * 2.6), 1.2, 20.2, 0, () => D.potted(k, i * 3 + (s > 0 ? 1 : 0), 1.25));
-  });
+  const g = 0x8f948f, g2 = 0x9da29c, g3 = 0x7f8580, sam = 0x4f322d, H = 9.6, B = 27.5, ct = 7.8, y2 = H + ct, mach = 0x5c605c;
+  k.box('stone', 0xa4a69f, 46, 1.4, 40, 0, -0.9, 0); k.floor(46, 40, 0.5); for (const e of hai2) { k.solid(20, 40, 0.48, e * 13, 0); k.solid(6, 34, 0.48, 0, -3); }
+  // bệ giữa rỗng lòng: hai khối trước chừa lối vào, ba mặt sau đặc
+  const khoi = (w: number, h: number, d: number, x: number, y: number, z: number, c = g) => { k.box('smooth', c, w, h, d, x, y, z); k.solid(w, d, h, x, z, y); };
+  for (const e of hai2) { khoi(11.65, H - 0.5, 3.4, e * 7.925, 0.5, 12.05); khoi(3.4, H - 0.5, 20.7, e * 12.05, 0.5, 0); for (const [w, h, d, x] of [[2.4, 8.4, 25, 14.95], [2.2, 7.1, 23, 17.25], [2.4, 5.7, 21, 19.55]] as const) khoi(w, h, d, e * x, 0, 0, g3); khoi(2.6, 6.6, 2.2, e * 3.55, 0.5, 14.8, g2); }
+  khoi(B, H - 0.5, 3.4, 0, 0.5, -12.05); khoi(4.2, 3.7, 3.4, 0, 5.9, 12.05); khoi(9.7, 1.2, 2.2, 0, 5.9, 14.8, g2); k.box('smooth', g2, B, 0.3, B, 0, H, 0); k.box('smooth', 0x3a3634, 20.8, 0.3, 20.8, 0, H - 0.25, 0); k.stairs(9.6, 0.5, 16.6, 0, 0xb4b2a8, 'stone', 0.5, 0.3); k.stairs(4.2, 0.3, 14, 0, 0xb4b2a8, 'stone', 0.45, 0.5);
+  k.at(0, 0.8, 0, 0, () => { k.floor(4.2, 6, 0.02, 0.02, 0, 12.6); k.box('stone', 0x8c2a22, 2.4, 0.03, 5.4, 0, 0, 13); for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => N.vach(k, r % 180 ? 20.2 : 21, 8.5, 0.3, 'smooth', 0x9a958c, r ? [] : [{ x: 0, w: 4.2, h: 5.1 }], { z: 10.2, lot: [0xa39a90, -1] })); for (const s of hai2) k.at(s * 2.05, 0, 10.6, s * 82, () => { k.box('wood', 0x3a2015, 2, 5, 0.12, -s * 1, 0.02, 0); k.fine(() => { for (let i = 0; i < 4; i++) D.frame(k, 'wood', 0x5a3422, 1.4, 1, -s * 1, 0.35 + i * 1.15, 0.07, 0.06, 0.05); }); }); });
+  // tầng cột: vách trong granite đỏ sẫm
+  k.box('smooth', sam, 20.6, ct, 20.6, 0, H + 0.3, 0); for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { for (let i = 0; i < 5; i++) { const x = -12.4 + i * 4.96; k.box('smooth', g2, 1.75, ct, 1.75, x, H + 0.3, 12.4); k.fine(() => { for (let j = 1; j < 8; j++) k.box('smooth', mach, 1.77, 0.02, 1.77, x, H + 0.3 + j * 0.975, 12.4); }); } });
+  // mái: diềm loe ra ngoài mang dòng chữ, rồi hai cấp thu vào
+  k.box('smooth', g3, 26.4, 0.4, 26.4, 0, y2 + 0.2, 0); for (const r of [0, 90, 180, 270]) k.at(0, y2 + 0.5, 0, r, () => { k.sheet('smooth', g, 6, 2, (u, v) => { const w = 13.4 + v * 1.1; return [(u * 2 - 1) * w, v * 2, w]; }, [27, 2]); k.fine(() => { for (let i = 1; i < 14; i++) { const x = (i / 14) * 2 - 1; k.beam('smooth', mach, [x * 13.42, 0, 13.42], [x * 14.52, 2, 14.52], 0.025, 0.02); } k.beam('smooth', mach, [-13.98, 1, 13.98], [13.98, 1, 13.98], 0.025, 0.02); }); });
+  k.box('smooth', g2, 29.1, 0.22, 29.1, 0, y2 + 2.48, 0); k.box('smooth', g, 25.4, 1.05, 25.4, 0, y2 + 2.6, 0); k.box('smooth', g2, 20.8, 0.75, 20.8, 0, y2 + 3.6, 0);
+  k.at(0, y2 + 0.72, 14.12, 0, () => k.at(0, 0, 0, 0, () => k.sign('CHỦ TỊCH\nHỒ-CHÍ-MINH', 11, 1.8, 0, 0.02, 0.42, { bg: '#a3a8a2', fg: '#6a1c18', tron: true })));
+  k.fine(() => { for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { // mạch ghép đá của bệ
+    const q = B / 2 + 0.01; for (let j = 1; j < 8; j++) for (const e of r ? [0] : hai2) k.box('smooth', mach, e ? 8.9 : B, 0.025, 0.02, e * 9.3, 0.5 + j * 1.14, q); for (let j = 0; j < 8; j++) for (let i = 1; i < 11; i++) { const x = -B / 2 + (i + (j % 2) * 0.5) * 2.5; if ((!r && Math.abs(x) < 4.9) || x > B / 2 - 0.3) continue; k.box('smooth', mach, 0.025, 1.14, 0.02, x, 0.5 + j * 1.14, q); } });
+    for (const s of hai2) for (let i = 0; i < 4; i++) k.at(s * (7 + i * 3), 0.5, 17, 0, () => D.potted(k, i * 3 + (s > 0 ? 1 : 0), 1.3)); });
 }
 export function cotCo(k: Kit) {
   const b = 0xa8694a; k.box('brick', b, 28, 3.1, 28); k.box('brick', b, 20, 3.7, 20, 0, 3.1, 0); k.box('brick', b, 12.5, 5.1, 12.5, 0, 6.8, 0); k.solid(28, 28, 12);

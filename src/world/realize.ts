@@ -232,7 +232,7 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
   // -------- cây
   const plants = new PlantField(kit, q.plants, height, bd); group.add(plants.group);
   // -------- biển chữ
-  for (const s of kit.signs) { const t = signTex(s.text, s.w, s.h, s.bg, s.fg, s.vertical), m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.12 }), o = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, 0.07), m); o.applyMatrix4(s.m); own.push(t, m, o.geometry); group.add(o); }
+  for (const s of kit.signs) { const t = signTex(s.text, s.w, s.h, s.bg, s.fg, s.vertical, s.tron), m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.12 }), o = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, 0.07), m); o.applyMatrix4(s.m); own.push(t, m, o.geometry); group.add(o); }
   // -------- cờ
   if (kit.flags.length) flagMeshes(kit, group, own);
   // -------- vật chuyển động
