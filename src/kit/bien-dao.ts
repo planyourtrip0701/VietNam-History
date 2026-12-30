@@ -6,7 +6,7 @@ import * as N from './noi.ts';
 import * as P from './presets.ts';
 import * as T from './nature.ts';
 import * as X from './chua.ts';
-import { dat, xe, xeMay } from './do-thi.ts';
+import { dat, dayPho, xe, xeMay } from './do-thi.ts';
 import { daiDinh, hauCung, langDa, tienTe } from './den-dinh.ts';
 import { fbm, smooth } from '../core/random.ts';
 
@@ -79,7 +79,7 @@ function baiTam(b: Bo, o: { x?: number; w?: number; z?: number; la?: boolean; c?
 function duongBien(b: Bo, z: number, w = 8, l = 250) { const k = b.k; b.path([[-l / 2, z], [l / 2, z]], w + 6, 'brick'); b.path([[-l / 2, z], [l / 2, z]], w, 'asphalt'); k.fine(() => { for (let i = 0; i < 26; i++) b.on((i - 12.5) * 5, z, 0, () => k.box('smooth', 0xf0f0ea, 2.4, 0.015, 0.14, 0, 0.03, 0)); }); for (let i = 0; i < 9; i++) { const x = (i - 4) * 22, q = b.p(x, z + w / 2 + 2.4); A.lampPost(k, q[0], q[1], 6); if (i % 2) b.on(x + 8, z + w / 2 + 2.2, 0, () => D.bench(k, i)); } }
 /** Khách sạn ven đường: vào được sảnh, các tầng trên là mặt đứng có ban công và cửa kính. */
 const khachSan = (b: Bo, x: number, z: number, t: number, c: number, ten: string) => b.on(x, z, 0, () => {
-  const k = b.k, W = 17, Dp = 11, H = 3.3, y0 = 4.2; A.block(k, W, y0, Dp, { floors: 1, color: c, roof: null, bays: 5, arch: false, trong: { ten: `Sảnh ${ten.toLowerCase()}` } }); k.box('plaster', c, W, (t - 1) * H, Dp, 0, y0 + 0.4, 0); k.box('plaster', 0xf6f2e8, W + 0.6, 0.5, Dp + 0.6, 0, y0 + 0.4 + (t - 1) * H, 0); k.box('stone', C.concrete, 5, 2.4, 4, 3, y0 + 0.9 + (t - 1) * H, -1); k.cyl('metal', 0xb8bcc0, 0.9, 0.9, 2, -4, y0 + 0.9 + (t - 1) * H, 0, 16);
+  const k = b.k, W = 17, Dp = 11, H = 3.3, y0 = 4.2; A.block(k, W, y0, Dp, { floors: 1, color: c, roof: null, bays: 5, arch: false, trong: { ten: `Sảnh ${ten.toLowerCase()}` } }); k.box('smooth', c, W, (t - 1) * H, Dp, 0, y0 + 0.4, 0); k.box('smooth', 0xf6f2e8, W + 0.6, 0.5, Dp + 0.6, 0, y0 + 0.4 + (t - 1) * H, 0); k.box('stone', C.concrete, 5, 2.4, 4, 3, y0 + 0.9 + (t - 1) * H, -1); k.cyl('metal', 0xb8bcc0, 0.9, 0.9, 2, -4, y0 + 0.9 + (t - 1) * H, 0, 16);
   for (let i = 0; i < t - 1; i++) for (const r of hai) for (let j = 0; j < 5; j++) k.at((j - 2) * 3.3, y0 + 0.5 + i * H, r * (Dp / 2), r > 0 ? 0 : 180, () => { k.box('glass', 0x24343c, 2, 2.3, 0.08, 0, 0.1, 0); k.box('plaster', 0xf6f2e8, 2.7, 0.16, 1.2, 0, -0.1, 0.6); k.fine(() => { for (const e of [-1, 0, 1]) k.box('metal', 0xe4e4e0, 0.07, 2.3, 0.1, e, 0.1, 0.03); k.box('smooth', 0xe8dcc0, 0.6, 2.2, 0.03, -0.66, 0.12, 0.05); for (let q = 0; q <= 9; q++) k.box('metal', 0xd8d8d2, 0.03, 0.9, 0.03, (q / 9 - 0.5) * 2.6, 0.06, 1.16); k.box('metal', 0xd8d8d2, 2.7, 0.05, 0.05, 0, 0.96, 1.16); if ((i + j) % 3 === 0) k.box('smooth', 0xe8ecec, 0.8, 0.55, 0.3, 0.9, 0.1, 0.3); }); });
   k.sign(ten, 9, 1.1, 0, y0 + 0.9 + (t - 1) * H, Dp / 2 + 0.1, { bg: '#1f5f8f', fg: '#ffffff' });
 }, 12);
@@ -103,7 +103,7 @@ export function doSon(k: Kit, s: S) {
   b.trail([[-14, -13], [-22, -34], [-34, -44], [-52, -62]], 3.4); b.flat(-54, -66, 15); b.on(-54, -72, 0, () => { A.block(k, 19, 7.6, 12, { floors: 2, color: 0xf0e2b8, bays: 5, shutter: 0x3a6a5a, roof: 0x9a4a30, roofH: 3.4, trong: { ten: 'Biệt thự Bảo Đại' } }); });
   b.on(-62, 14, 90, () => { X.tamQuanGac(k, 9, 3.6, 'ĐỀN BÀ ĐẾ', { tiers: 1, wall: 0xe8d8b0 }); }, 10); b.on(-80, 14, 90, () => { X.dien(k, 13, 9, { bays: 3, base: 0.7, orn: 'dragon', name: 'BÀ ĐẾ', front: 'mo', steps: 3 }); k.at(0, 0.7, 0, 0, () => hauCung(13, 9)(k)); }, 12);
   b.on(22, -30, 0, () => { k.box('stone', C.stone, 9, 1, 5); k.solid(9, 5, 3); for (const e of hai) k.at(e * 2.1, 1, 0, -e * 90, () => { k.figure('animal', 'trau', 1.9, { mat: 'stone', color: 0x6a6660 }); }); k.sign('HỘI CHỌI TRÂU ĐỒ SƠN', 6, 0.7, 0, 0.3, 2.53, { bg: '#7a1c12' }); }, 8); b.pave(22, -24, 14, 10, 'brick');
-  khachSan(b, 4, -34, 4, 0xe8e4d8, 'KHÁCH SẠN BIỂN'); khachSan(b, 50, -34, 3, 0xd8e4e8, 'NHÀ NGHỈ ĐỒ SƠN'); b.tau('fishing', -30, 80, 60); b.tau('fishing', 10, 96, 100); b.da(26, -90, -56, 26, 46, 1, 3.6, 0x8a7f6c); b.cay('palm', 46, -50, 100, -2, 16, 0.95); b.cay('pine', 60, -120, 120, -120, -46); b.cay('bush', 80, -120, 120, -120, -20); loi(b, 'bac', [[4, 14], [-9, 20], [44, 20], [-60, -56], [-66, 16]]); b.dat(s, [[0, 18], [48, 19], [-52, -60], [-58, 14]]);
+  b.pave(22, -48, 72, 66, 'grass'); khachSan(b, 0, -36, 5, 0xe8e4d8, 'KHÁCH SẠN BIỂN'); khachSan(b, 44, -35, 4, 0xf0e2c4, 'HẢI ÂU'); b.tau('fishing', -30, 80, 60); b.tau('fishing', 10, 96, 100); b.da(26, -90, -56, 26, 46, 1, 3.6, 0x8a7f6c); b.cay('palm', 46, -50, 100, -2, 16, 0.95); b.cay('pine', 60, -120, 120, -120, -46); b.cay('bush', 80, -120, 120, -120, -20); loi(b, 'bac', [[4, 14], [-9, 20], [44, 20], [-60, -56], [-66, 16]]); b.dat(s, [[0, 18], [48, 19], [-52, -60], [-58, 14]]);
 }
 export function bachLongVi(k: Kit, s: S) {
   const b = bo(k, 0, { nuoc: 0x2f8fa8, bo: 30 }); b.hill(-30, -76, 90, 20); b.hill(70, -70, 60, 12); b.flat(-34, -78, 10);
@@ -143,7 +143,9 @@ export function vanDon(k: Kit, s: S) {
 // ------------------------------------------------------------------ Bắc Trung Bộ
 export function samSon(k: Kit, s: S) {
   const b = bo(k, 90, { nuoc: 0x4a9890 }); b.hill(74, -10, 62, 26); b.hill(98, 26, 46, 16); b.flat(56, -34, 9); b.flat(70, 22, 8, 9); duongBien(b, -10, 8); baiTam(b, { x: -26, w: 98, z: 21 });
-  khachSan(b, -40, -36, 5, 0xe8d8c0, 'KHÁCH SẠN SẦM SƠN'); khachSan(b, -10, -36, 4, 0xd0dce0, 'BIỂN XANH'); khachSan(b, -72, -36, 3, 0xf0e0b8, 'NHÀ NGHỈ');
+  // Dãy khách sạn sát nhau sau đường biển, vỉa hè lát và phi lao; phố trong phía sau
+  b.pave(-42, -56, 118, 78, 'grass'); b.pave(-42, -26, 118, 13, 'concrete'); b.path([[-100, -58], [16, -58]], 6, 'asphalt');
+  ([[8, 4, 0xd0dce0, 'BIỂN XANH'], [-10, 6, 0xf2ead8, 'HOÀNG GIA'], [-28, 5, 0xe8d0b4, 'KHÁCH SẠN SẦM SƠN'], [-46, 7, 0xdce6e8, 'PHƯƠNG ĐÔNG'], [-64, 4, 0xf0e0b8, 'NHÀ NGHỈ HẢI ÂU'], [-82, 5, 0xe6dcd4, 'SAO MAI']] as const).forEach(([x, n, c, t]) => khachSan(b, x, -38, n, c, t)); b.at(-44, 0, -72, 0, () => dayPho(k, 18, { style: 'cholon', signs: ['HẢI SẢN', 'TẠP HÓA', 'CƠM BIỂN', 'NEM CHUA'] }));
   for (let i = 0; i < 6; i++) b.on(34 + (i % 3) * 4.6, 24 + Math.floor(i / 3) * 9, (i * 11) % 16, () => { k.solid(2.4, 7.4, 0.9); for (let j = 0; j < 9; j++) k.tube('wood', j % 2 ? 0xa89050 : 0x94803f, [[(j - 4) * 0.26, 0.28, -3.6], [(j - 4) * 0.26, 0.2, 1], [(j - 4) * 0.25, 0.3, 2.8], [(j - 4) * 0.22, 0.95, 4]], 0.125, 8); k.fine(() => { for (const z of [-2.8, 0, 2.4]) k.box('wood', 0x6a5030, 2.5, 0.1, 0.16, 0, 0.36, z); k.cyl('wood', TRE, 0.05, 0.07, 3.4, 0, 0.4, 0.6, 7); k.beam('wood', TRE, [0.8, 0.5, -3], [1, 0.6, 1.4], 0.06); D.jar(k, 0.5); }); }); // bè luồng
   b.trail([[26, -13], [40, -26], [52, -31]], 3.4); b.pave(56, -32, 14, 10, 'stone'); b.on(58, -40, 0, () => L.trongMai(k), 0); b.on(50, -28, 0, () => A.stele(k, 0, 0, 1.6, { text: 'HÒN TRỐNG MÁI' }));
   b.trail([[36, -4], [50, 8], [60, 18], [67, 20]], 3.2); b.pave(70, 22, 15, 12, 'stone'); b.on(72, 21, -90, () => { X.dien(k, 11, 8, { bays: 3, base: 0.6, orn: 'dragon', name: 'ĐỘC CƯỚC', front: 'mo', steps: 2 }); k.at(0, 0.6, 0, 0, () => hauCung(11, 8)(k)); }); b.da(34, 52, 112, 34, 52, 1.6, 5, 0x8a8274); b.da(12, 62, 90, 6, 34, 1, 3, 0x8a8274);

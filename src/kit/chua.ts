@@ -142,13 +142,13 @@ export function chuong(k: Kit, h: number) {
 }
 /** Tam quan gạch hai tầng tám mái, ba cửa vòm, gác trên treo chuông. */
 export function tamQuanGac(k: Kit, w: number, d: number, name: string, o: { wall?: number; mat?: Mat; roofC?: number; tiers?: number } = {}) {
-  const wc = o.wall ?? 0xcdb68a, m = o.mat ?? 'plaster', h = 3.7, aw = Math.min(2.6, w * 0.2), sw = aw * 0.75, x1 = w * 0.33, hole = (x: number, a: number, H: number): [number, number][] => A.archWin(a, H).map(([p, q]): [number, number] => [p + x, q + 0.001]);
+  const wc = o.wall ?? 0xcdb68a, m = o.mat ?? 'plaster', h = 3.95, aw = Math.min(2.6, w * 0.2), sw = aw * 0.75, x1 = w * 0.33, hole = (x: number, a: number, H: number): [number, number][] => A.archWin(a, H).map(([p, q]): [number, number] => [p + x, q + 0.001]);
   k.box('stone', C.stone, w + 1.4, 1.3, d + 1.6, 0, -1.1, 0); k.floor(w + 1.4, d + 1.6, 0.2);
   k.at(0, 0.2, 0, 0, () => {
     k.slab(m, wc, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]], d, 0, 0, 0, [hole(0, aw, 2.9), hole(-x1, sw, 2.4), hole(x1, sw, 2.4)]);
     const edge = [-w / 2, -x1 - sw / 2, -x1 + sw / 2, -aw / 2, aw / 2, x1 - sw / 2, x1 + sw / 2, w / 2]; for (let i = 0; i < 8; i += 2) k.solid(edge[i + 1] - edge[i], d, h, (edge[i] + edge[i + 1]) / 2, 0);
     k.fine(() => { for (const q of [0, 180]) k.at(0, 0, 0, q, () => { for (const [x, a, H] of [[0, aw, 2.9], [-x1, sw, 2.4], [x1, sw, 2.4]]) k.at(x, 0, 0, 0, () => D.archRing(k, 'plaster', dim(wc, 0.8), A.archWin(a, H), d / 2, 0.2)); for (const x of [-w / 2 + 0.2, -x1 + sw * 0.85, x1 - sw * 0.85, w / 2 - 0.2]) { k.box('plaster', dim(wc, 1.08), 0.36, h, 0.14, x, 0, d / 2); k.box('plaster', dim(wc, 0.78), 0.46, 0.3, 0.24, x, 0, d / 2); D.frame(k, 'plaster', dim(wc, 0.8), 0.22, h * 0.6, x, h * 0.2, d / 2 + 0.08, 0.03, 0.03); } k.box('plaster', dim(wc, 0.8), w + 0.2, 0.16, 0.2, 0, h - 0.4, d / 2); k.box('plaster', dim(wc, 0.8), w, 0.3, 0.12, 0, 0, d / 2); }); });
-    k.sign(name, aw * 0.95, 0.55, 0, 3.05, d / 2 + 0.03, { bg: '#7a1f16' });
+    k.sign(name, aw * 0.95, 0.56, 0, 3.16, d / 2 + 0.2, { bg: '#7a1f16' });
     k.at(0, h - 0.15, 0, 0, () => A.roof(k, w + 1.8, d + 2, d * 0.3, { color: o.roofC ?? NAU, orn: 'plain', ridge: 0.85 }));
     k.at(0, h + d * 0.12, 0, 0, () => gac(k, w * 0.52, (o.tiers ?? 2) - 1, { d: d * 0.62, h: 2, base: 0.02, roofC: o.roofC, dau: 1 }));
   });
