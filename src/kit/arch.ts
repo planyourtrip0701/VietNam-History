@@ -263,8 +263,12 @@ export function stupa(k: Kit, r: number, levels: number, lh: number, o: { n?: nu
   k.cyl(o.roofMat ?? 'tile', o.roof ?? C.tileOld, q * 0.15, q * 1.2, lh * 0.45, 0, y, 0, n, { ry: ro });
   k.lathe('gold', C.gold, [[q * 0.3, 0], [q * 0.4, 0.25 * s], [q * 0.15, 0.6 * s], [q * 0.3, 0.9 * s], [q * 0.08, 1.4 * s], [0, 2.4 * s]], 12, 0, y + lh * 0.42, 0);
 }
+/** Cỏ dại, dương xỉ mọc trên gờ gạch của tháp hoang: `n` khóm quanh mép chữ nhật w × d ở độ cao y. */
+export function coDai(k: Kit, w: number, d: number, y: number, n: number) {
+  k.fine(() => { for (let i = 0; i < n; i++) { const t = k.rand() * 4, q = Math.floor(t), a = t - q - 0.5, x = q % 2 ? (q - 2) * w * 0.5 : a * w, z = q % 2 ? a * d : (q - 1) * d * 0.5, h = 0.25 + k.rand() * 0.55, c = [0x5d6f34, 0x74803f, 0x4b612f, 0x8d8a4a][i % 4]; for (let j = 0; j < 7; j++) k.cyl('thatch', c, 0.004, 0.035, h * (0.6 + k.rand() * 0.6), x + (k.rand() - 0.5) * 0.3, y - 0.03, z + (k.rand() - 0.5) * 0.3, 3, { rx: (k.rand() - 0.5) * 70, rz: (k.rand() - 0.5) * 70 }); } });
+}
 /** Tháp Chăm (kalan) gạch nung nhiều tầng thu nhỏ. */
-export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: number; ruined?: number; long?: number; arch?: boolean } = {}) {
+export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: number; ruined?: number; long?: number; arch?: boolean; /** Cỏ dại mọc trên gờ tháp. */ co?: boolean } = {}) {
   const c = o.color ?? C.cham, n = o.tiers ?? 3, l = o.long ?? 1, body = h * 0.44;
   k.box('cham', 0x80604e, w * 1.28, 1.5, w * 1.28 * l, 0, -0.7, 0); k.box('cham', c, w * 1.15, 0.5, w * 1.15 * l, 0, 0.8, 0);
   const lvl = (s: number, y: number, hh: number, main: boolean) => {
@@ -291,11 +295,11 @@ export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: nu
   const cw = Math.max(1.3, w * 0.2), ch = Math.max(2.1, body * 0.42), t = w * 0.2, ia = w - 2 * t, ib = w * l - 2 * t, mui: [number, number][] = [[-cw / 2, 0], [cw / 2, 0], [cw / 2, ch * 0.8], [0, ch * 1.12], [-cw / 2, ch * 0.8]], tuong = (W: number, H: number, dd: number, z: number, y = 1.3) => { k.slab('cham', c, [[-W / 2, 0], [W / 2, 0], [W / 2, H], [-W / 2, H]], dd, 0, y, z, [mui.map(([p, q]): [number, number] => [p, q || 0.003])]); for (const s of [-1, 1]) k.solid((W - cw) / 2, dd, H, s * (cw / 2 + (W - cw) / 4), z, y); k.solid(cw, dd, H - ch, 0, z, y + ch); };
   tuong(w, body, t, (w * l) / 2 - t / 2); k.box('cham', c, w, body, t, 0, 1.3, -(w * l) / 2 + t / 2); k.solid(w, t, body, 0, -(w * l) / 2 + t / 2, 1.3); for (const s of [-1, 1]) { k.box('cham', c, t, body, ib, s * (w / 2 - t / 2), 1.3, 0); k.solid(t, ib, body, s * (w / 2 - t / 2), 0, 1.3); }
   k.solid(w, w * l, h - body, 0, 0, 1.3 + body); k.solid(w * 1.28, w * 1.28 * l, 0.5, 0, 0, 0.3); k.floor(w * 1.15, w * 1.15 * l, 1.3); k.at(0, 1.3, 0, 0, () => N.longThapCham(k, ia, ib, body * 0.96)); lvl(1, 1.3, body, true);
-  let y = 1.3 + body, s = 0.76; const cut = o.ruined ?? 0;
+  if (o.co) { coDai(k, w * 1.12, w * l * 1.12, 1.3 + body, 34); coDai(k, w * 1.2, w * l * 1.2, 0.8, 26); } let y = 1.3 + body, s = 0.76; const cut = o.ruined ?? 0;
   for (let i = 0; i < n - cut; i++) {
     const hh = (h * 0.4 / n) * (1 - i * 0.12); lvl(s, y, hh, false);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.lathe('cham', c, [[w * 0.07, 0], [w * 0.075, hh * 0.35], [w * 0.05, hh * 0.45], [w * 0.055, hh * 0.6], [0, hh * 1.05]], 6, sx * w * s * 0.62, y, sz * w * s * l * 0.62);
-    y += hh; s *= 0.74;
+    if (o.co) coDai(k, w * s, w * s * l, y + hh, 22); y += hh; s *= 0.74;
   }
   if (!cut) k.lathe('stone', 0x9a7a5e, [[w * s * 0.6, 0], [w * s * 0.72, h * 0.03], [w * s * 0.45, h * 0.08], [w * s * 0.2, h * 0.12], [0, h * 0.17]], 8, 0, y, 0);
   else { for (let i = 0; i < 9; i++) k.box('cham', 0x8f4b33, w * 0.16, w * (0.05 + k.rand() * 0.13), w * 0.16, (k.rand() - 0.5) * w * s, y, (k.rand() - 0.5) * w * s * l); }

@@ -6,7 +6,7 @@ type P3 = [number, number, number];
 // ------------------------------------------------------------------ rồng, hoa văn
 /** Rồng thời Lê – Nguyễn: thân vảy uốn khúc thuôn dần, vây lưng, bốn chân, đầu có sừng, bờm, râu. Điểm đầu của `path` là đuôi. */
 export function dragon(k: Kit, path: P3[], r: number, o: { mat?: Mat; color?: number; belly?: number; mane?: number; legs?: boolean } = {}) {
-  const m = o.mat ?? 'plaster', c = o.color ?? 0xb9a98c, mane = o.mane ?? c, cv = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p))), n = Math.max(18, path.length * 6), pt = cv.getSpacedPoints(n), up = new THREE.Vector3(0, 1, 0);
+  const m = o.mat ?? 'plaster', c = o.color ?? 0xb9a98c, mane = o.mane ?? c, /* tượng đá, bê tông: mắt và răng cùng màu thân */ da = m === 'stone' || m === 'rock', cv = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p))), n = Math.max(18, path.length * 6), pt = cv.getSpacedPoints(n), up = new THREE.Vector3(0, 1, 0);
   const rad = (t: number) => r * (t < 0.75 ? 0.22 + 1.04 * t : 1) * (t > 0.9 ? 1 - (t - 0.9) * 2.2 : 1), fr = pt.map((_, i) => { const a = pt[Math.max(0, i - 1)], b = pt[Math.min(n, i + 1)], d = b.clone().sub(a).normalize(), s = d.clone().cross(up); if (s.lengthSq() < 1e-4) s.set(0, 0, 1); s.normalize(); return { d, s, u: s.clone().cross(d).normalize() }; });
   k.sheet(m, c, 8, n, (u, v) => { const i = Math.round(v * n), f = fr[i], a = -u * 6.2832, q = rad(v) * (1 + 0.06 * Math.sin(i * 2.6 + a * 3)); return [pt[i].x + (f.s.x * Math.cos(a) + f.u.x * Math.sin(a)) * q, pt[i].y + (f.s.y * Math.cos(a) + f.u.y * Math.sin(a)) * q, pt[i].z + (f.s.z * Math.cos(a) + f.u.z * Math.sin(a)) * q]; }, [1, n * 0.2]);
   const spike = (p: THREE.Vector3, d: THREE.Vector3, h: number, w: number, col: number, b = 4) => { const g = new THREE.ConeGeometry(w, h, b), q = new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()); g.translate(0, h / 2, 0); k.add(m, col, g, new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1))); };
@@ -17,16 +17,16 @@ export function dragon(k: Kit, path: P3[], r: number, o: { mat?: Mat; color?: nu
   const H = pt[n], f = fr[n], w = (a: number, b: number, s: number) => H.clone().addScaledVector(f.d, a * r).addScaledVector(f.u, b * r).addScaledVector(f.s, s * r), ball = (p: THREE.Vector3, q: number, col: number, sy = 1) => k.ball(m, col, q * r, p.x, p.y, p.z, sy, 8);
   ball(w(0.2, 0.1, 0), 1.12, c, 0.95); k.tube(m, c, [w(0.4, 0.25, 0).toArray(), w(1.4, 0.3, 0).toArray(), w(2.2, 0.45, 0).toArray()], r * 0.62, 7); k.tube(m, c, [w(0.3, -0.45, 0).toArray(), w(1.2, -0.75, 0).toArray(), w(1.9, -0.75, 0).toArray()], r * 0.4, 6); ball(w(2.25, 0.75, 0), 0.5, c);
   for (const s of [-1, 1]) {
-    ball(w(0.95, 0.85, s * 0.55), 0.32, 0xf3ead2); ball(w(1.12, 0.92, s * 0.66), 0.15, 0x241a14);
+    ball(w(0.95, 0.85, s * 0.55), 0.32, da ? c : 0xf3ead2); ball(w(1.12, 0.92, s * 0.66), 0.15, da ? 0x3a3833 : 0x241a14);
     k.tube(m, mane, [w(0.3, 0.9, s * 0.45).toArray(), w(-0.5, 1.8, s * 0.7).toArray(), w(-1.5, 2.1, s * 0.75).toArray()], r * 0.15, 5); k.tube(m, mane, [w(2.2, 0.4, s * 0.4).toArray(), w(2.7, 0.9, s * 1.1).toArray(), w(2.2, 1.7, s * 1.5).toArray()], r * 0.07, 4);
     for (let i = 0; i < 6; i++) spike(w(-0.1, 0.9 - i * 0.36, s * 0.75), f.d.clone().multiplyScalar(-1).addScaledVector(f.s, s * 0.55).addScaledVector(f.u, 0.5 - i * 0.2), r * 1.7, r * 0.26, mane, 4);
-    for (const a of [1, 1.4, 1.8]) spike(w(a, -0.05, s * 0.42), f.u.clone().multiplyScalar(-1), r * 0.3, r * 0.1, 0xf3ead2, 4);
+    for (const a of [1, 1.4, 1.8]) spike(w(a, -0.05, s * 0.42), f.u.clone().multiplyScalar(-1), r * 0.3, r * 0.1, da ? c : 0xf3ead2, 4);
   }
 }
 /** Hai rồng chầu mặt trời lửa trên nóc, dài mỗi bên `l`. */
 export function rongChau(k: Kit, l: number, s: number, o: { mat?: Mat; color?: number; mane?: number; sun?: number } = {}) {
   for (const q of [-1, 1]) dragon(k, [[q * l * 0.98, s * 0.75, 0], [q * l * 0.86, s * 0.2, 0], [q * l * 0.7, s * 0.62, 0], [q * l * 0.53, s * 0.2, 0], [q * l * 0.37, s * 0.72, 0], [q * l * 0.25, s * 0.95, 0], [q * l * 0.17, s * 0.85, 0]], s * 0.15, o);
-  const c = o.sun ?? 0xc8563a; k.cyl(o.mat ?? 'plaster', c, s * 0.27, s * 0.27, s * 0.14, 0, s * 0.72, 0, 16, { rx: 90 }); for (let i = 0; i < 9; i++) { const a = ((i - 4) / 4) * 1.9; k.beam(o.mat ?? 'plaster', o.mane ?? c, [Math.sin(a) * s * 0.26, s * 0.79 + Math.cos(a) * s * 0.26, 0], [Math.sin(a) * s * 0.44, s * 0.79 + Math.cos(a) * s * (0.44 + (i === 4 ? 0.25 : 0)), 0], s * 0.07, s * 0.05); }
+  const c = o.sun ?? (o.mat === 'stone' ? o.color ?? 0xb9a98c : 0xc8563a); k.cyl(o.mat ?? 'plaster', c, s * 0.27, s * 0.27, s * 0.14, 0, s * 0.72, 0, 16, { rx: 90 }); for (let i = 0; i < 9; i++) { const a = ((i - 4) / 4) * 1.9; k.beam(o.mat ?? 'plaster', o.mane ?? c, [Math.sin(a) * s * 0.26, s * 0.79 + Math.cos(a) * s * 0.26, 0], [Math.sin(a) * s * 0.44, s * 0.79 + Math.cos(a) * s * (0.44 + (i === 4 ? 0.25 : 0)), 0], s * 0.07, s * 0.05); }
   for (const q of [-1, 1]) k.tube(o.mat ?? 'plaster', o.color ?? 0xb9a98c, [[0, 0, 0], [q * s * 0.3, s * 0.12, 0], [q * s * 0.42, s * 0.32, 0], [q * s * 0.26, s * 0.38, 0]], s * 0.07, 5);
 }
 /** Khung chữ nhật nổi trên mặt phẳng xy. */

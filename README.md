@@ -34,6 +34,7 @@ npm run typecheck && npm test
 | Kéo chuột hoặc vuốt | Xoay góc nhìn |
 | Cuộn chuột hoặc chụm hai ngón | Phóng to, thu nhỏ |
 | V hoặc nút hình con mắt | Nhìn bằng mắt nhân vật, tiện khi vào trong nhà |
+| H hoặc nút đồng hồ | Mở cả dòng thời gian các mốc lịch sử của nơi đang đứng |
 | Đứng yên trong buồng thang máy | Lên hoặc xuống tầng (Landmark 81, Bitexco) |
 
 Trong cảnh còn có danh sách điểm tham quan để đi nhanh, danh sách phòng "Vào bên trong", chế độ tự dẫn tham quan, đổi buổi trong ngày, đổi trang phục và nhạc nền.
@@ -125,11 +126,16 @@ Các script Python cần `numpy`, `pillow`, `shapely`, `pyshp`.
 - Ranh giới tỉnh: Natural Earth 1:10m (public domain), gộp từ 63 tỉnh cũ theo Nghị quyết 202/2025/QH15.
 - Địa hình: Terrain Tiles trên AWS Open Data (Mapzen/Tilezen, tổng hợp SRTM, GMTED2010, ETOPO1 và các nguồn khác). Núi non phía xa ở mỗi địa điểm là địa hình thật thu nhỏ còn 1/10.
 - Nội dung: đối chiếu với Wikipedia tiếng Việt (CC BY-SA 4.0), bài dùng cho từng nơi ghi ở `src/data/nguon.ts`.
+- Mốc lịch sử: `src/data/moc.ts`, 1.020 mốc cho 340 nơi, mỗi nơi kèm nguồn (Wikipedia tiếng Việt, hoặc bài báo có đường dẫn khi chưa có bài). `src/core/moc.ts` chia mốc theo thứ tự thời gian cho từng điểm tham quan. 31 nơi không tìm được nguồn đủ tin cậy thì để trống.
 - Phông chữ: Phudu, Be Vietnam Pro (SIL OFL).
 
 ## Hình ảnh
 
 Vật liệu gốc là ảnh chụp Poly Haven (CC0). Ở mức chất lượng cao, `public/data/tex/hd/` nạp thêm mặt đất độ phân giải cao, vật liệu có thêm lớp vân li ti khi nhìn gần, kèm đổ bóng khe (SSAO) và làm nét ảnh cuối. Vân gỗ tự chạy theo chiều dài nhất của cấu kiện (`Kit.add`), nên cột có thớ đứng và xà có thớ ngang.
+
+Cạnh của các khối được vát và sờn ngay trong shader (`boCanh`, `src/world/realize.ts`), không thêm tam giác: `src/kit/kit.ts` ghi sẵn khoảng cách từ mỗi đỉnh tới cạnh gãy lồi.
+
+Đã so cùng góc nhìn với ảnh chụp thật rồi dựng lại phần lệch ở chín nơi: Văn Miếu, chùa Một Cột, Tháp Rùa, tháp Phước Duyên, Ngọ Môn, lăng Khải Định, Mỹ Sơn, nhà thờ Phát Diệm và Bưu điện Sài Gòn. Ảnh chỉ dùng để đối chiếu, không nằm trong kho mã. Các nơi còn lại chưa so theo cách này.
 
 ## Hiệu năng
 
