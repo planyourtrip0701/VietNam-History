@@ -123,7 +123,7 @@ export function catTien(k: Kit, s: S) {
   k.on(18, 82, 0, () => { for (const x of [-4, 4]) k.cyl('wood', 0x6a4a30, 0.2, 0.24, 4, x, 0, 0, 10); k.box('wood', 0x7a5232, 10, 1, 0.3, 0, 3.4, 0); k.sign('VQG CÁT TIÊN', 7, 0.7, 0, 3.55, 0.18, { bg: '#2f5a34', fg: '#fff4c8' }); }); trai(k, [[-20, 94, 90], [24, 98, -90]], (q) => A.house(q, 11, 7, { mat: 'wood', wall: 0x8a6240, roofMat: 'tile', roofC: C.tile, porch: true })); van(k, [[-10, 82], [-10, 74]], 0.7, 3, { rail: null }); k.path([[0, 88], [-10, 84]], 3, 'stone'); for (let i = 0; i < 4; i++) A.boat(k, i % 2 ? 'fishing' : 'sampan', -34 + i * 24, 62 - (i % 2) * 4, 84 + i * 8);
   rung(k, [['round', 330, 1.25], ['bamboo', 60, 1], ['palm', 40, 1], ['bush', 130, 1], ['banana', 20, 1]], 10, 126, 0); P.people(k, 'nam', [[3, 90], [-30, 3], [-8, -36]]); dat(k, s, [[-30, 2], [8, -43, 0.8], [-8, -40], [-10, 80, 0.7]]);
 }
-export { ngap, rung, van, dai, nhaLa, coThu, chienKhu, trai, dua };
+export { hangChe, matKinh, ngap, rung, van, dai, nhaLa, coThu, chienKhu, trai, dua };
 
 // ───────────── đồi chè, ruộng bậc thang ─────────────
 /** Hàng chè trồng theo đường đồng mức quanh từng đồi, chừa lối đi. */

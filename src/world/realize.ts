@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fbm, rng, smooth } from '../core/random.ts';
 import type { Biome, Bucket, Kit, Mat, Pave } from '../kit/kit.ts';
 import { canvasTex, flagTex, signTex } from './textures.ts';
@@ -205,8 +206,9 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
   // -------- thác
   let falls: THREE.ShaderMaterial | null = null;
   if (kit.falls.length) {
-    falls = fallMaterial(); const fm = falls; own.push(fm); const mist: number[] = [], v = new THREE.Vector3();
-    for (const f of kit.falls) { const g = new THREE.PlaneGeometry(f.w, f.h, 14, 12), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const t = 0.5 - p.getY(i) / f.h; p.setZ(i, -1.6 * (1 - t) ** 3 + t * 0.9 + 0.25 * Math.sin(p.getX(i) * 1.7)); p.setY(i, p.getY(i) + f.h / 2); } g.applyMatrix4(f.m); own.push(g); const m = new THREE.Mesh(g, fm); m.renderOrder = 2; group.add(m); for (let i = 0; i < 46; i++) { v.set((Math.random() - 0.5) * f.w * 1.1, Math.random() * f.h * 0.22, 1 + Math.random() * 3.5).applyMatrix4(f.m); mist.push(v.x, v.y, v.z); } }
+    falls = fallMaterial(); const fm = falls; own.push(fm); const suong = Math.min(46, Math.ceil(1400 / kit.falls.length)), tam: THREE.BufferGeometry[] = [], mist: number[] = [], v = new THREE.Vector3();
+    for (const f of kit.falls) { const g = new THREE.PlaneGeometry(f.w, f.h, 14, 12), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const t = 0.5 - p.getY(i) / f.h; p.setZ(i, -1.6 * (1 - t) ** 3 + t * 0.9 + 0.25 * Math.sin(p.getX(i) * 1.7)); p.setY(i, p.getY(i) + f.h / 2); } g.applyMatrix4(f.m); tam.push(g); for (let i = 0; i < suong; i++) { v.set((Math.random() - 0.5) * f.w * 1.1, Math.random() * f.h * 0.22, 1 + Math.random() * 3.5).applyMatrix4(f.m); mist.push(v.x, v.y, v.z); } }
+    const gop = mergeGeometries(tam); tam.forEach((g) => g.dispose()); own.push(gop); const luoi = new THREE.Mesh(gop, fm); luoi.renderOrder = 2; group.add(luoi); // mọi dải nước đổ vẽ một lượt
     const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(mist, 3)); const mm = new THREE.PointsMaterial({ size: 5.5, map: puffTex(), transparent: true, opacity: 0.2, depthWrite: false, color: 0xffffff }); own.push(mg, mm); const pts = new THREE.Points(mg, mm); pts.renderOrder = 3; group.add(pts); anim.push((t) => { fm.uniforms.t.value = t; pts.position.y = Math.sin(t * 0.8) * 0.5 + 0.3; });
   }
   // -------- cây

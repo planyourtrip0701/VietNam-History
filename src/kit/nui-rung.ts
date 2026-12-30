@@ -415,4 +415,4 @@ export function ngaBaDongDuong(k: Kit, s: S) {
   k.on(24, 78, -80, () => { A.block(k, 14, 4, 8, { floors: 1, bays: 5, color: 0xe8d8a0, roof: C.tile, roofH: 2.2 }); k.sign('TRẠM BIÊN PHÒNG BỜ Y', 6, 0.7, 0, 3.2, 4.2, { bg: '#1f5a34', fg: '#ffffff' }); }, 1, 9); k.on(-12, 76, 0, () => A.flagpole(k, 0, 0, 12, 3)); k.on(-26, 84, 90, () => A.nhaRong(k, 10, 6, 11), 1, 9); k.on(9, 62, -40, () => toBien(k, 'CỘT MỐC BA BIÊN')); xeHang(k, 12, 92, 0, 2); len(k, 11, -26, -120, () => D.bench(k, 1)); len(k, -11, -26, 120, () => D.bench(k, 2));
   P.people(k, 'tay', [[4, 70], [3, -20], [-8, -26]]); dat(k, s, [[0, 66], [0, 22], [0, -26], [9, -38]]);
 }
-export { nen, song, nui, leo, duong, len, gan, den, chua, daKhac, quan, cap, gaCap, nhaHoang, luyDa, toBien, mocBa, type M, type P3 };
+export { nhaMong, kieng, ghe, nen, song, nui, leo, duong, len, gan, den, chua, daKhac, quan, cap, gaCap, nhaHoang, luyDa, toBien, mocBa, type M, type P3 };
