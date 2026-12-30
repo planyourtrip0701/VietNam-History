@@ -135,7 +135,7 @@ Vật liệu gốc là ảnh chụp Poly Haven (CC0). Ở mức chất lượng 
 
 Cạnh của các khối được vát và sờn ngay trong shader (`boCanh`, `src/world/realize.ts`), không thêm tam giác: `src/kit/kit.ts` ghi sẵn khoảng cách từ mỗi đỉnh tới cạnh gãy lồi.
 
-Đã so cùng góc nhìn với ảnh chụp thật rồi dựng lại phần lệch ở chín nơi: Văn Miếu, chùa Một Cột, Tháp Rùa, tháp Phước Duyên, Ngọ Môn, lăng Khải Định, Mỹ Sơn, nhà thờ Phát Diệm và Bưu điện Sài Gòn. Ảnh chỉ dùng để đối chiếu, không nằm trong kho mã. Các nơi còn lại chưa so theo cách này.
+Đã tìm ảnh chụp thật cho cả 371 nơi rồi so cạnh nhau với cảnh dựng; chỗ lệch rõ thì dựng lại. Trên một trăm nơi không tìm được ảnh dùng được (không có ảnh, hoặc ảnh chụp thứ khác), nên các nơi đó vẫn chỉ dựa vào tư liệu chữ. Ảnh chỉ dùng để đối chiếu, không nằm trong kho mã.
 
 ## Hiệu năng
 
