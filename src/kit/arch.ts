@@ -268,7 +268,7 @@ export function coDai(k: Kit, w: number, d: number, y: number, n: number) {
   k.fine(() => { for (let i = 0; i < n; i++) { const t = k.rand() * 4, q = Math.floor(t), a = t - q - 0.5, x = q % 2 ? (q - 2) * w * 0.5 : a * w, z = q % 2 ? a * d : (q - 1) * d * 0.5, h = 0.25 + k.rand() * 0.55, c = [0x5d6f34, 0x74803f, 0x4b612f, 0x8d8a4a][i % 4]; for (let j = 0; j < 7; j++) k.cyl('thatch', c, 0.004, 0.035, h * (0.6 + k.rand() * 0.6), x + (k.rand() - 0.5) * 0.3, y - 0.03, z + (k.rand() - 0.5) * 0.3, 3, { rx: (k.rand() - 0.5) * 70, rz: (k.rand() - 0.5) * 70 }); } });
 }
 /** Tháp Chăm (kalan) gạch nung nhiều tầng thu nhỏ. */
-export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: number; ruined?: number; long?: number; arch?: boolean; /** Cỏ dại mọc trên gờ tháp. */ co?: boolean } = {}) {
+export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: number; ruined?: number; long?: number; arch?: boolean; /** Cỏ dại mọc trên gờ tháp. */ co?: boolean; /** Mái chóp gạch trơn cong (tháp Nam Po Nagar). */ chop?: boolean } = {}) {
   const c = o.color ?? C.cham, n = o.tiers ?? 3, l = o.long ?? 1, body = h * 0.44;
   k.box('cham', 0x80604e, w * 1.28, 1.5, w * 1.28 * l, 0, -0.7, 0); k.box('cham', c, w * 1.15, 0.5, w * 1.15 * l, 0, 0.8, 0);
   const lvl = (s: number, y: number, hh: number, main: boolean) => {
@@ -296,12 +296,13 @@ export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: nu
   tuong(w, body, t, (w * l) / 2 - t / 2); k.box('cham', c, w, body, t, 0, 1.3, -(w * l) / 2 + t / 2); k.solid(w, t, body, 0, -(w * l) / 2 + t / 2, 1.3); for (const s of [-1, 1]) { k.box('cham', c, t, body, ib, s * (w / 2 - t / 2), 1.3, 0); k.solid(t, ib, body, s * (w / 2 - t / 2), 0, 1.3); }
   k.solid(w, w * l, h - body, 0, 0, 1.3 + body); k.solid(w * 1.28, w * 1.28 * l, 0.5, 0, 0, 0.3); k.floor(w * 1.15, w * 1.15 * l, 1.3); k.at(0, 1.3, 0, 0, () => N.longThapCham(k, ia, ib, body * 0.96)); lvl(1, 1.3, body, true);
   if (o.co) { coDai(k, w * 1.12, w * l * 1.12, 1.3 + body, 34); coDai(k, w * 1.2, w * l * 1.2, 0.8, 26); } let y = 1.3 + body, s = 0.76; const cut = o.ruined ?? 0;
-  for (let i = 0; i < n - cut; i++) {
+  if (o.chop) { for (let i = 0; i < 3; i++) k.box('cham', i % 2 ? 0xa26a54 : c, w * (1.12 - i * 0.05), h * 0.022, w * l * (1.12 - i * 0.05), 0, y + i * h * 0.022, 0); y += h * 0.066; const Hc = h * 0.62, f = (v: number) => (w * 0.52) * (1 - v) ** 0.78; for (const r of [0, 90, 180, 270]) k.at(0, y, 0, r, () => k.sheet('cham', c, 6, 16, (u, v) => [(u - 0.5) * 2 * f(v), v * Hc, f(v)], [w, Hc])); k.lathe('stone', 0x9a7a5e, [[w * 0.06, -0.3], [w * 0.08, 0], [w * 0.03, w * 0.08], [0, w * 0.2]], 8, 0, y + Hc, 0); }
+  else for (let i = 0; i < n - cut; i++) {
     const hh = (h * 0.4 / n) * (1 - i * 0.12); lvl(s, y, hh, false);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.lathe('cham', c, [[w * 0.07, 0], [w * 0.075, hh * 0.35], [w * 0.05, hh * 0.45], [w * 0.055, hh * 0.6], [0, hh * 1.05]], 6, sx * w * s * 0.62, y, sz * w * s * l * 0.62);
     if (o.co) coDai(k, w * s, w * s * l, y + hh, 22); y += hh; s *= 0.74;
   }
-  if (!cut) k.lathe('stone', 0x9a7a5e, [[w * s * 0.6, 0], [w * s * 0.72, h * 0.03], [w * s * 0.45, h * 0.08], [w * s * 0.2, h * 0.12], [0, h * 0.17]], 8, 0, y, 0);
+  if (o.chop) { /* đã có chóp */ } else if (!cut) k.lathe('stone', 0x9a7a5e, [[w * s * 0.6, 0], [w * s * 0.72, h * 0.03], [w * s * 0.45, h * 0.08], [w * s * 0.2, h * 0.12], [0, h * 0.17]], 8, 0, y, 0);
   else { for (let i = 0; i < 9; i++) k.box('cham', 0x8f4b33, w * 0.16, w * (0.05 + k.rand() * 0.13), w * 0.16, (k.rand() - 0.5) * w * s, y, (k.rand() - 0.5) * w * s * l); }
   // tiền sảnh
   const sw = Math.max(w * 0.42, cw + 0.8), sh = Math.max(body * 0.62, ch * 1.2); tuong(sw, sh, w * 0.34, (w * l) / 2 + w * 0.14); k.floor(sw, w * 0.34, 1.3, 1.3, 0, (w * l) / 2 + w * 0.14); k.slab('cham', 0xab6f56, [[-sw * 0.62, 0], [sw * 0.62, 0], [0, w * 0.42]], w * 0.36, 0, 1.3 + sh, (w * l) / 2 + w * 0.15);
@@ -547,7 +548,7 @@ export function block(k: Kit, w: number, h: number, d: number, o: { floors?: num
   if (o.roof === null) { k.box('plaster', tr, w + 0.5, 0.7, d + 0.5, 0, h, 0); } else k.at(0, h, 0, 0, () => roof(k, w + 1, d + 1, o.roofH ?? d * 0.3, { color: o.roof ?? C.tile, lift: 0, orn: 'none', sag: 0, ridge: 1 - d / w }));
 }
 /** Nhà thờ: hai tháp hoặc một tháp, thân dài về -z. */
-export function church(k: Kit, w = 16, len = 34, h = 12, o: { towers?: 1 | 2; th?: number; color?: number; mat?: Mat; spire?: number; spireC?: number; trim?: number; gothic?: boolean; rose?: boolean; roof?: number; /** bề rộng tháp */ tw?: number } = {}) {
+export function church(k: Kit, w = 16, len = 34, h = 12, o: { towers?: 1 | 2; th?: number; color?: number; mat?: Mat; spire?: number; spireC?: number; trim?: number; gothic?: boolean; rose?: boolean; roof?: number; /** bề rộng tháp */ tw?: number; /** mái bằng bê tông có tường chắn */ phang?: boolean } = {}) {
   const c = o.color ?? 0xb7b2a6, m = o.mat ?? 'stone', th = o.th ?? h * 2, tr = o.trim ?? 0xd8d2c4, g = o.gothic !== false, sp = o.spire ?? h * 0.7, tw = o.tw ?? w * 0.3;
   k.box('stone', C.stone, w + 2, 1.6, len + 3, 0, -1, -len / 2 + 1);
   const nb = Math.round(len / 4.4), one = o.towers === 1, dm = one ? Math.max(1.5, tw * 0.5) : Math.max(1.6, w * 0.15), dh = h * 0.36, vm = g ? 'nhon' : 'tron', lot = (e: number): [number, -1 | 1] | undefined => (m === 'wood' ? undefined : [0xf2e9d8, e > 0 ? 1 : -1]), bay = (i: number) => -(i + 0.7) * (len / nb) + 0.6;
@@ -557,8 +558,8 @@ export function church(k: Kit, w = 16, len = 34, h = 12, o: { towers?: 1 | 2; th
     N.vach(k, w * 0.9, h * 0.62, 0.4, m, c, [{ x: 0, w: dm, h: dh, vom: vm }], { z: -0.2, lot: lot(-1) }); k.box(m, c, w * 0.52, h * 0.42, 0.4, 0, h * 0.58, -0.2);
     k.at(0, 0, -0.4, 0, () => N.longNhaTho(k, w * 0.9 - 0.8, len - 0.8, h - 0.15, h * 0.62, w * 0.52 - 0.6, nb, { gothic: g, go: m === 'wood', c: m === 'wood' ? 0xb88a5c : 0xf0e6d0 }));
   });
-  k.at(0, h + 0.6, -len / 2, 90, () => { roof(k, len + 0.6, w * 0.52 + 1, h * 0.38, { gable: true, color: o.roof ?? C.tile, orn: 'none', sag: 0 }); for (const s of [-1, 1]) k.slab(m, c, [[-w * 0.26, 0], [w * 0.26, 0], [0, h * 0.36]], 0.3, s * (len / 2 - 0.15), 0, 0, [], { ry: 90 }); });
-  for (const s of [-1, 1]) k.sheet('tile', o.roof ?? C.tile, 4, 2, (u, v) => { const q = s > 0 ? u : 1 - u; return [s * (w * 0.47 - v * w * 0.22), h * 0.62 + 0.6 + v * h * 0.16, -q * len]; }, [len, w * 0.24]);
+  if (o.phang) { k.box(m, c, w * 0.52 + 0.4, 0.5, len + 0.4, 0, h + 0.5, -len / 2); for (const s of [-1, 1]) { k.box(m, tr, 0.35, 1, len + 0.6, s * (w * 0.26 + 0.1), h + 0.8, -len / 2); k.box(m, c, w * 0.22, 0.4, len, s * w * 0.36, h * 0.62 + 0.55, -len / 2); k.box(m, tr, 0.35, 0.9, len + 0.4, s * w * 0.46, h * 0.62 + 0.6, -len / 2); k.fine(() => { const n = Math.round(len / 1.1); for (let i = 0; i < n; i++) { k.box(m, tr, 0.42, 0.55, 0.5, s * (w * 0.26 + 0.1), h + 1.75, -(i + 0.5) * (len / n)); k.box(m, tr, 0.4, 0.5, 0.5, s * w * 0.46, h * 0.62 + 1.45, -(i + 0.5) * (len / n)); } }); } k.box(m, tr, w * 0.52, 1, 0.35, 0, h + 0.8, -len); } else k.at(0, h + 0.6, -len / 2, 90, () => { roof(k, len + 0.6, w * 0.52 + 1, h * 0.38, { gable: true, color: o.roof ?? C.tile, orn: 'none', sag: 0 }); for (const s of [-1, 1]) k.slab(m, c, [[-w * 0.26, 0], [w * 0.26, 0], [0, h * 0.36]], 0.3, s * (len / 2 - 0.15), 0, 0, [], { ry: 90 }); });
+  if (!o.phang) for (const s of [-1, 1]) k.sheet('tile', o.roof ?? C.tile, 4, 2, (u, v) => { const q = s > 0 ? u : 1 - u; return [s * (w * 0.47 - v * w * 0.22), h * 0.62 + 0.6 + v * h * 0.16, -q * len]; }, [len, w * 0.24]);
   for (let i = 0; i < nb; i++) for (const s of [-1, 1]) { const z = -(i + 0.7) * (len / nb) + 0.6; k.at(s * (w * 0.45 - 0.2), 1.6, z, s * 90, () => N.kinhMau(k, 1.3, h * 0.36, g, i)); k.at(s * (w * 0.26 - 0.1), h * 0.75 + 0.6, z, s * 90, () => N.kinhMau(k, 1, h * 0.2, g, i + 2)); k.box(m, tr, 0.9, h * 0.6, 0.6, s * w * 0.46, 0.6, z + len / nb / 2); }
   const tower = (x: number) => k.at(x, 0.6, 0.3, 0, () => {
     const q = tw / 2, rong = one, H1 = h * 0.5; if (!rong) { k.box(m, c, tw, th * 0.72, tw); k.solid(tw, tw, th); } else { // tháp một: tầng trệt là tiền sảnh đi xuyên vào lòng nhà thờ

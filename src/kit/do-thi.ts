@@ -50,7 +50,7 @@ export function buuDienNha(k: Kit) {
     for (const y of [h - 1.35, h - 0.5]) k.box('plaster', tr, w + 0.8, 0.42, y > h - 1 ? 4.2 : 1, 0, y, y > h - 1 ? 0 : 1.7); k.fine(() => { for (let i = 0; i < 36; i++) k.box('plaster', trang, 0.2, 0.26, 0.24, (i - 17.5) * 0.47, h - 0.76, 2); }); k.at(0, h, 0, 0, () => F.lanMai(k, w, 4, tr)); k.at(0, h, 1.2, 0, () => F.tranCong(k, 9, 2.4, c, tr)); k.box('metal', 0x8a978e, w - 1, 1.4, 4, 0, h, -1.4);
   });
 }
-export function ducBaNha(k: Kit) { A.church(k, 24, 54, 17, { towers: 2, th: 33, spire: 20, spireC: 0x6a7278, mat: 'brick', color: 0xac6a50, trim: 0xb8806a, gothic: false, roof: 0x9a4a34 }); }
+export function ducBaNha(k: Kit) { A.church(k, 24, 54, 17, { towers: 2, th: 33, spire: 20, spireC: 0xd4d9dc, mat: 'brick', color: 0xba7a58, trim: 0xd0a080, gothic: false, roof: 0x9a4a34 }); }
 export const cxParis = (k: Kit) => { k.on(0, 0, 0, () => { k.cyl('stone', 0x9a968a, 1.5, 1.8, 0.5, 0, 0, 0, 24); A.pedestal(k, 1.7, 2.4); k.at(0, 2.4, 0, 0, () => { k.lathe('smooth', 0xf4f2ec, [[0.75, 0], [0.7, 0.9], [0.5, 1.9], [0.56, 2.6], [0.36, 3.1], [0.16, 3.3]], 18); k.ball('smooth', 0xf4f2ec, 0.27, 0, 3.55, 0, 1.2, 14); k.sheet('smooth', 0xf4f2ec, 14, 8, (u, v) => { const a = u * 6.283, r = 0.31 + v * 0.5; return [Math.sin(a) * r * 0.85, 3.8 - v * 1.6, Math.cos(a) * r * 0.6 - 0.12]; }); k.ball('smooth', 0xf4f2ec, 0.2, 0, 2.35, 0.55); }); k.post(0, 0, 1.6, 4); }); };
 export function buuDien(k: Kit, s: S) {
   k.biome = 'city'; k.start = { x: 0, z: 38, r: 180 }; k.radius = 125; pho(k, [[[-150, 44], [150, 44], 10], [[-46, 44], [-46, -120], 9], [[46, 44], [46, -120], 9]]); k.pave(0, 22, 74, 30, 'stone'); buuDienNha(k); k.pave(-18, 78, 50, 60, 'stone'); vachQua(k, -14, 44, 8, 90); vachQua(k, 14, 44, 8, 90);
