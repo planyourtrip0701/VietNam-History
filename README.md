@@ -122,6 +122,7 @@ Các script Python cần `numpy`, `pillow`, `shapely`, `pyshp`.
   - mèo: [3d modelling my cat: Fripouille](https://sketchfab.com/3d-models/0ab14bf98e754f8d90fe1bf1c84ca66c), guillaume bolis
 - Người: cơ thể MakeHuman (CC0). Dáng đi: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 - Mặt bằng nhà, đường, cây: © OpenStreetMap contributors, ODbL. Các tệp trong `public/data/osm/` là dữ liệu phái sinh, cùng giấy phép ODbL.
+- Vành ngoài mở rộng (`public/data/vung/`): [Overture Maps](https://overturemaps.org) bản 2026-12-16.0, gồm nhà, đường, mặt nước và loại đất từ © OpenStreetMap contributors (ODbL), Microsoft ML Buildings (ODbL), Google Open Buildings (CC BY 4.0) và TomTom. Các tệp này là dữ liệu phái sinh, giấy phép ODbL.
 - Ảnh vệ tinh: Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0.
 - Ảnh vật liệu, cây, bầu trời: Poly Haven (CC0).
 - Ranh giới tỉnh: Natural Earth 1:10m (public domain), gộp từ 63 tỉnh cũ theo Nghị quyết 202/2025/QH15.
@@ -159,6 +160,29 @@ Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
 
 `Siêu nét 4K` vẽ mỗi khung với số điểm ảnh của 3840×2160 rồi thu về màn hình (tối đa gấp đôi mỗi chiều), bóng đổ 6144 px. Chế độ Tự động chỉ chọn mức này với card đồ họa mạnh, và tự hạ khi khung hình chậm.
 
+### Vành ngoài
+
+349 nơi đi tiếp được ra vành ngoài, bán kính 436 m thay cho khoảng 130 m trước đây (`src/kit/vung.ts`, `src/world/pho.ts`): 114.670 nhà và 25.549 đoạn đường đặt đúng vị trí, đúng hình chân nhà theo bản đồ. Mặt tiền, màu sơn và phần lớn số tầng là ước lượng vì dữ liệu nguồn không có. Khối nhà dài được tách thành các nhà ống 4–5,5 m. 22 nơi không có vành ngoài (hang động, đảo xa, nơi thiếu dữ liệu).
+
+- Chi tiết mặt phố (cột điện, dây, biển hiệu, xe dựng, chậu cây) chỉ dựng quanh nhân vật theo ô 44 m.
+- Xe máy, ô tô chạy bên phải trên đường thật và nhường nhân vật.
+- Bóng đổ xa ±250 m là một bản đồ bóng thứ hai, chỉ vẽ lại khi đi được 55 m hoặc đổi buổi. Mặt nước phản chiếu cảnh thật bằng một lượt vẽ gương (`src/world/xa.ts`).
+- Ban đêm cửa sổ và đèn đường sáng; ánh nắng có luồng qua không khí (`KhongKhiPass`, `src/world/post.ts`).
+
+Tạo lại dữ liệu:
+
+```bash
+python3 scripts/fetch_overture.py sites.json ov
+```
+
+```bash
+node --no-warnings scripts/export_cho.ts 0 1 > cho.json
+```
+
+```bash
+python3 scripts/build_vung.py ov cho.json
+```
+
 ## Hiệu năng
 
 Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình (`src/world/path.ts`) nên không khựng ở cảnh lớn. `src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.
@@ -167,7 +191,7 @@ Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình
 
 - Đây là bộ chọn lọc 371 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
 - Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; mỗi nơi có bố cục riêng theo tư liệu công khai, nhưng chỉ một phần kích thước tìm được nguồn xác nhận, phần còn lại ước lượng; nội thất và khoảng cách giữa các toà có chỗ phục x bản đo vẽ.
-- Đường mòn, cầu dài, đập, thác và núi được thu ngắn cho vừa bán kính đi bộ 130 m, ví dụ cầu Hiền Lương 178 m dựng 96 m, cầu kính Bạch Long 632 m dựng khoảng 108 m.
+- Đường mòn, cầu dài, đập, thác và núi được thu ngắn cho vừa vùng dựng tay bán kính khoảng 130 m, ví dụ cầu Hiền Lương 178 m dựng 96 m, cầu kính Bạch Long 632 m dựng khoảng 108 m.
 - Hang động rút ngắn chiều dài, nhũ đá đặt theo mô tả chứ không theo bản đo. Sơn Đoòng thay đoạn đu dây bằng dốc đi bộ và hạ thấp trần.
 - Tháp chuông nhà thờ, tháp mộ, tượng và đài đặc ngoài đời thì trong mô hình cũng không vào được. Đồ đạc trong nhà là phục dựng.
 - Không dùng ảnh hay dữ liệu của Google Maps vì điều khoản sử dụng không cho phép.

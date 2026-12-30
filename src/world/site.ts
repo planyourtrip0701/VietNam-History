@@ -14,8 +14,12 @@ import { placeFauna } from '../kit/fauna.ts';
 import { Body } from './player.ts';
 import { pathSteps, type Way } from './path.ts';
 import { animalFigures, bakeFigures } from './figures.ts';
-import { buckets, material, nearCells, TRONG, realize, wind, type Backdrop, type Built } from './realize.ts';
+import { buckets, DEM, material, nearCells, TRONG, realize, wind, type Backdrop, type Built } from './realize.ts';
 import { Kit as KitClass } from '../kit/kit.ts';
+import { RONG, Vung, type VungPlan } from '../kit/vung.ts';
+import { heightField } from './realize.ts';
+import { GiaoThong, PhoNgoai } from './pho.ts';
+import { BongXa, SoiNuoc } from './xa.ts';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 /** Mức có đủ chi tiết đẹp nhất. */
@@ -24,8 +28,8 @@ export const cao = (q: Quality) => q === 'high' || q === 'ultra';
 const K4 = 3840 * 2160;
 /** Tỉ lệ khung vẽ: mức Siêu nét luôn vẽ đủ một khung 4K rồi thu về màn hình, tối đa gấp đôi mỗi chiều. */
 export const tile = (q: Quality, w: number, h: number, dpr: number) => q === 'ultra' ? Math.min(dpr * 2, Math.max(Math.min(dpr, 2), Math.sqrt(K4 / (w * h)))) : Math.min(dpr, QUALITY[q].dpr);
-export const QUALITY: Record<Quality, { tex: number; shadow: number; grass: number; plants: number; dpr: number; npc: number }> = {
-  low: { tex: 1024, shadow: 1024, grass: 0, plants: 0.6, dpr: 1, npc: 8 }, medium: { tex: 2048, shadow: 2048, grass: 7000, plants: 1, dpr: 1.5, npc: 18 }, high: { tex: 4096, shadow: 4096, grass: 16000, plants: 1, dpr: 2, npc: 30 }, ultra: { tex: 4096, shadow: 6144, grass: 20000, plants: 1, dpr: 2, npc: 30 },
+export const QUALITY: Record<Quality, { tex: number; shadow: number; /** Bản đồ bóng tầm xa. */ xa: number; /** Số xe chạy trên đường. */ xe: number; grass: number; plants: number; dpr: number; npc: number }> = {
+  low: { tex: 1024, shadow: 1024, xa: 0, xe: 8, grass: 0, plants: 0.6, dpr: 1, npc: 8 }, medium: { tex: 2048, shadow: 2048, xa: 2048, xe: 22, grass: 7000, plants: 1, dpr: 1.5, npc: 18 }, high: { tex: 4096, shadow: 4096, xa: 4096, xe: 46, grass: 16000, plants: 1, dpr: 2, npc: 30 }, ultra: { tex: 4096, shadow: 6144, xa: 4096, xe: 60, grass: 20000, plants: 1, dpr: 2, npc: 30 },
 };
 interface Walker { c: Character; act: Act; walk: boolean; r: number; hx: number; hz: number; tx: number; tz: number; v: number; wait: number; vm: number; skip: number }
 const FM = new THREE.Matrix4(), FR = new THREE.Frustum(), SP = new THREE.Sphere();
@@ -36,15 +40,17 @@ export class SiteWorld {
   kit: Kit; built: Built; body: Body; hero: Character; yaw = 0; pitch = 0.2; dist = 5.6; /** Nhìn bằng mắt nhân vật. */ fp = false; room: Room | null = null; onRoom: (r: Room | null, fp: boolean) => void = () => {}; near: Spot | null = null; heading = 0; speed = 0;
   onNear: (s: Spot | null) => void = () => {}; auto: { i: number; wait: number; stuck: number; tries: number; way: [number, number, number][] | null; at: number; find: Generator<void, Way> | null; got: Way | null; avoid: [number, number][] } | null = null; onAuto: (s: Spot | null) => void = () => {}; onUserMove: () => void = () => {};
   private sky = new Sky(); private sun = new THREE.DirectionalLight(0xffffff, 3); private hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1);
+  private pho: PhoNgoai | null = null; private giao: GiaoThong | null = null; private bongXa: BongXa | null = null; private soi: SoiNuoc | null = null;
   private dong: Dong; /** Nhân vật vừa đẩy một cánh cửa. */ onCua: () => void = () => {};
   private cells: (x: number, z: number, r: number) => void; private gone = false;
   private t = 0; private markers: { g: THREE.Group; s: Spot; seen: boolean }[] = []; private npcs: Walker[] = []; private animals: Animals | null = null; private scans: ReturnType<typeof scanMesh>[] = []; private pts: THREE.PointLight[] = [];
   private grass: THREE.InstancedMesh | null = null; private gAt = new THREE.Vector2(1e9, 1e9); private gPos: Float32Array = new Float32Array(0); private camPos = new THREE.Vector3(); private look = new THREE.Vector3(); private idleT = 0; private held = 0; private frame = 0; private curD = 5.6; private env: THREE.WebGLRenderTarget | null = null; private time: TimeOfDay = 'day'; private q: Quality;
 
-  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality, kind = '', local = '', dataUrl = '', scans: { s: ScanRef; d: ScanData }[] = [], name = '') {
+  constructor(kit: Kit, bd: Backdrop | null, outfit: string, q: Quality, kind = '', local = '', dataUrl = '', scans: { s: ScanRef; d: ScanData }[] = [], name = '', vung: VungPlan | null = null) {
     this.q = q;
     if (scans.length) { kit.field = scanField(scans.filter((q) => q.s.solid)); scanTrees(kit, scans); }
-    this.kit = kit.settle({ name, kind }); for (const s of kit.spots) { const h = kit.field?.h(s.x, s.z); if (h != null && Math.abs(h - s.y) < 6) s.y = h; } const Q = QUALITY[q]; bakeFigures(kit); this.built = realize(kit, bd, Q); this.cells = nearCells(kit, this.built.group); if (dataUrl) void animalFigures(kit, dataUrl + 'animals/').then((k) => { if (k && !this.gone) this.scene.add(buckets(k.buckets)); }).catch(() => undefined); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
+    this.kit = kit.settle({ name, kind }); for (const s of kit.spots) { const h = kit.field?.h(s.x, s.z); if (h != null && Math.abs(h - s.y) < 6) s.y = h; } const Q = QUALITY[q]; if (vung && kit.backdrop && !kit.cave) { const nen = heightField(kit, bd, true), v = new Vung(kit, vung, nen); if (!kit.real) kit.north = vung.a; kit.vung = v; kit.boxes.push(...v.vatCan(nen)); kit.floors.push(...v.cau); } bakeFigures(kit); this.built = realize(kit, bd, Q); this.cells = nearCells(kit, this.built.group); if (dataUrl) void animalFigures(kit, dataUrl + 'animals/').then((k) => { if (k && !this.gone) this.scene.add(buckets(k.buckets)); }).catch(() => undefined); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
+    if (kit.vung) { this.pho = new PhoNgoai(kit, this.built.height, cao(q) ? 66 : q === 'medium' ? 44 : 22); this.giao = new GiaoThong(kit, this.built.height, Q.xe); this.scene.add(this.pho.group, this.giao.group); }
     this.dong = new Dong(kit, this.built.height, q); this.dong.onCua = () => { this.hero.moCua(); this.onCua(); }; this.scene.add(this.dong.group);
     for (const q of scans) { const m = scanMesh(q); this.scans.push(m); this.scene.add(m.g); }
     if (!kit.cave) this.scene.add(this.sky.mesh);
@@ -56,11 +62,18 @@ export class SiteWorld {
     if (dataUrl) { this.animals = new Animals(kit, this.built.height); this.scene.add(this.animals.group); void this.animals.load(dataUrl + 'animals/', placeFauna(kit, kind)); }
     for (let i = 0; i < (kit.cave || kit.hang ? 6 : 4 /* số đèn cố định để mọi cảnh dùng chung shader đã biên dịch */); i++) { const p = new THREE.PointLight(0xffffff, 0, kit.cave ? 60 : kit.hang ? kit.hang.o.xa ?? 34 : 16, 1.7); this.pts.push(p); this.scene.add(p); }
     if (Q.grass && kit.grassy > 0) this.makeGrass(Math.round(Q.grass * Math.min(1.4, kit.grassy)));
+    if (Q.xa && !kit.cave) { const b = (this.bongXa = new BongXa(this.scene, Q.xa)); let cu: [THREE.Object3D, boolean][] = []; b.khi((an) => { const l = [this.hero.root, this.dong.group, ...(this.animals ? [this.animals.group] : []), ...(this.giao ? [this.giao.group] : []), ...this.npcs.map((n) => n.c.root), ...(this.grass ? [this.grass] : [])]; if (an) { cu = l.map((o) => [o, o.visible]); for (const o of l) o.visible = false; this.built.plants.bong(this.body.x, this.body.z, 265); } else { for (const [o, v] of cu) o.visible = v; this.built.plants.bong(null); this.built.plants.update(this.camera, this.body.x, this.body.z); } }); }
+    if (cao(q) && this.built.matNuoc && !kit.cave) this.soi = new SoiNuoc(this.built.matNuoc, [this.sky.mesh, ...(this.grass ? [this.grass] : [])]);
     this.place(0, true);
   }
+  /** Các lượt vẽ phụ trước khung chính: bóng tầm xa và ảnh soi mặt nước. */
+  truocVe(r: THREE.WebGLRenderer) { const b = this.body; this.bongXa?.update(r, this.scene, this.sun, this.time, b.x, b.y, b.z); if (this.soi) this.soi.update(r, this.scene, this.camera, this.q === 'ultra' ? 0.4 : 0.5, this.built.water!.uniforms); }
+  /** Bản đồ bóng và nắng cho lớp tia nắng trong không khí. */
+  get nang() { return this.bongXa && { den: this.bongXa.den, sun: this.sun, time: this.time, suong: this.kit.mist, tam: this.body }; }
   /** Người qua lại: đi dạo giữa các điểm thoáng, tránh vật cản và nhường người chơi; ở xa cập nhật thưa hơn. */
   private people(dt: number) {
     const b = this.body, cam = this.camera.position; FM.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse); FR.setFromProjectionMatrix(FM); this.frame++;
+    if (this.kit.vung && this.frame % 20 === 0) this.keo();
     for (let i = 0; i < this.npcs.length; i++) {
       const n = this.npcs[i], p = n.c.root.position, d = Math.hypot(p.x - b.x, p.z - b.z), dc = Math.hypot(p.x - cam.x, p.z - cam.z); SP.center.set(p.x, p.y + 0.9, p.z); SP.radius = 1.3; const seen = dc < 130 && (FR.intersectsSphere(SP) || d < 8); n.c.root.visible = seen; n.skip += dt;
       const net = cao(this.q) ? 2.4 : 1, every = dc < 16 * net ? 1 : dc < 40 * net ? 2 : 4; if (!seen && dc > 40 && !n.walk) continue; if ((this.frame + i) % (seen ? every : 6)) continue; const h = Math.min(0.2, n.skip); n.skip = 0; let sp = 0;
@@ -75,19 +88,27 @@ export class SiteWorld {
       if (!seen) continue; n.v += (sp - n.v) * Math.min(1, h * 6); n.c.lod(dc / net); n.c.shadow(dc < 34); n.c.update(h, n.v, n.act === 'idle' && !n.walk && d < 3.4 ? 'wave' : n.act);
     }
   }
-  private clear(x0: number, z0: number, y0: number, x1: number, z1: number) { const l = Math.hypot(x1 - x0, z1 - z0), pv = this.kit.paves.length > 0; let g = y0; for (let s = 0.8; s <= l; s += 0.8) { const x = x0 + ((x1 - x0) * s) / l, z = z0 + ((z1 - z0) * s) / l, h = this.body.support(x, z, g); if (h < -0.15 || Math.abs(h - g) > 0.4 || Math.hypot(x, z) > this.kit.radius || this.kit.wall(x, z, 0.5) || (pv && s > l - 0.9 && !this.kit.paved(x, z, 0.3) && Math.random() < 0.7)) return false; g = h; } return true; }
+  /** Ra vành ngoài thì người đi dạo ở quá xa được đưa tới vỉa hè quanh nhân vật, ngoài khung nhìn, nên phố lúc nào cũng có người. */
+  private keo() {
+    const v = this.kit.vung!, b = this.body; if (Math.hypot(b.x, b.z) < v.r0 + 10) return; const n = this.npcs.find((q) => q.walk && !q.c.root.visible && Math.hypot(q.c.root.position.x - b.x, q.c.root.position.z - b.z) > 85); if (!n) return;
+    for (let k = 0; k < 14; k++) { const a = Math.random() * 6.283, d = 26 + Math.random() * 38, x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d, h = this.built.height(x, z); if (v.tren(x, z) === 1 || !(v.tren(x, z) || [0, 1.57, 3.14, 4.71].some((e) => v.tren(x + Math.sin(e) * 4, z + Math.cos(e) * 4))) || this.kit.wall(x, z, 0.5) || h < 0 && this.kit.water !== 'none' || v.uot(x, z) > 0.05 || Math.hypot(x, z) > RONG - 10) continue; SP.center.set(x, h + 0.9, z); SP.radius = 1.4; if (d < 50 && FR.intersectsSphere(SP)) continue; n.c.root.position.set(x, h, z); n.hx = n.tx = x; n.hz = n.tz = z; n.wait = 0; return; }
+  }
+  private clear(x0: number, z0: number, y0: number, x1: number, z1: number) { const l = Math.hypot(x1 - x0, z1 - z0), pv = this.kit.paves.length > 0; let g = y0; for (let s = 0.8; s <= l; s += 0.8) { const x = x0 + ((x1 - x0) * s) / l, z = z0 + ((z1 - z0) * s) / l, h = this.body.support(x, z, g); if (h < -0.15 || Math.abs(h - g) > 0.4 || Math.hypot(x, z) > (this.kit.vung ? RONG - 6 : this.kit.radius) || this.kit.wall(x, z, 0.5) || (this.kit.vung?.tren(x, z) === 1 && Math.random() < 0.6) || (pv && s > l - 0.9 && !this.kit.vung?.tren(x, z) && !this.kit.paved(x, z, 0.3) && Math.random() < 0.7)) return false; g = h; } return true; }
   setOutfit(id: string) { this.scene.remove(this.hero.root); this.hero.dispose(); this.hero = new Character(outfitById(id)); this.scene.add(this.hero.root); }
   async setTime(p: TimeOfDay, renderer: THREE.WebGLRenderer) {
     await loadSky(p).catch(() => undefined);
     this.time = p; const q = PRESET[p], cave = !!this.kit.cave; this.sky.set(p); this.sun.color.set(q.sunC); this.sun.intensity = cave ? 0 : q.sunI; this.hemi.color.set(cave ? 0xffe2ba : q.hemiS); this.hemi.groundColor.set(cave ? 0x53443a : q.hemiG); this.hemi.intensity = cave ? 1.15 : q.hemi;
-    renderer.toneMappingExposure = cave ? 1.3 : q.exp; const mist = this.kit.mist; this.scene.fog = cave ? new THREE.Fog(0x1a1410, 15, this.kit.cave!.r * this.kit.cave!.long * 2.8) : new THREE.Fog(q.fog, 120 / (1 + mist * 2), 1500 / (1 + mist * 1.6)); this.scene.background = cave ? new THREE.Color(0x120e0b) : null;
+    renderer.toneMappingExposure = cave ? 1.3 : q.exp; const mist = this.kit.mist; this.scene.fog = cave ? new THREE.Fog(0x1a1410, 15, this.kit.cave!.r * this.kit.cave!.long * 2.8) : new THREE.Fog(q.fog, 120 * this.kx / (1 + mist * 2), 1500 * this.kx ** 1.2 / (1 + mist * 1.6)); this.bongXa?.doi(); this.scene.background = cave ? new THREE.Color(0x120e0b) : null;
     this.env = envMap(p, renderer); this.scene.environment = this.env.texture; this.scene.environmentIntensity = cave ? 0.12 : q.env;
     const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); if (cave) u.skyC.value.g = -1; u.sky.value = skyTex(p); { const d = sunDir(p); u.az.value = Math.atan2(d.x, d.z); } u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } if (this.built.falls) this.built.falls.uniforms.light.value = night ? 0.35 : cave ? 0.5 : 0.95;
     if (this.built.clouds) { const u = this.built.clouds.uniforms; u.light.value = night ? 0.12 : p === 'day' ? 0.95 : 0.8; u.sun.value.set(q.sunC); }
+    DEM.value = night ? 0.8 : p === 'dusk' ? 0.35 : p === 'dawn' ? 0.15 : 0; this.pho?.toi(night ? 1 : p === 'dusk' ? 0.55 : 0);
     material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' ? 0.55 : 1.8;
     this.pts.forEach((l) => { l.intensity = 0; }); this.renderer = renderer; this.dark = -1; this.phong = TRONG.value = 0; if (this.kit.hang) this.sau(9);
   }
   private renderer: THREE.WebGLRenderer | null = null; /** Độ sâu trong hang, 0 ngoài trời đến 1 trong lòng núi. */ private dark = -1;
+  /** Có vành ngoài thì tầm nhìn xa hơn: sương lùi ra theo. */
+  private get kx() { return this.kit.vung ? 1.8 : 1; }
   private phong = 0;
   /** Trong phòng, nắng dội từ sàn và tường làm trần sáng ấm lên; mắt quen dần nên phơi sáng tăng nhẹ. */
   private trongPhong(dt: number) {
@@ -98,7 +119,7 @@ export class SiteWorld {
   private sau(dt: number) {
     const q = PRESET[this.time], want = this.kit.hang!.toi(this.body.x, this.body.z); if (Math.abs(want - this.dark) < 0.002) return; const t = this.dark < 0 ? want : this.dark + (want - this.dark) * Math.min(1, dt * 1.8); this.dark = t; const mix = (a: number, b: number) => a + (b - a) * t, c = SAU;
     this.sun.intensity = q.sunI * (1 - t); this.hemi.color.set(q.hemiS).lerp(c.set(0xffe2ba), t); this.hemi.groundColor.set(q.hemiG).lerp(c.set(0x53443a), t); this.hemi.intensity = mix(q.hemi, 1); this.scene.environmentIntensity = mix(q.env, 0.1); if (this.renderer) this.renderer.toneMappingExposure = mix(q.exp, 1.4);
-    const f = this.scene.fog as THREE.Fog, m = this.kit.mist; f.color.set(q.fog).lerp(c.set(0x17120f), t); f.near = mix(120 / (1 + m * 2), 24); f.far = mix(1500 / (1 + m * 1.6), 260); material('glow').emissiveIntensity = mix(this.time === 'night' ? 3.4 : this.time === 'day' ? 0.55 : 1.8, 2.8);
+    const f = this.scene.fog as THREE.Fog, m = this.kit.mist; f.color.set(q.fog).lerp(c.set(0x17120f), t); f.near = mix(120 * this.kx / (1 + m * 2), 24); f.far = mix(1500 * this.kx ** 1.2 / (1 + m * 1.6), 260); material('glow').emissiveIntensity = mix(this.time === 'night' ? 3.4 : this.time === 'day' ? 0.55 : 1.8, 2.8);
     const w = this.built.water; if (w) { const u = w.uniforms, night = this.time === 'night'; u.skyC.value.set(q.mid).lerp(c.set(0x2a2620), t); if (t > 0.6) u.skyC.value.g = -1; u.sunC.value.set(q.sunC).multiplyScalar((1 - t) * (night ? 0.5 : 1)); u.light.value = mix(night ? 0.16 : this.time === 'day' ? 1 : 0.78, 0.35); }
   }
   private marker(s: Spot) {
@@ -161,7 +182,7 @@ export class SiteWorld {
       this.pts.forEach((p, i) => { const e = l[i]; if (!e) { p.intensity = 0; return; } p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k * (this.kit.cave ? 1 : Math.min(1, Math.max(0, (out - e.d) / 3))); });
     }
     const rm = this.kit.roomAt(b.x, b.y, b.z); if (rm?.name !== this.room?.name) { this.room = rm; this.onRoom(rm, this.fp); } this.hero.root.visible = !this.fp; if (!this.kit.cave && !this.kit.hang) this.trongPhong(dt);
-    this.place(dt, this.nhay); this.nhay = false; this.camera.updateMatrixWorld(); this.cells(this.camera.position.x, this.camera.position.z, cao(this.q) ? 62 : this.q === 'medium' ? 40 : 18); this.built.plants.update(this.camera, b.x, b.z); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
+    this.place(dt, this.nhay); this.nhay = false; this.camera.updateMatrixWorld(); this.cells(this.camera.position.x, this.camera.position.z, cao(this.q) ? 62 : this.q === 'medium' ? 40 : 18); this.built.plants.update(this.camera, b.x, b.z); this.pho?.update(b.x, b.z, this.t < 0.2); this.giao?.update(dt, b.x, b.z, (x, z) => { SP.center.set(x, b.y + 1, z); SP.radius = 3; return FR.intersectsSphere(SP); }); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
   }
   /** Hướng nhìn thoáng nhất quanh chỗ đứng, ưu tiên `h`, để vào phòng không quay mặt vào tường. */
   openView(h: number): number {
@@ -180,7 +201,7 @@ export class SiteWorld {
   private light(ox: number, oz: number) {
     const b = this.body, s = sunDir(this.time), snapTo = (v: number) => Math.round(v / 2) * 2, px = snapTo(b.x + ox), pz = snapTo(b.z + oz); this.sun.target.position.set(px, b.y, pz); this.sun.position.set(px + s.x * 150, b.y + s.y * 150, pz + s.z * 150);
   }
-  dispose() { this.gone = true; this.built.dispose(); this.dong.dispose(); this.animals?.dispose(); this.scans.forEach((s) => s.dispose()); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.sky.mesh.geometry.dispose();
+  dispose() { this.gone = true; this.built.dispose(); this.dong.dispose(); this.pho?.dispose(); this.giao?.dispose(); this.bongXa?.dispose(); this.soi?.dispose(); this.animals?.dispose(); this.scans.forEach((s) => s.dispose()); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.sky.mesh.geometry.dispose();
     // Quét nốt những gì còn trong cảnh. Bộ nhớ đệm dùng chung bị giải phóng cũng không sao: three tự nạp lại khi vẽ.
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh; if (!m.geometry) return; m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose();

@@ -36,7 +36,7 @@ export function applyOsm(kit: Kit, d: OsmPlan) {
 }
 const OLD = [0xe8bc58, 0xdcaa48, 0xe4c070, 0xd8b46a], AWN = [0xb8402e, 0x2f6a4a, 0x2f5a8a, 0xc8902c, 0x7a7a78], BOARD = [0xc83028, 0x1f5a9a, 0x1f7a4a, 0xe0a820, 0xf0eee8, 0x2a2a2c];
 /** Mặt phố: gờ sàn từng tầng, cục nóng điều hòa, mái hiên, biển hiệu và ống nước ở phía quay ra đường. */
-function street(kit: Kit, ps: number[][], top: number, lv: number, col: number, r: () => number) {
+export function street(kit: Kit, ps: number[][], top: number, lv: number, col: number, r: () => number) {
   const lt = new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.35).getHex();
   for (let i = 0; i < ps.length; i++) {
     const a = ps[i], b = ps[(i + 1) % ps.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 2.6) continue; const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, road = [4, 8, 12].some((e) => kit.paved(mx + nx * e, mz + nz * e, 0));
@@ -50,14 +50,14 @@ function street(kit: Kit, ps: number[][], top: number, lv: number, col: number, 
   }
 }
 /** Nhà theo đúng mặt bằng: tường có cửa sổ, ban công; mái bằng có lan can hoặc mái ngói, mái tôn. */
-function house(kit: Kit, p: number[][], lv: number, roof: number, r: () => number) {
+export function house(kit: Kit, p: number[][], lv: number, roof: number, r: () => number, chi = true, /** Cạnh giáp vách nhà bên: tường trơn không cửa. */ kin: number[] = []) {
   if (kit.oldTown) { lv = Math.min(2, lv); roof = 1; }
   const o = obb(p), base = Math.min(...p.map((q) => kit.ground(q[0], q[1]))) - 0.4, top = Math.max(...p.map((q) => kit.ground(q[0], q[1]))), H = top + lv * 3.4 + 0.15, WL = kit.oldTown ? OLD : WALL, col = WL[Math.floor(r() * WL.length)], area = p.reduce((s, q, i) => { const n = p[(i + 1) % p.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0) / 2, ps = area > 0 ? p : [...p].reverse();
   const mat = (lv <= 1 ? 'nha1' : lv >= 7 ? 'nha3' : 'nha2') as Mat, off = Math.floor(r() * 8) / 8, P: number[] = [], U: number[] = [], N: number[] = [];
-  for (let i = 0; i < ps.length; i++) { const a = ps[i], b = ps[(i + 1) % ps.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.3) continue; const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, bays = Math.max(1, Math.round(l / 4.2)) / 4, v0 = (base - top) / 3.4 / 4, v1 = (H - top) / 3.4 / 4, u0 = l < 2.4 ? 0.985 : off, u1 = l < 2.4 ? 0.999 : off + bays;
+  for (let i = 0; i < ps.length; i++) { const a = ps[i], b = ps[(i + 1) % ps.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.3) continue; const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, bays = Math.max(1, Math.round(l / 4.2)) / 4, v0 = (base - top) / 3.4 / 4, v1 = (H - top) / 3.4 / 4, tr = l < 2.4 || kin.includes(i), u0 = tr ? 0.985 : off, u1 = tr ? 0.999 : off + bays;
     P.push(b[0], base, b[1], a[0], base, a[1], a[0], H, a[1], b[0], base, b[1], a[0], H, a[1], b[0], H, b[1]); U.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); for (let k = 0; k < 6; k++) N.push(nx, 0, nz); }
   const add = (m: Mat, c: number, q: number[], n: number[], u?: number[]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); if (u) { g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.userData.uv = true; } kit.add(m, c, g); };
-  add(mat, col, P, N, U); if (Math.hypot(o.x, o.z) < 125) kit.fine(() => street(kit, ps, top, lv, col, r));
+  add(mat, col, P, N, U); if (chi && Math.hypot(o.x, o.z) < 125) kit.fine(() => street(kit, ps, top, lv, col, r));
   const c = Math.cos(o.ang), s = Math.sin(o.ang), at = (u: number, v: number) => [o.x + u * c - v * s, o.z + u * s + v * c], quad = ps.length === 4 || (o.hw * o.hd * 4) / Math.abs(area) < 1.15;
   if (roof && quad) {
     const e = 0.55, hw = o.hw + e, hd = o.hd + e, h = Math.min(4, o.hd * (r() < 0.5 ? 0.62 : 0.42)), y = H - 0.15, q: number[] = [], n: number[] = [], rc = ROOF[Math.floor(r() * ROOF.length)], hip = r() < 0.35 ? Math.min(o.hd, o.hw * 0.7) : 0, L = Math.hypot(hd, h);
@@ -71,5 +71,5 @@ function house(kit: Kit, p: number[][], lv: number, roof: number, r: () => numbe
     // Bồn nước inox và tum thang, chi tiết quen thuộc trên mái nhà ống.
     if (lv < 7 && o.hw > 3 && o.hd > 2 && r() < 0.7) { const w = at((r() - 0.5) * o.hw, 0); if (inside(ps, w[0], w[1])) { kit.box('plaster', col, 2.4, 2.3, 2.6, w[0], H, w[1], { ry: (-o.ang * 180) / Math.PI }); const k = at(o.hw * 0.62, 0); if (inside(ps, k[0], k[1])) kit.cyl('metal', 0xd2d7da, 0.55, 0.55, 1.3, k[0], H + 0.5, k[1], 12); } }
   }
-  kit.boxes.push({ x: o.x, z: o.z, hw: o.hw, hd: o.hd, c, s: -s, y0: base, y1: H });
+  kit.boxes.push({ x: o.x, z: o.z, hw: o.hw, hd: o.hd, c, s: -s, y0: base, y1: H }); return { ps, top, lv, col };
 }

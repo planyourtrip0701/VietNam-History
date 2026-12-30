@@ -36,11 +36,15 @@ describe('dữ liệu cảnh', () => {
     for (const id of ids) expect(SITES.some((s) => s.id === id), id).toBe(true);
     for (const id of ids.slice(0, 40)) { const { k, s } = build(id); applyOsm(k, json(`osm/${s.prov}.json`)[id]); k.settle(); expect(k.blocked(k.start.x, k.start.z, 0.35), id).toBeFalsy(); }
   }, 60000);
-  it('mọi địa điểm có ảnh vệ tinh; bản quét có đủ tệp', () => {
+  it('mọi địa điểm có ảnh vệ tinh', () => {
     const sat = Object.assign({}, ...[...new Set(SITES.map((s) => s.prov))].map((p) => json(`sat/${p}.json`))); for (const s of SITES) expect(sat[s.id]?.length, s.id).toBeGreaterThan(1000);
-    const n = new Set<string>(); for (const s of SITES) { const { k } = build(s.id); for (const q of k.scans) n.add(q.id); } expect(n.size).toBe(7);
-    for (const id of n) for (const f of ['.json', '_0.jpg', '_1.jpg']) expect(existsSync(`${D}scan/${id}${f}`), id + f).toBe(true);
-  }, 60000);
+  });
+  // Dựng cả 371 cảnh, chia bốn phần để mỗi phần cách xa hạn giờ.
+  const quet = new Set<string>();
+  it.each([0, 1, 2, 3])('gom bản quét của mọi địa điểm, phần %i/4', (p) => { for (const [i, s] of SITES.entries()) if (i % 4 === p) for (const q of build(s.id).k.scans) quet.add(q.id); }, 60000);
+  it('bản quét có đủ tệp', () => {
+    expect(quet.size).toBe(7); for (const id of quet) for (const f of ['.json', '_0.jpg', '_1.jpg']) expect(existsSync(`${D}scan/${id}${f}`), id + f).toBe(true);
+  });
   it('đám đông và đàn thú không đứng trong vật cản', () => {
     for (const s of SITES.filter((_, i) => i % 6 === 0)) { const { k } = build(s.id); k.settle(s); const c = crowd(k, s.kind, s.outfit, 18); expect(c.length, s.id).toBeGreaterThan(0); expect(c.length).toBeLessThanOrEqual(18); for (const a of placeFauna(k, s.kind)) { expect(Number.isFinite(a.x + a.z), s.id).toBe(true); } }
   }, 60000);

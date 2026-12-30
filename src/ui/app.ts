@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ContactPass, SharpenPass } from '../world/post.ts';
+import { ContactPass, KhongKhiPass, SharpenPass } from '../world/post.ts';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -12,6 +12,7 @@ import { Kit, type Room, type Spot } from '../kit/kit.ts';
 import { cao, SiteWorld, tile, type Quality } from '../world/site.ts';
 import { Character, OUTFITS } from '../world/character.ts';
 import { applyOsm, type OsmPlan } from '../kit/osm.ts';
+import type { VungPlan } from '../kit/vung.ts';
 import { loadScan } from '../world/scan.ts';
 import { loadPbr } from '../world/pbr.ts';
 import { loadSky } from '../world/env.ts';
@@ -61,7 +62,7 @@ export class App {
     const dt = Math.min(0.05, (t - this.last) / 1000 || 0.016), raw = t - this.last; this.last = t;
     if (this.world) {
       const k = this.keys, has = (...a: string[]) => a.some((x) => k.has(x)); let x = 0, y = 0; if (has('ArrowUp', 'KeyW')) y += 1; if (has('ArrowDown', 'KeyS')) y -= 1; if (has('ArrowLeft', 'KeyA')) x -= 1; if (has('ArrowRight', 'KeyD')) x += 1;
-      this.world.update(dt, { x, y, run: has('ShiftLeft', 'ShiftRight'), jump: this.jumpReq }); this.jumpReq = false; this.composer!.render();
+      this.world.update(dt, { x, y, run: has('ShiftLeft', 'ShiftRight'), jump: this.jumpReq }); this.jumpReq = false; this.world.truocVe(this.renderer); this.composer!.render();
       if (!this.busy && document.visibilityState === 'visible') {
         if (this.drs.push(raw) !== null) this.rescale();
         if (save.quality === 'auto' && this.drs.exhausted && this.quality !== 'low') { this.quality = this.quality === 'ultra' ? 'high' : this.quality === 'high' ? 'medium' : 'low'; this.drs.reset(); this.resize(); this.toast('Đã giảm chất lượng để chạy mượt hơn'); }
@@ -76,7 +77,8 @@ export class App {
   private rescale() { const r = tile(this.quality, innerWidth, innerHeight, devicePixelRatio) * this.drs.scale; this.renderer.setPixelRatio(r); this.renderer.setSize(innerWidth, innerHeight, false); this.composer!.setPixelRatio(r); }
   private makeComposer() {
     this.composer?.dispose(); const w = innerWidth, ht = innerHeight, r = this.renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(w * r, ht * r, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : r > devicePixelRatio * 1.6 ? 2 : 4 }); if (this.quality !== 'low') rt.depthTexture = new THREE.DepthTexture(w * r, ht * r, THREE.UnsignedIntType); const c = new EffectComposer(this.renderer, rt); c.setPixelRatio(r); c.setSize(w, ht); c.addPass(new RenderPass(this.world!.scene, this.world!.camera));
-    if (this.quality !== 'low') c.addPass(new ContactPass(this.world!.camera, cao(this.quality) ? 16 : 10));
+    const tx = new ContactPass(this.world!.camera, cao(this.quality) ? 16 : 10); if (this.quality !== 'low') c.addPass(tx);
+    if (cao(this.quality) && !this.world!.kit.cave) c.addPass(new KhongKhiPass(this.world!.camera, this.quality === 'ultra' ? 18 : 14, tx, () => this.world?.nang ?? null));
     const glow = this.time === 'night' || !!this.world!.kit.cave; // ban ngày chỉ đèn và nắng loá mới toả sáng, tường trắng thì không
     if (this.quality !== 'low') c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, ht / 2), glow ? 0.42 : 0.1, 0.5, glow ? 0.92 : 2.2)); c.addPass(new OutputPass()); c.addPass(new SharpenPass(this.quality === 'low' ? 0.14 : this.quality === 'ultra' ? 0.195 : 0.17)); this.composer = c;
   }
@@ -122,7 +124,9 @@ export class App {
   private async backdrop(s: Site): Promise<Backdrop | null> { const t = this.terrain[s.prov], i = t?.ids.indexOf(s.id) ?? -1; if (i < 0) return null; try { const [b, sat] = await Promise.all([fetchBin(`${DATA}terrain/${s.prov}.json`), this.pack<string>('sat', s.prov).then((q) => (q[s.id] ? new THREE.TextureLoader().loadAsync('data:image/jpeg;base64,' + q[s.id]) : null)).catch(() => null)]), a = new Int16Array(b), n = t.n; if (sat) { sat.colorSpace = THREE.SRGBColorSpace; sat.anisotropy = 8; } return { sat, n, size: t.size, elev: t.elev[i], data: a.slice(i * n * n, (i + 1) * n * n) }; } catch { return null; } }
   /** Dữ liệu gộp theo tỉnh; giữ lại tỉnh vừa xem để đi tiếp trong tỉnh không phải tải lại. */
   private packs = new Map<string, { prov: string; data: Promise<Record<string, unknown>> }>();
-  private pack<T>(kind: 'sat' | 'osm', prov: string) { let c = this.packs.get(kind); if (c?.prov !== prov) { c = { prov, data: fetch(`${DATA}${kind}/${prov}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }) }; c.data.catch(() => this.packs.delete(kind)); this.packs.set(kind, c); } return c.data as Promise<Record<string, T>>; }
+  private pack<T>(kind: 'sat' | 'osm' | 'vung', prov: string) { let c = this.packs.get(kind); if (c?.prov !== prov) { c = { prov, data: fetch(`${DATA}${kind}/${prov}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }) }; c.data.catch(() => this.packs.delete(kind)); this.packs.set(kind, c); } return c.data as Promise<Record<string, T>>; }
+  private async vung(s: Site): Promise<VungPlan | null> { this.vungs ??= fetch(DATA + 'vung/index.json').then((r) => (r.ok ? r.json() : [])).then((l: string[]) => new Set(l)).catch(() => new Set<string>()); if (!(await this.vungs).has(s.id)) return null; try { return (await this.pack<VungPlan>('vung', s.prov))[s.id] ?? null; } catch { return null; } }
+  private vungs: Promise<Set<string>> | null = null;
   private async plan(s: Site): Promise<OsmPlan | null> { if (!this.plans.has(s.id)) return null; try { return (await this.pack<OsmPlan>('osm', s.prov))[s.id] ?? null; } catch { return null; } }
   /** Mốc lịch sử của nơi đang tham quan, chia sẵn cho từng điểm dừng. Tải riêng để trang mở nhanh. */
   private su: DiaSu | null = null; private chia: Moc[][] = [];
@@ -130,7 +134,7 @@ export class App {
     const s = byId(id); if (!s || this.busy) return; this.busy = true; this.keys.clear(); const v = h('div', 'veil'), t = h('h2'), p = h('p'); t.textContent = s.name; p.textContent = s.intro; v.append(t, p, h('div', 'bar', '<i style="width:35%"></i>')); this.ui.append(v); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
     const wait = () => new Promise<void>((r) => setTimeout(r, 30)); await wait(); const bd = await this.backdrop(s); await wait();
     try {
-      const su = import('../data/moc.ts').then((m) => m.MOC[id] ?? null).catch(() => null); const kit = new Kit(s.id); s.build(kit); const plan = await this.plan(s); if (plan) applyOsm(kit, plan); const old = this.world; const scans = (await Promise.all(kit.scans.map((q) => loadScan(DATA + 'scan/', q.id).then((d) => ({ s: q, d })).catch(() => null)))).filter((q) => q !== null); const w = new SiteWorld(kit, bd, save.localOutfit ? s.outfit : save.outfit, this.quality, s.kind, s.outfit, DATA, scans, s.name); this.world = w; this.site = s; this.su = await su; this.chia = chiaMoc(this.su?.moc ?? [], kit.spots.length); w.setYears(this.chia.map((l) => l.map(([k]) => k))); w.stay = (q) => Math.min(20, 6.5 + this.mocCua(q).reduce((a, [, b]) => a + 1.2 + b.length / 26, 0)); await w.setTime(this.time, this.renderer); this.map.controls.enabled = false; this.resize(); w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.querySelector('#auto')?.setAttribute('aria-pressed', 'false'); }; this.music.setWater(kit.falls.length ? 0.5 : kit.water === 'sea' ? 0.34 : 0.04);
+      const su = import('../data/moc.ts').then((m) => m.MOC[id] ?? null).catch(() => null); const kit = new Kit(s.id); s.build(kit); const plan = await this.plan(s); if (plan) applyOsm(kit, plan); const vung = await this.vung(s); const old = this.world; const scans = (await Promise.all(kit.scans.map((q) => loadScan(DATA + 'scan/', q.id).then((d) => ({ s: q, d })).catch(() => null)))).filter((q) => q !== null); const w = new SiteWorld(kit, bd, save.localOutfit ? s.outfit : save.outfit, this.quality, s.kind, s.outfit, DATA, scans, s.name, vung); this.world = w; this.site = s; this.su = await su; this.chia = chiaMoc(this.su?.moc ?? [], kit.spots.length); w.setYears(this.chia.map((l) => l.map(([k]) => k))); w.stay = (q) => Math.min(20, 6.5 + this.mocCua(q).reduce((a, [, b]) => a + 1.2 + b.length / 26, 0)); await w.setTime(this.time, this.renderer); this.map.controls.enabled = false; this.resize(); w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.querySelector('#auto')?.setAttribute('aria-pressed', 'false'); }; this.music.setWater(kit.falls.length ? 0.5 : kit.water === 'sea' ? 0.34 : 0.04);
       (v.querySelector('i') as HTMLElement).style.width = '80%'; await wait(); await this.renderer.compileAsync(w.scene, w.camera).catch(() => undefined); old?.dispose(); /* hủy sau khi biên dịch để dùng lại shader */ this.labels.hidden = this.panel.hidden = this.card.hidden = true; this.renderHud();
     } catch (e) { console.error(e); this.toast(`Không dựng được ${s.name}. Thử lại hoặc chọn nơi khác.`); }
     this.drs.reset(); this.resize(); await wait(); v.style.opacity = '0'; setTimeout(() => v.remove(), 480); this.busy = false;
@@ -191,6 +195,7 @@ export class App {
     d.innerHTML = `<p><b>Phần quét từ hiện vật thật</b> (CC BY 4.0; đã giảm lưới, trải lại ảnh, cắt bớt cây):</p><ul>${cr(SCANS)}</ul>
 <p><b>Các công trình còn lại là bản dựng</b> theo đặc điểm kiến trúc đã biết, không phải bản quét hay số đo thực địa. Khoảng cách giữa các công trình được rút ngắn để đi bộ thuận tiện. Người đi lại và thú vật là minh hoạ.</p>
 <p><b>Mốc lịch sử</b> được viết lại ngắn gọn từ Wikipedia tiếng Việt (CC BY-SA 4.0) và báo chí, có dẫn nguồn trong từng dòng thời gian. Mốc theo truyền thuyết hoặc còn bàn cãi được ghi rõ.</p>
+<p><b>Phố xá, làng xóm, sông hồ, ruộng rừng ở vành ngoài</b> đặt theo vị trí và kích thước trong <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>, gồm © OpenStreetMap contributors (ODbL), Microsoft ML Buildings (ODbL), Google Open Buildings (CC BY 4.0) và TomTom. Mặt tiền, màu tường và phần lớn số tầng là ước đoán.</p>
 <p><b>Nhà, đường, cây quanh nhiều địa điểm</b> theo mặt bằng của <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL). Chiều cao và màu tường ở nơi thiếu dữ liệu là ước đoán.</p>
 <p><b>Núi non xung quanh là địa hình thật</b>, lấy từ Terrain Tiles (Mapzen/Tilezen, tổng hợp SRTM, GMTED, ETOPO1), thu nhỏ theo góc nhìn và tăng chiều cao 1,6 lần. Ảnh vệ tinh: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0.</p>
 <p><b>Con người:</b> cơ thể MakeHuman (CC0); dáng đi thu từ người thật. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</p>

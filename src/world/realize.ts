@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fbm, rng, smooth } from '../core/random.ts';
-import type { Biome, Bucket, Kit, Mat, Pave } from '../kit/kit.ts';
+import type { Biome, Bucket, Kit, Mat, Pave, PaveOp } from '../kit/kit.ts';
 import { XA } from '../kit/kit.ts';
 import { canvasTex, flagTex, signTex } from './textures.ts';
 import { isHd, LAYER, LGAIN, LSIZE, NOISE2, ground as GR, packedNormal, tex } from './pbr.ts';
 import { facade } from './facade.ts';
 import { fallMaterial, waterMaterial } from './env.ts';
 import { PlantField } from './field.ts';
+import { BIEN, matDatThat, VI_TU, type Vung } from '../kit/vung.ts';
 
 const D2 = Math.PI / 180;
 export const INNER = 200, OUTER = 1300;
@@ -16,17 +17,29 @@ export interface Backdrop { n: number; size: number; elev: number; data: Int16Ar
 export type HeightFn = (x: number, z: number) => number;
 
 /** Địa hình thật xung quanh, thu nhỏ đồng dạng 1/10 nên góc nhìn từ tâm vẫn đúng. */
-export function heightField(kit: Kit, bd: Backdrop | null): HeightFn {
+export function heightField(kit: Kit, bd: Backdrop | null, rong = false): HeightFn {
   const R0 = Math.min(kit.radius * 1.15, 165), low = !bd || bd.elev < 40;
   const nc = Math.cos(kit.north * D2), ns = Math.sin(kit.north * D2);
-  const far = (x0: number, z0: number) => { const x = x0 * nc - z0 * ns, z = x0 * ns + z0 * nc;
-    if (!bd || !kit.backdrop) return kit.water === 'sea' ? -5 : 0;
-    const u = ((x * 10) / bd.size + 0.5) * (bd.n - 1), v = ((z * 10) / bd.size + 0.5) * (bd.n - 1), i = Math.max(0, Math.min(bd.n - 2, Math.floor(u))), j = Math.max(0, Math.min(bd.n - 2, Math.floor(v)));
+  /** Độ cao thật (m) tại điểm cách tâm (x, z) mét ngoài đời. */
+  const that = (x0: number, z0: number) => { const x = x0 * nc - z0 * ns, z = x0 * ns + z0 * nc; if (!bd) return 0;
+    const u = (x / bd.size + 0.5) * (bd.n - 1), v = (z / bd.size + 0.5) * (bd.n - 1), i = Math.max(0, Math.min(bd.n - 2, Math.floor(u))), j = Math.max(0, Math.min(bd.n - 2, Math.floor(v)));
     const a = Math.min(1, Math.max(0, u - i)), b = Math.min(1, Math.max(0, v - j)), at = (p: number, q: number) => bd.data[q * bd.n + p];
-    const h = (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+    return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+  };
+  const far = (x: number, z: number) => {
+    if (!bd || !kit.backdrop) return kit.water === 'sea' ? -5 : 0; const h = that(x * 10, z * 10);
     if (low && h <= 0.3) return -4;
     const y = ((h - bd.elev) / 10) * 1.6; return low ? Math.max(y, 0.12) : y;
   };
+  if (rong) { // có vành ngoài: quanh di tích là địa hình tỉ lệ 1:1, núi xa đẩy ra theo phép vị tự nên góc nhìn từ tâm không đổi
+    let a = 1e9, b = -1e9; for (let i = 0; i < 24; i++) for (const r of [200, 430]) { const h = that(Math.sin(i * 0.2618) * r, Math.cos(i * 0.2618) * r); a = Math.min(a, h); b = Math.max(b, h); }
+    const phang = !bd || b - a < 8, giu = low || kit.water === 'local', bien = kit.water === 'sea', gan = matDatThat(that, phang, giu), ngoai = (x: number, z: number) => far(x / VI_TU, z / VI_TU) * VI_TU;
+    return (x, z) => {
+      const d = Math.hypot(x, z); if (d < 120) return kit.ground(x, z); if (d > 517) return ngoai(x, z);
+      const t = smooth(R0, 262, d); let h = bien || t < 1 ? kit.ground(x, z) : 0; if (!bien && t > 0) h += (gan(x, z) + (phang ? 0 : 0.9 * fbm(x * 0.03, 4, z * 0.03, 3) * smooth(0.2, 6, Math.abs(gan(x, z)))) - h) * t; if (kit.vung && d < BIEN) h = kit.vung.khoet(x, z, h);
+      const u = smooth(438, 517, d); return u > 0 ? h * (1 - u) + ngoai(x, z) * u : h;
+    };
+  }
   return (x, z) => { const d = Math.hypot(x, z), t = smooth(R0, 235, d); return t <= 0 ? kit.ground(x, z) : t >= 1 ? far(x, z) : kit.ground(x, z) * (1 - t) + far(x, z) * t; };
 }
 
@@ -37,14 +50,18 @@ const lin = (h: number) => new THREE.Color(h);
 const PAVE: Record<Pave, [string, string]> = { brick: ['#ffffff', '#ffffff'], stone: ['#ffffff', '#ffffff'], dirt: ['#ffffff', '#ffffff'], sand: ['#ffffff', '#ffffff'], asphalt: ['#ffffff', '#ffffff'], grass: ['#ffffff', '#ffffff'], concrete: ['#ffffff', '#ffffff'], wood: ['#ffffff', '#ffffff'], rice: ['#7d9a3c', '#6b8a34'], riceripe: ['#c2a24a', '#8f7a34'], tea: ['#64763a', '#6a5a3a'], flower: ['#74883f', '#6a803c'], salt: ['#aeb4b2', '#9ca3a2'] };
 const PLAYER: Partial<Record<Pave, number>> = { brick: LAYER.brick, stone: LAYER.stone, dirt: LAYER.dirt, sand: LAYER.sand, asphalt: LAYER.asphalt, grass: LAYER.grass, concrete: LAYER.concrete, wood: LAYER.wood };
 /** Mỗi điểm nền thuộc loại lát nào (0 = không lát), nới rộng nửa mét để mép không lẫn. */
-function paveIds(kit: Kit) {
-  const n = 1600, k = n / (INNER * 2), a = new Uint8Array(n * n), D = Math.PI / 180;
+function paveIds(paves: PaveOp[], INNER: number, vung: Vung | null) {
+  const n = INNER > 200 ? 2760 : 1600, k = n / (INNER * 2), a = new Uint8Array(n * n), D = Math.PI / 180;
   const put = (x0: number, z0: number, x1: number, z1: number, f: (x: number, z: number) => number, id: number) => { for (let j = Math.max(0, Math.floor((z0 + INNER) * k)); j < Math.min(n, (z1 + INNER) * k); j++) for (let i = Math.max(0, Math.floor((x0 + INNER) * k)); i < Math.min(n, (x1 + INNER) * k); i++) { const d = f((i + 0.5) / k - INNER, (j + 0.5) / k - INNER); if (d < 0 || (d < 0.5 && !a[j * n + i])) a[j * n + i] = id; } };
-  for (const o of kit.paves) {
+  for (const o of paves) {
     const id = (PLAYER[o.s] ?? 14) + 1;
     if (o.t === 'circle') put(o.x - o.rad - 1, o.z - o.rad - 1, o.x + o.rad + 1, o.z + o.rad + 1, (x, z) => Math.hypot(x - o.x, z - o.z) - o.rad, id);
     else if (o.t === 'rect') { const c = Math.cos(o.r * D), s = Math.sin(o.r * D), R = Math.hypot(o.w, o.d) / 2 + 1; put(o.x - R, o.z - R, o.x + R, o.z + R, (x, z) => { const dx = x - o.x, dz = z - o.z; return Math.max(Math.abs(dx * c - dz * s) - o.w / 2, Math.abs(dx * s + dz * c) - o.d / 2); }, id); }
     else for (let q = 0; q < o.p.length - 1; q++) { const [ax, az] = o.p[q], [bx, bz] = o.p[q + 1], w = o.w / 2, ux = bx - ax, uz = bz - az, l = ux * ux + uz * uz || 1; put(Math.min(ax, bx) - w - 1, Math.min(az, bz) - w - 1, Math.max(ax, bx) + w + 1, Math.max(az, bz) + w + 1, (x, z) => { const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / l)); return Math.hypot(x - ax - ux * t, z - az - uz * t) - w; }, id); }
+  }
+  if (vung) { // loại đất chỉ cần dò theo ô 1 m
+    const S = BIEN * 2, v = vung.nen, ma = [0, 15, LAYER.sand + 1, LAYER.concrete + 1], D0 = BIEN - INNER;
+    for (let j = 0; j < n; j++) { const o = (Math.floor((j + 0.5) / k) + D0) * S + D0; for (let i = 0; i < n; i++) if (!a[j * n + i]) a[j * n + i] = ma[v[o + Math.floor((i + 0.5) / k)]]; }
   }
   const t = new THREE.DataTexture(a, n, n, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
 }
@@ -54,20 +71,37 @@ function pavePattern(s: Pave): HTMLCanvasElement {
   else if (s === 'salt') { c.strokeStyle = '#8f9a94'; c.lineWidth = 5; c.strokeRect(0, 0, n, n); for (let i = 0; i < 50; i++) { c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(r() * n, r() * n, 6, 3); } }
   return cv;
 }
-function groundCanvas(kit: Kit, size: number) {
+/** Ruộng: mỗi thửa một sắc, bờ đất ngăn thửa. Vẽ trong khuôn ô ruộng thật của bản đồ. */
+function veRuong(c: CanvasRenderingContext2D, vung: Vung, size: number, half: number, fill: (s: Pave) => CanvasPattern) {
+  const n = half * 2, D0 = BIEN - half, nen = vung.nen, m = document.createElement('canvas'); m.width = m.height = n; const q = m.getContext('2d')!, im = q.createImageData(n, n); let co = false, g!: CanvasRenderingContext2D; const o = document.createElement('canvas');
+  for (const [loai, ve] of [[1, () => { const r = rng(31), a = r() * 1.2; g.rotate(a); for (let x = -half * 1.45; x < half * 1.45; x += 34) for (let z = -half * 1.45; z < half * 1.45; z += 21) { g.fillStyle = fill(r() < 0.62 ? 'rice' : 'riceripe'); g.fillRect(x, z, 34, 21); g.fillStyle = `rgba(${r() < 0.5 ? '40,60,10' : '210,200,120'},${(r() * 0.22).toFixed(2)})`; g.fillRect(x, z, 34, 21); } g.strokeStyle = '#8f8350'; g.lineWidth = 0.8; for (let x = -half * 1.45; x < half * 1.45; x += 34) { g.beginPath(); g.moveTo(x, -half * 1.45); g.lineTo(x, half * 1.45); g.stroke(); } for (let z = -half * 1.45; z < half * 1.45; z += 21) { g.beginPath(); g.moveTo(-half * 1.45, z); g.lineTo(half * 1.45, z); g.stroke(); } }], [2, () => { g.fillStyle = '#fff'; g.fillRect(-half, -half, half * 2, half * 2); }], [3, () => { const t = document.createElement('canvas'); t.width = t.height = 512; const w = t.getContext('2d')!, r = rng(9); for (let x = 0; x < 8; x++) for (let z = 0; z < 8; z++) { const v = 222 + r() * 26; w.fillStyle = `rgb(${v},${v - 3},${v - 9})`; w.fillRect(x * 64, z * 64, 64, 64); w.strokeStyle = 'rgba(96,90,82,.75)'; w.lineWidth = 2.6; w.strokeRect(x * 64, z * 64, 64, 64); } const p = g.createPattern(t, 'repeat')!; p.setTransform(new DOMMatrix().scale(19.2 / 512)); g.fillStyle = p; g.fillRect(-half, -half, half * 2, half * 2); }]] as [number, () => void][]) {
+    co = false; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const e = nen[(j + D0) * BIEN * 2 + i + D0] === loai; im.data[(j * n + i) * 4 + 3] = e ? 255 : 0; co ||= e; } if (!co) continue; q.putImageData(im, 0, 0); if (!g) { o.width = o.height = size; g = o.getContext('2d')!; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, size, size); const k = size / (half * 2); g.scale(k, k); g.translate(half, half); ve(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0, size, size); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(o, 0, 0); c.restore();
+  }
+}
+/** Vạch sơn đường: tim nét đứt, mép liền, vạch người đi bộ ở đầu phố lớn. Tô xanh lam hay xanh lục thuần để shader nhận ra là sơn trắng hay sơn vàng. */
+function veVach(c: CanvasRenderingContext2D, paves: PaveOp[]) {
+  const d = paves.flatMap((o) => (o.t === 'path' && o.s === 'asphalt' && o.w >= 6 ? [o] : [])), hop = d.map((o) => { let a = 1e9, b = 1e9, e = -1e9, f = -1e9; for (const [x, z] of o.p) { a = Math.min(a, x); b = Math.min(b, z); e = Math.max(e, x); f = Math.max(f, z); } return [a, b, e, f]; });
+  const khac = (i: number, x: number, z: number) => d.some((o, j) => { if (i === j) return false; const w = o.w / 2 + 0.6, h = hop[j]; if (x < h[0] - w || z < h[1] - w || x > h[2] + w || z > h[3] + w) return false; for (let e = 0; e + 1 < o.p.length; e++) { const [ax, az] = o.p[e], [bx, bz] = o.p[e + 1], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < w) return true; } return false; });
+  c.save(); c.lineCap = 'butt'; const net = (x0: number, z0: number, x1: number, z1: number, w: number, m: string) => { c.strokeStyle = m; c.lineWidth = w; c.beginPath(); c.moveTo(x0, z0); c.lineTo(x1, z1); c.stroke(); };
+  d.forEach((o, i) => { let s = 0; const L = o.p.reduce((q, v, e) => (e ? q + Math.hypot(v[0] - o.p[e - 1][0], v[1] - o.p[e - 1][1]) : 0), 0); for (let e = 0; e + 1 < o.p.length; e++) { const [ax, az] = o.p[e], [bx, bz] = o.p[e + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.1) continue; const ux = (bx - ax) / l, uz = (bz - az) / l;
+    for (let t = 0; t < l; t += 2) { const u = Math.min(l, t + 2), x = ax + (ux * (t + u)) / 2, z = az + (uz * (t + u)) / 2, g = s + t; if (khac(i, x, z)) continue; if (Math.floor(g / 2) % 3 === 0) net(ax + ux * t, az + uz * t, ax + ux * u, az + uz * u, 0.18, '#00ff00'); if (o.w >= 8) for (const v of [-1, 1]) { const q = v * (o.w / 2 - 0.35), y = x + uz * q, r = z - ux * q; if (!khac(i, y, r)) net(ax + ux * t + uz * q, az + uz * t - ux * q, ax + ux * u + uz * q, az + uz * u - ux * q, 0.16, '#0000ff'); }
+      if (o.w >= 9 && L > 40 && (Math.abs(g - 10) < 1 || Math.abs(L - g - 11) < 1)) for (let v = -o.w / 2 + 0.7; v < o.w / 2 - 0.4; v += 1) net(x + uz * v - ux * 1.5, z - ux * v - uz * 1.5, x + uz * v + ux * 1.5, z - ux * v + uz * 1.5, 0.45, '#0000ff'); } s += l; } }); c.restore();
+}
+function groundCanvas(paves: PaveOp[], size: number, INNER: number, vung: Vung | null, /** Số mảng đầu danh sách là của vành ngoài: không làm mềm mép vì bóng nhoè rất tốn máy. */ dau = 0) {
   const cv = document.createElement('canvas'); cv.width = cv.height = size; const c = cv.getContext('2d')!, k = size / (INNER * 2); c.scale(k, k); c.translate(INNER, INNER); c.lineCap = c.lineJoin = 'round';
   const pats = new Map<Pave, CanvasPattern>(); const fill = (s: Pave) => { let p = pats.get(s); if (!p) { p = c.createPattern(pavePattern(s), 'repeat')!; const m = s === 'tea' ? 6.4 : s === 'salt' ? 14 : s === 'rice' || s === 'riceripe' || s === 'flower' ? 5 : 4; p.setTransform(new DOMMatrix().scale(m / 128)); pats.set(s, p); } return p; };
   const hard = (s: Pave) => !['dirt', 'sand', 'grass', 'rice', 'riceripe', 'tea', 'flower', 'salt'].includes(s), line = (p: [number, number][]) => { c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.stroke(); };
   // Viền bó vỉa vẽ trước cho mọi mảng lát, để chỗ các lối giao nhau không còn vệt viền cắt ngang.
-  c.strokeStyle = 'rgba(178,172,165,1)';
-  for (const o of kit.paves) if (hard(o.s)) { c.save(); c.lineWidth = 0.4; if (o.t === 'circle') { c.beginPath(); c.arc(o.x, o.z, o.rad, 0, 7); c.stroke(); } else if (o.t === 'path') { c.lineWidth = o.w + 0.4; line(o.p); } else { c.translate(o.x, o.z); c.rotate((-o.r * Math.PI) / 180); c.strokeRect(-o.w / 2, -o.d / 2, o.w, o.d); } c.restore(); }
-  for (const o of kit.paves) {
-    const soft = o.s === 'dirt' || o.s === 'sand' || o.s === 'grass'; c.save(); c.fillStyle = c.strokeStyle = fill(o.s); if (!['brick', 'stone', 'concrete'].includes(o.s)) c.globalAlpha = 0.9; if (soft) { c.shadowColor = '#fff'; c.shadowBlur = 8 * k / 5; }
+  if (vung) veRuong(c, vung, size, INNER, fill);
+  c.strokeStyle = 'rgba(178,172,165,1)'; for (const o of paves) if (hard(o.s)) { c.save(); c.lineWidth = 0.4; if (o.t === 'circle') { c.beginPath(); c.arc(o.x, o.z, o.rad, 0, 7); c.stroke(); } else if (o.t === 'path') { c.lineWidth = o.w + 0.4; line(o.p); } else { c.translate(o.x, o.z); c.rotate((-o.r * Math.PI) / 180); c.strokeRect(-o.w / 2, -o.d / 2, o.w, o.d); } c.restore(); }
+  for (const [thu, o] of paves.entries()) {
+    const soft = (thu >= dau && INNER <= 200) && (o.s === 'dirt' || o.s === 'sand' || o.s === 'grass'); c.save(); c.fillStyle = c.strokeStyle = fill(o.s); if (!['brick', 'stone', 'concrete'].includes(o.s)) c.globalAlpha = 0.9; if (soft) { c.shadowColor = '#fff'; c.shadowBlur = 8 * k / 5; }
     if (o.t === 'circle') { c.beginPath(); c.arc(o.x, o.z, o.rad, 0, 7); c.fill(); } else if (o.t === 'path') { c.lineWidth = o.w; line(o.p); }
     else { c.translate(o.x, o.z); c.rotate((-o.r * Math.PI) / 180); c.fillRect(-o.w / 2, -o.d / 2, o.w, o.d); if (['rice', 'riceripe'].includes(o.s)) { c.strokeStyle = '#8f8350'; c.lineWidth = 0.8; c.strokeRect(-o.w / 2, -o.d / 2, o.w, o.d); } }
     c.restore();
   }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  if (vung) veVach(c, paves); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
 /** Tán cây rậm nhìn từ ngoài: ghép các cụm lá thật thành ảnh lặp liền mạch. */
@@ -86,6 +120,8 @@ const BONG = () => { const t = canvasTex('gachbong', 1024, (c, s, r) => {
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 /** 1 khi người xem đứng trong phòng: tường, trần trong nhà không dính vệt mưa nắng. */
 export const TRONG = { value: 0 };
+/** Độ sáng cửa sổ nhà phố: 0 ban ngày, lên dần khi chạng vạng và đêm. */
+export const DEM = { value: 0 };
 /** Bán kính bo mép (m), độ sứt và độ đổi màu ở mép theo vật liệu. */
 const VAT: Partial<Record<Mat, [number, number, number]>> = { stone: [0.022, 1, 1.28], plaster: [0.014, 0.8, 0.9], brick: [0.014, 1, 1.12], cham: [0.016, 1.2, 1.15], wood: [0.009, 0.35, 1.3], tile: [0.01, 0.5, 1.12], smooth: [0.008, 0, 1.06], gold: [0.006, 0, 1.12], metal: [0.005, 0, 1.2], glass: [0.004, 0, 1.1] };
 /** Bo tròn, sứt mòn mép khối ngay trong shader: bẻ pháp tuyến ở dải sát cạnh gãy, không thêm tam giác. Ở xa, dải được nới tới một điểm ảnh rồi giảm lực nên không nhấp nháy. */
@@ -112,7 +148,8 @@ export function material(m: Mat): THREE.MeshStandardMaterial {
       s.fragmentShader = `varying vec3 vWp;varying vec3 vWn;${NOISE2}\n` + s.fragmentShader.replace('#include <map_fragment>', ' vec3 kn=normalize(vWn);float ku=abs(kn.y)>.9?vWp.x:dot(vWp.xz,normalize(vec2(-kn.z,kn.x)));vec2 kp=vec2(ku/1.5,vWp.y/1.8),ki=floor(kp),kf=abs(fract(kp)-.5),kw=fwidth(kp);float kd=1.-smoothstep(60.,220.,length(vWp-cameraPosition)),kr=hs(ki+floor(kn.xz*7.)*13.),km=max(smoothstep(.5-.03-kw.x,.5-.012,kf.x),smoothstep(.5-.025-kw.y,.5-.01,kf.y))*mix(.35,1.,kd);diffuseColor.rgb*=mix(.72,1.1,kr);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.18,.2),km*.75);')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.5,km);').replace('#include <normal_fragment_maps>', ' normal=normalize(normal+(vec3(hs(ki+3.7),hs(ki+9.1),hs(ki+1.3))-.5)*.05);'); }; }
   else if (m === 'bong') { q = new THREE.MeshStandardMaterial({ vertexColors: true, map: BONG(), roughness: 0.42, envMapIntensity: 0.8 }); q.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n /* chỗ hay đi lại mòn và ố nhẹ */ diffuseColor.rgb*=mix(.86,1.06,texture2D(map,vMapUv*.043).g);'); }; }
-  else if (m === 'nha1' || m === 'nha2' || m === 'nha3') { const [c, n] = facade(m); q = new THREE.MeshStandardMaterial({ vertexColors: true, map: c, normalMap: n, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1 }); q.onBeforeCompile = (s) => { packedNormal(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vColor.rgb*1.18,sampledDiffuseColor.a);diffuseColor.a=1.;'); }; q.customProgramCacheKey = () => 'nha'; }
+  else if (m === 'nha1' || m === 'nha2' || m === 'nha3') { const [c, n] = facade(m); q = new THREE.MeshStandardMaterial({ vertexColors: true, map: c, normalMap: n, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1 }); q.onBeforeCompile = (s) => { packedNormal(s); s.uniforms.uDem = DEM; s.fragmentShader = 'uniform float uDem;\n' + s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vColor.rgb*1.18,sampledDiffuseColor.a);diffuseColor.a=1.;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+ if(uDem>0.){vec4 kn=texture2D(normalMap,vNormalMapUv);float kin=(1.-smoothstep(.2,.3,kn.b))*(1.-sampledDiffuseColor.a);vec2 oc=floor(vMapUv*4.);float hv=fract(sin(dot(oc+floor(vColor.rg*97.),vec2(12.9898,78.233)))*43758.5453);float sang=step(oc.y<.5&&oc.y>-.5?.35:.52,hv);totalEmissiveRadiance+=kin*sang*uDem*mix(vec3(1.,.62,.28),vec3(.82,.9,1.),step(.86,hv))*(.55+.7*fract(hv*17.));}`); }; q.customProgramCacheKey = () => 'nha'; }
   else {
     const file = m === 'smooth' ? 'plaster' : m === 'cham' ? 'brick' : m, mp = tex(`${file}_c.jpg`).clone(), nm = tex(`${file}_n.jpg`, false).clone(), k = 1 / MSIZE[m]; mp.repeat.setScalar(k); nm.repeat.setScalar(k);
     q = new THREE.MeshStandardMaterial({ vertexColors: true, map: mp, normalMap: nm, normalScale: new THREE.Vector2(1, 1).multiplyScalar(m === 'smooth' ? 0.25 : m === 'plaster' ? 0.42 : m === 'cham' ? 0.5 : 1.1), roughness: m === 'smooth' ? 0.6 : 1 });
@@ -153,15 +190,16 @@ export function buckets(b: Map<Mat, Bucket>): THREE.Group {
   return g;
 }
 
-export interface Built { group: THREE.Group; plants: PlantField; height: HeightFn; anim: ((t: number, dt: number) => void)[]; grassMask: (x: number, z: number) => boolean; water: THREE.ShaderMaterial | null; falls: THREE.ShaderMaterial | null; clouds: THREE.ShaderMaterial | null; color: (x: number, z: number, h: number, out: THREE.Color) => THREE.Color; dispose: () => void }
+export interface Built { group: THREE.Group; plants: PlantField; height: HeightFn; anim: ((t: number, dt: number) => void)[]; grassMask: (x: number, z: number) => boolean; water: THREE.ShaderMaterial | null; matNuoc: THREE.Mesh | null; falls: THREE.ShaderMaterial | null; clouds: THREE.ShaderMaterial | null; color: (x: number, z: number, h: number, out: THREE.Color) => THREE.Color; dispose: () => void }
 
 export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants: number }): Built {
-  const group = new THREE.Group(), anim: Built['anim'] = [], base = heightField(kit, bd), height: HeightFn = kit.field ? (x, z) => { let h = base(x, z); for (let i = 0; i < 9; i++) { const q = kit.field!.h(x + ((i % 3) - 1) * 1.6, z + (Math.floor(i / 3) - 1) * 1.6); if (q != null) h = Math.min(h, q - 0.35); } return h; } : base, own: { dispose(): void }[] = [];
+  const group = new THREE.Group(), anim: Built['anim'] = [], base = heightField(kit, bd, !!kit.vung), height: HeightFn = kit.field ? (x, z) => { let h = base(x, z); for (let i = 0; i < 9; i++) { const q = kit.field!.h(x + ((i % 3) - 1) * 1.6, z + (Math.floor(i / 3) - 1) * 1.6); if (q != null) h = Math.min(h, q - 0.35); } return h; } : base, own: { dispose(): void }[] = [];
   const st = buckets(kit.buckets); group.add(st);
   // -------- nền
   const [lA, lB, far0] = BIOME[kit.biome], shore = kit.water === 'sea' ? 1 : kit.water === 'local' ? 0.6 : 0, mA = GR.mean[lA] ?? new THREE.Color(0.1, 0.13, 0.05), mB = GR.mean[lB] ?? mA, mS = GR.mean[LAYER.beach] ?? mA, farC = lin(far0);
   /** Màu nền gần đúng tại một điểm, dùng để nhuộm cỏ cho khớp mặt đất. */
   const colorAt = (x: number, z: number, h: number, out: THREE.Color) => { const n = smooth(-0.1, 0.3, fbm(x * 0.05, 1, z * 0.05, 3)); out.copy(mA).lerp(mB, n * 0.6); if (kit.xanh) out.lerp(GR.mean[LAYER.grass] ?? out, smooth(kit.xanh - 0.6, kit.xanh + 1.6, h)); if (shore) out.lerp(mS, smooth(-0.02, -0.4, h) * shore); return out.multiplyScalar(1.15); };
+  const vung = kit.vung, NGOAI = vung ? OUTER * VI_TU : OUTER;
   {
     const N = 200, S = N + 1, pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color(), nh = lin(kit.nhuom);
     const push = (x: number, z: number) => { const h = height(x, z) - (kit.chim?.(x, z) ?? 0); pos.push(x, h, z); const n = fbm(x * 0.03, 2, z * 0.03, 3); c.setRGB(1 + n * 0.3, 1 + n * 0.22, 1 + n * 0.1); if (kit.nhuom !== 0xffffff) c.multiply(nh); col.push(c.r, c.g, c.b); uv.push(x / (2 * INNER) + 0.5, 0.5 - z / (2 * INNER)); };
@@ -169,17 +207,17 @@ export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants:
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * S + i; idx.push(a, a + S, a + 1, a + 1, a + S, a + S + 1); }
     if (!kit.cave) {
       const rim: [number, number, number][] = []; for (let i = 0; i < N; i++) rim.push([i / N * 2 - 1, -1, i]); for (let i = 0; i < N; i++) rim.push([1, i / N * 2 - 1, i * S + N]); for (let i = 0; i < N; i++) rim.push([1 - (i / N) * 2, 1, N * S + N - i]); for (let i = 0; i < N; i++) rim.push([-1, 1 - (i / N) * 2, (N - i) * S]);
-      let prev = rim.map((r) => r[2]); const K = 42;
-      for (let k = 1; k <= K; k++) { const s = INNER * Math.pow(OUTER / INNER, k / K), cur: number[] = []; const f = k / K; for (const [a, b] of rim) { const l = Math.hypot(a, b), rr = 1 + (1 / l - 1) * f; cur.push(pos.length / 3); push(a * s * rr, b * s * rr); }
-        for (let i = 0; i < rim.length; i++) { const j = (i + 1) % rim.length; idx.push(prev[i], prev[j], cur[i], prev[j], cur[j], cur[i]); } prev = cur; }
+      let prev = rim.map((r) => r[2]); const K = 42, noi = (cur: number[]) => { for (let i = 0; i < rim.length; i++) { const j = (i + 1) % rim.length; idx.push(prev[i], prev[j], cur[i], prev[j], cur[j], cur[i]); } prev = cur; }; let INNER = 200;
+      if (vung) { const b = q.tex > 2048 ? 3.25 : q.tex > 1024 ? 4 : 6.5; for (let s = 200 + b; s < BIEN + 0.1; s += b) noi(rim.map(([a, c]) => { push(a * s, c * s); return pos.length / 3 - 1; })); INNER = BIEN; }
+      for (let k = 1; k <= K; k++) { const s = INNER * Math.pow(NGOAI / INNER, k / K), cur: number[] = []; const f = k / K; for (const [a, b] of rim) { const l = Math.hypot(a, b), rr = 1 + (1 / l - 1) * f; cur.push(pos.length / 3); push(a * s * rr, b * s * rr); } noi(cur); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const map = groundCanvas(kit, q.tex), ids = paveIds(kit); own.push(g, map, ids); if (bd?.sat) own.push(bd.sat);
+    const lat = vung ? [...vung.lat(), ...kit.paves] : kit.paves, dau = lat.length - kit.paves.length, map = groundCanvas(lat, q.tex, INNER, vung, dau), ids = paveIds(lat, INNER, vung), map2 = vung ? groundCanvas(lat, q.tex, BIEN, vung, dau) : map, ids2 = vung ? paveIds(lat, BIEN, vung) : ids; own.push(g, map, ids, map2, ids2); if (bd?.sat) own.push(bd.sat);
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: 1 }); own.push(m);
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uGC: { value: GR.c }, uGN: { value: GR.n }, uId: { value: ids }, uSat: { value: bd?.sat ?? null }, uL: { value: new THREE.Vector4(lA, lB, shore, bd?.sat && kit.backdrop ? 1 : 0) }, uF: { value: farC }, uN: { value: new THREE.Vector2(Math.cos(kit.north * D2), Math.sin(kit.north * D2)) }, uX: { value: kit.xanh || 1e4 }, uK: { value: new THREE.Vector3(kit.steepRock ? 1 : 0, bd ? 10 / bd.size : 0, kit.backdrop ? 1 : 0) } });
+      Object.assign(s.uniforms, { uMap2: { value: map2 }, uId2: { value: ids2 }, uR: { value: vung ? new THREE.Vector4(1, BIEN, 445, 640) : new THREE.Vector4(0, BIEN, 130, 270) }, uGC: { value: GR.c }, uGN: { value: GR.n }, uId: { value: ids }, uSat: { value: bd?.sat ?? null }, uL: { value: new THREE.Vector4(lA, lB, shore, bd?.sat && kit.backdrop ? 1 : 0) }, uF: { value: farC }, uN: { value: new THREE.Vector2(Math.cos(kit.north * D2), Math.sin(kit.north * D2)) }, uX: { value: kit.xanh || 1e4 }, uK: { value: new THREE.Vector3(kit.steepRock ? 1 : 0, bd ? 10 / bd.size / (vung ? VI_TU : 1) : 0, kit.backdrop ? 1 : 0) } });
       s.vertexShader = 'varying vec3 vWp;varying vec3 vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=position;vWn=normal;');
-      s.fragmentShader = `varying vec3 vWp;varying vec3 vWn;uniform sampler2DArray uGC,uGN;uniform sampler2D uId,uSat;uniform vec4 uL;uniform vec2 uN;uniform vec3 uF,uK;uniform float uX;const float LS[14]=float[14](${LSIZE.map((v) => v.toFixed(2)).join()});const vec3 LG[14]=vec3[14](${LGAIN.map((v) => `vec3(${v.map((q) => q.toFixed(2)).join()})`).join()});${NOISE2}
+      s.fragmentShader = `varying vec3 vWp;varying vec3 vWn;uniform sampler2DArray uGC,uGN;uniform sampler2D uId,uSat,uMap2,uId2;uniform vec4 uR;uniform vec4 uL;uniform vec2 uN;uniform vec3 uF,uK;uniform float uX;const float LS[14]=float[14](${LSIZE.map((v) => v.toFixed(2)).join()});const vec3 LG[14]=vec3[14](${LGAIN.map((v) => `vec3(${v.map((q) => q.toFixed(2)).join()})`).join()});${NOISE2}
 vec2 lp(float l,vec2 p){return p/LS[int(l)];}
 vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
 ` + s.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', `
@@ -191,12 +229,12 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
  // Vách đá: hai cỡ ảnh xoay lệch để không lộ ô lặp, thêm tầng đá, vệt nước và mảng rêu.
  vec3 rk=mix(texture(uGC,vec3(lp(4.,rp),4.)).rgb,texture(uGC,vec3(lp(4.,rq*.37)+.43,4.)).rgb,ra)*LG[4]*mix(.62,1.18,rb)*mix(.7,1.08,rv);rk=mix(rk,rk*vec3(.62,.8,.42),smoothstep(.5,.75,ns(rp*.09+21.))*.7);gc=mix(gc,rk,st);
  float sh=uL.z*smoothstep(-.04,-.42,vWp.y+(mac-.5)*.3)*(1.-st*.8),wet=uL.z*smoothstep(-.3,-.62,vWp.y);vec3 sd=texture(uGC,vec3(lp(13.,P),13.)).rgb*LG[13];gc=mix(gc,sd,sh)*mix(1.,.55,wet);
- float fr=smoothstep(130.,270.,D)*uK.z;if(fr>0.){vec3 sc=uL.w>.5?texture2D(uSat,vec2((P.x*uN.x-P.y*uN.y)*uK.y+.5,.5-(P.x*uN.y+P.y*uN.x)*uK.y)).rgb*vec3(.6,.66,.55):uF*(.8+mac*.5);float mk=smoothstep(.1,.22,dot(sc,vec3(.33)))*smoothstep(14.,34.,vWp.y);sc=mix(sc,uF*(.7+mac*.6),mk);/* mây trắng trong ảnh vệ tinh trên núi: thay bằng màu rừng */float gr=smoothstep(-.01,.05,sc.g-max(sc.r,sc.b)*.96);sc=mix(sc,vec3(dot(sc,vec3(.33)))*vec3(.92,1.06,.66),.45*gr);
+ float fr=smoothstep(uR.z,uR.w,D)*uK.z;if(fr>0.){vec3 sc=uL.w>.5?texture2D(uSat,vec2((P.x*uN.x-P.y*uN.y)*uK.y+.5,.5-(P.x*uN.y+P.y*uN.x)*uK.y)).rgb*vec3(.6,.66,.55):uF*(.8+mac*.5);float mk=smoothstep(.1,.22,dot(sc,vec3(.33)))*smoothstep(14.,34.,vWp.y);sc=mix(sc,uF*(.7+mac*.6),mk);/* mây trắng trong ảnh vệ tinh trên núi: thay bằng màu rừng */float gr=smoothstep(-.01,.05,sc.g-max(sc.r,sc.b)*.96);sc=mix(sc,vec3(dot(sc,vec3(.33)))*vec3(.92,1.06,.66),.45*gr);
   // Tán rừng xa: nhiều cỡ hạt xoay lệch nhau nên không lộ ô lặp; hõm giữa các tán tối hơn.
   float d1=dot(texture(uGC,vec3(P/23.,1.)).rgb,vec3(.33)),d2=dot(texture(uGC,vec3(rt(P)/71.+.37,1.)).rgb,vec3(.33)),lp1=ns(P*.31),lp2=ns(P*.083+7.),lump=smoothstep(.12,.75,lp1*.6+lp2*.4);float dl=mix(clamp((d1+d2)/.15,.5,1.7),1.,.35)*mix(1.,.42+.95*lump,gr);
   float cl=smoothstep(.8,.62,wn.y);sc=mix(sc,rk*.75,cl*.7*(1.-gr*.5));gc=mix(gc,sc*mix(1.,dl,.85*(1.-smoothstep(600.,1500.,D))),fr);}
- vec4 pv=D<200.*1.42?texture2D(map,vMapUv):vec4(0.);float pid=floor(texture2D(uId,vec2(vMapUv.x,1.-vMapUv.y)).r*255.+.5)-1.;float pa=smoothstep(.1,.9,pv.a);float nl=uL.x,nk=1.;
- if(pid>=0.&&pa>0.){vec3 pc=pv.rgb/max(pv.a,.001);if(pid<13.5){vec3 q=texture(uGC,vec3(lp(pid,P),pid)).rgb*LG[int(pid)];if(pid>6.5&&pid<7.5)q=dot(q,vec3(.4,.35,.25))*vec3(1.42,.86,.68);pc*=q*mix(.72,1.12,smoothstep(.25,.7,ns(P*.18)*.6+ns(P*1.1)*.4));}else pc*=.55+1.1*dot(cA,vec3(.33))/.13*.5;gc=mix(gc,pc,pa);if(pa>.5&&pid<13.5){nl=pid;st=0.;sh=0.;}}
+ vec2 u2=P/(2.*uR.y)+.5;vec4 pv=texture2D(map,vMapUv),pw=texture2D(uMap2,vec2(u2.x,1.-u2.y));float ng=max(abs(P.x),abs(P.y)),pid=texture2D(uId,vec2(vMapUv.x,1.-vMapUv.y)).r;if(ng>199.6){pv=uR.x>.5&&ng<uR.y?pw:vec4(0.);pid=texture2D(uId2,u2).r;}pid=floor(pid*255.+.5)-1.;float pa=smoothstep(.1,.9,pv.a);float nl=uL.x,nk=1.;
+ if(pid>=0.&&pa>0.){vec3 pc=pv.rgb/max(pv.a,.001);if(pid<13.5){vec3 q=texture(uGC,vec3(lp(pid,P),pid)).rgb*LG[int(pid)];if(pid>6.5&&pid<7.5)q=dot(q,vec3(.4,.35,.25))*vec3(1.42,.86,.68);float son=abs(pid-10.)<.5?clamp(max(pc.b,pc.g)-pc.r,0.,1.):0.;vec3 mau=pc.b>pc.g?vec3(.6,.6,.57):vec3(.62,.42,.07);if(son>0.)pc=vec3(1.);pc*=q*mix(.72,1.12,smoothstep(.25,.7,ns(P*.18)*.6+ns(P*1.1)*.4));pc=mix(pc,mau,son*mix(.45,.92,smoothstep(.2,.55,ns(P*2.3)*.6+ns(P*9.)*.4)));}else pc*=.55+1.1*dot(cA,vec3(.33))/.13*.5;gc=mix(gc,pc,pa);if(pa>.5&&pid<13.5){nl=pid;st=0.;sh=0.;}}
  vec3 nt;vec2 np=P;if(st>.5){nl=4.;np=rp;}else if(sh>.5)nl=13.;nt=texture(uGN,vec3(lp(nl,np),nl)).rgb;float cd=length(vWp-cameraPosition),nf=1.-smoothstep(60.,170.,cd);${isHd() ? 'float nd=(1.-smoothstep(2.,9.,cd))*(nl>6.5&&nl<10.5?.7:nl>3.5&&nl<4.5?.6:0.);nt.xy+=(texture(uGN,vec3(np*1.7,9.)).xy-.5)*nd;gc*=mix(1.,clamp(dot(texture(uGC,vec3(np*1.7,9.)).rgb*LG[9],vec3(1.)),.6,1.4),nd*.6);' : ''}diffuseColor.rgb=gc;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.75,1.,nt.b),.32,wet);')
         .replace('#include <normal_fragment_maps>', 'vec2 nx=(nt.xy*2.-1.)*1.25*nf;vec3 wn2=st>.5?normalize(wn+(abs(wn.x)>abs(wn.z)?vec3(0.,nx.y,nx.x):vec3(nx.x,nx.y,0.))):normalize(wn+vec3(nx.x,0.,-nx.y));normal=normalize((viewMatrix*vec4(wn2,0.)).xyz);');
@@ -212,14 +250,14 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); own.push(g); group.add(new THREE.Mesh(g, material('rock')));
   }
   // -------- nước
-  let water: THREE.ShaderMaterial | null = null;
-  if (kit.water !== 'none') {
-    const sea = kit.water === 'sea', n = 150, R = sea ? 3600 : INNER, pos: number[] = [], dep: number[] = [], idx: number[] = [], warp = (t: number) => { const s = Math.abs(t); return Math.sign(t) * (s < 0.72 ? (s / 0.72) * 210 : 210 + ((s - 0.72) / 0.28) ** 2 * (R - 210)); };
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = i / n * 2 - 1, b = j / n * 2 - 1, x = sea ? warp(a) : a * R, z = sea ? warp(b) : b * R; pos.push(x, 0, z); dep.push(-0.6 - height(x, z)); }
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, d = [a, a + 1, a + n + 1, a + n + 2].map((k) => dep[k]); if (Math.max(...d) < 0) continue; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
+  let water: THREE.ShaderMaterial | null = null, matNuoc: THREE.Mesh | null = null;
+  if (kit.water !== 'none' || vung?.coNuoc) {
+    const sea = kit.water === 'sea', n = vung ? 230 : 150, R = sea ? 3600 : vung?.coNuoc ? BIEN : INNER, G0 = vung ? 450 : 210, G1 = vung ? 0.84 : 0.72, ngoai = (x: number, z: number) => kit.water !== 'none' && Math.max(Math.abs(x), Math.abs(z)) <= INNER + 2 || sea || !!vung && vung.uot(x, z) > 0.02, pos: number[] = [], dep: number[] = [], idx: number[] = [], warp = (t: number) => { const s = Math.abs(t); return Math.sign(t) * (s < G1 ? (s / G1) * G0 : G0 + ((s - G1) / (1 - G1)) ** 2 * (R - G0)); };
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = i / n * 2 - 1, b = j / n * 2 - 1, x = sea ? warp(a) : a * R, z = sea ? warp(b) : b * R; pos.push(x, 0, z); dep.push(ngoai(x, z) ? -0.6 - height(x, z) : -9); }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, d = [a, a + 1, a + n + 1, a + n + 2].map((k) => dep[k]); if (Math.max(...d) < 0) continue; for (const k of [a, a + 1, a + n + 1, a + n + 2]) if (dep[k] === -9) dep[k] = -0.3; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('depth', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx); water = waterMaterial(); own.push(g, water);
     const duc = kit.duc ?? (sea ? 0 : 0.35), base = new THREE.Color(!sea && kit.waterColor === 0x2f7f86 ? 0x567a56 : kit.waterColor); /* ao hồ nước ngọt thường xanh rêu */ if (!sea && base.b > base.r) base.lerp(new THREE.Color(0x5a7348), 0.45); water.uniforms.deep.value = base.clone().multiplyScalar(0.62 + 0.3 * duc); water.uniforms.duc.value = duc; water.uniforms.shallow.value = base.clone().lerp(new THREE.Color(sea ? 0xd9f2df : 0xb4c096), (sea ? 0.42 : 0.3) * (1 - duc));
-    const m = new THREE.Mesh(g, water); m.position.y = -0.6; m.renderOrder = 1; group.add(m); const w = water; anim.push((t) => { w.uniforms.t.value = t; });
+    const m = new THREE.Mesh(g, water); m.position.y = -0.6; m.renderOrder = 1; group.add(m); matNuoc = m; const w = water; anim.push((t) => { w.uniforms.t.value = t; });
   }
   // -------- thác
   let falls: THREE.ShaderMaterial | null = null;
@@ -245,9 +283,9 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
   // -------- mặt nạ cỏ
   const G = 280, mask = new Uint8Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = i - G / 2 + 0.5, z = j - G / 2 + 0.5; if (kit.grassy > 0 && !(kit.hang && kit.hang.at(x, z).o < 0 && kit.hang.toi(x, z) + (kit.hang.lo.length ? 0 : 1) > 0.1) && height(x, z) > -0.12 && kit.field?.h(x, z) == null && (kit.biome !== 'sand' || (kit.xanh > 0 && height(x, z) > kit.xanh + 0.4) || Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2.1) * Math.cos(z * 0.17 + Math.sin(x * 0.09) * 1.7) > 0.72) && !kit.paved(x, z, 0.35)) mask[j * G + i] = 1; }
   for (const b of [...kit.boxes, ...kit.floors]) { const R = Math.hypot(b.hw, b.hd) + 1; for (let z = Math.floor(b.z - R); z <= b.z + R; z++) for (let x = Math.floor(b.x - R); x <= b.x + R; x++) { const dx = x + 0.5 - b.x, dz = z + 0.5 - b.z, i = x + G / 2, j = z + G / 2; if (i >= 0 && j >= 0 && i < G && j < G && Math.abs(dx * b.c - dz * b.s) < b.hw + 0.4 && Math.abs(dx * b.s + dz * b.c) < b.hd + 0.4) mask[j * G + i] = 0; } }
-  const grassMask = (x: number, z: number) => { const i = Math.floor(x + G / 2), j = Math.floor(z + G / 2); return i >= 0 && j >= 0 && i < G && j < G && mask[j * G + i] === 1; };
+  const grassMask = (x: number, z: number) => { const i = Math.floor(x + G / 2), j = Math.floor(z + G / 2); if (i >= 0 && j >= 0 && i < G && j < G) return mask[j * G + i] === 1 && !vung?.tham(x, z); return !!vung && kit.grassy > 0 && kit.biome !== 'sand' && !vung.tren(x, z) && !vung.tham(x, z) && !(vung.pho && [0, 1, 2, 3].some((e) => vung.tren(x + [2.6, -2.6, 0, 0][e], z + [0, 0, 2.6, -2.6][e]))) && vung.dat(x, z) !== 1 && vung.dat(x, z) !== 7 && vung.uot(x, z) < 0.12 && height(x, z) > -0.12 && !kit.gan(x, z).boxes.some((b) => { const dx = x - b.x, dz = z - b.z; return Math.abs(dx * b.c - dz * b.s) < b.hw + 1 && Math.abs(dx * b.s + dz * b.c) < b.hd + 1; }) && !kit.paved(x, z, 0.35); };
   let clouds: THREE.ShaderMaterial | null = null; if (kit.clouds !== null) { clouds = cloudMaterial(); const cm = clouds, g = new THREE.PlaneGeometry(1700, 1700); g.rotateX(-Math.PI / 2); own.push(g, cm); const o = new THREE.InstancedMesh(g, cm, CLOUDS), m = new THREE.Matrix4(); for (let i = 0; i < CLOUDS; i++) o.setMatrixAt(i, m.makeTranslation(0, kit.clouds + i * 1.15, 0)); o.frustumCulled = false; o.renderOrder = 4; group.add(o); anim.push((t) => { cm.uniforms.t.value = t; }); }
-  return { group, plants, height, anim, grassMask, water, falls, clouds, color: colorAt, dispose: () => { own.forEach((o) => o.dispose()); st.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose()); plants.dispose(); } };
+  return { group, plants, height, anim, grassMask, water, matNuoc, falls, clouds, color: colorAt, dispose: () => { own.forEach((o) => o.dispose()); st.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose()); plants.dispose(); } };
 }
 export const puffTex = () => canvasTex('puff', 64, (c, s) => { const g = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, s, s); c.fillStyle = g; c.fillRect(0, 0, s, s); });
 
@@ -262,8 +300,8 @@ function distant(kit: Kit, height: HeightFn, g: THREE.Group, own: { dispose(): v
   const r = rng(kit.id.length * 911), m4 = new THREE.Matrix4(), c = new THREE.Color(), qu = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), city = kit.biome === 'city', bdx = bd; void bdx;
   const place = (n: number, r0: number, r1: number) => { const o: [number, number, number][] = []; for (let i = 0; i < n * 2 && o.length < n; i++) { const a = r() * 6.283, d = r0 + (r1 - r0) * r() ** 0.8, x = Math.sin(a) * d, z = Math.cos(a) * d, h = height(x, z); if (h > (kit.water === 'none' ? -1e9 : 0)) o.push([x, h, z]); } return o; };
   if (city) {
-    const pts = place(kit.skyline ? 560 : 260, kit.real ? 245 : 172, 640), e = new THREE.BoxGeometry(1, 1, 1); e.translate(0, 0.5, 0); const wt = canvasTex('win', 256, (k, s, q) => { k.fillStyle = '#eee'; k.fillRect(0, 0, s, s); for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { k.fillStyle = q() < 0.5 ? '#7f96a4' : '#97a9b2'; k.fillRect(i * 42.6 + 8, j * 32 + 8, 26, 18); } }), m = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.8 }), im = new THREE.InstancedMesh(e, m, pts.length); own.push(e, m, im);
-    const cs = [0xf0e2c4, 0xe6cfa0, 0xdcd8cc, 0xe8c0a0, 0xc9d6d6, 0xf2efe6, 0xd9b48c]; pts.forEach(([x, y, z], i) => { const t = r() < kit.skyline, s = 8 + r() * 12; m4.compose(new THREE.Vector3(x, y - 1, z), qu.setFromAxisAngle(up, Math.round(r() * 4) * 0.3), new THREE.Vector3(s, t ? 34 + r() * 50 : 7 + r() * 13, s * (0.8 + r() * 0.6))); im.setMatrixAt(i, m4); im.setColorAt(i, c.set(t ? 0xb9ccd4 : cs[Math.floor(r() * cs.length)])); }); im.computeBoundingSphere(); g.add(im);
+    const xa = kit.vung ? VI_TU : 1, pts = place((kit.skyline ? 560 : 260) * (kit.vung ? 2 : 1), kit.vung ? 462 : kit.real ? 245 : 172, 640 * xa), e = new THREE.BoxGeometry(1, 1, 1); e.translate(0, 0.5, 0); const wt = canvasTex('win', 256, (k, s, q) => { k.fillStyle = '#eee'; k.fillRect(0, 0, s, s); for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { k.fillStyle = q() < 0.5 ? '#7f96a4' : '#97a9b2'; k.fillRect(i * 42.6 + 8, j * 32 + 8, 26, 18); } }), m = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.8 }), im = new THREE.InstancedMesh(e, m, pts.length); own.push(e, m, im);
+    const cs = [0xf0e2c4, 0xe6cfa0, 0xdcd8cc, 0xe8c0a0, 0xc9d6d6, 0xf2efe6, 0xd9b48c]; pts.forEach(([x, y, z], i) => { const t = r() < kit.skyline, s = (8 + r() * 12) * (1 + (xa - 1) * 0.35); m4.compose(new THREE.Vector3(x, y - 1, z), qu.setFromAxisAngle(up, Math.round(r() * 4) * 0.3), new THREE.Vector3(s, t ? 34 + r() * 50 : 7 + r() * 13, s * (0.8 + r() * 0.6))); im.setMatrixAt(i, m4); im.setColorAt(i, c.set(t ? 0xb9ccd4 : cs[Math.floor(r() * cs.length)])); }); im.computeBoundingSphere(); g.add(im);
   }
 }
 

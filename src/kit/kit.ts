@@ -92,8 +92,10 @@ export class Kit {
   hang: import('./hang.ts').Hang | null = null;
   biome: Biome = 'grass';
   start: { x: number; z: number; r: number; y?: number } = { x: 0, z: 70, r: 180 };
-  /** Bán kính đi lại được. */
+  /** Bán kính khu dựng tay. */
   radius = 130;
+  /** Vành ngoài theo bản đồ thật, có sau khi tải dữ liệu; khi đó đi được tới `RONG`. */
+  vung: import('./vung.ts').Vung | null = null;
   water: 'none' | 'local' | 'sea' = 'none';
   waterColor = 0x2f7f86;
   /** Độ đục của nước: 0 trong, 1 đặc màu (phù sa, nước tràm, mặt bèo phủ kín thì ít phản chiếu trời). Để trống: biển 0, hồ ao sông trong đất liền 0,35. */

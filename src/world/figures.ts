@@ -11,6 +11,8 @@ const POSE: Record<string, Pose> = {
   stand: REST, hold: { ...REST, ua: [0.42, -0.95, 0.22], la: [-0.66, 0.12, 0.74] }, robe: { ...REST, ua: [0.42, -0.95, 0.22], la: [-0.66, 0.1, 0.74], th: [0, -1, 0], sh: [0, -1, 0] },
   point: { ...REST, ruA: [-0.4, -0.05, 0.9], rlA: [-0.12, 0.2, 1], rth: [-0.1, -1, 0.22], rsh: [-0.02, -1, -0.06] }, wave: { ...REST, ruA: [-0.75, 0.35, 0.25], rlA: [-0.12, 1, 0.16] },
   sit: { ua: [0.22, -0.95, 0.2], la: [-0.05, -0.32, 0.95], th: [0.2, -0.06, 1], sh: [0.02, -1, 0.02], y: 0.5 }, horse: { ua: [0.2, -0.9, 0.35], la: [-0.3, -0.05, 0.95], th: [0.72, -0.5, 0.5], sh: [0.02, -1, -0.12], y: 0 },
+  /** Ngồi lái xe máy: đùi ngang, chân đặt lên gác, hai tay với tới ghi đông. */
+  xe: { ua: [0.2, -0.55, 0.85], la: [0.12, -0.12, 1], th: [0.16, -0.12, 1], sh: [0.02, -1, -0.12], y: 0.5 },
   thien: { ua: [0.36, -0.95, 0.1], la: [-0.72, -0.2, 0.66], th: [0.78, -0.1, 0.62], sh: [-0.95, -0.06, 0.12], rth: [-0.78, -0.02, 0.62], rsh: [0.95, 0.04, 0.2], y: 0.1 },
   nam: { ...REST, ua: [0.1, -1, 0.04], la: [-0.02, -1, 0.1], ruA: [-0.62, 0.4, 0.5], rlA: [0.62, 0.7, -0.3], th: [-0.02, -1, 0], sh: [-0.02, -1, 0], rth: [0.02, -1, 0], rsh: [0.02, -1, 0] },
   sinh: { ...REST, ua: [0.4, -0.95, 0.2], la: [-0.5, 0.2, 0.8], ruA: [-0.35, -0.9, 0.25], rlA: [0.25, 0.75, 0.6], th: [0, -1, 0], sh: [0, -1, 0] },
@@ -23,6 +25,7 @@ const V = new THREE.Vector3(), P = new THREE.Quaternion(), M = new THREE.Matrix4
 const LIMBS = [[7, 8, 'ua', 1], [8, 9, 'la', 1], [11, 12, 'ua', -1], [12, 13, 'la', -1], [14, 15, 'th', 1], [15, 16, 'sh', 1], [18, 19, 'th', -1], [19, 20, 'sh', -1]] as const;
 const RIGHT = { ua: 'ruA', la: 'rlA', th: 'rth', sh: 'rsh' } as const;
 
+export const figureGeo = (id: string, pose: string, low: boolean) => person(id, pose, low);
 const cache = new Map<string, THREE.BufferGeometry>();
 /** Nướng nhân vật ở tư thế cho trước thành lưới tĩnh, chân chạm y = 0, cao đúng 1. */
 function person(id: string, pose: string, low: boolean): THREE.BufferGeometry {
