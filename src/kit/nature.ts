@@ -18,11 +18,11 @@ export function karst(k: Kit, x: number, z: number, r: number, h: number, o: { v
     return [x + sa * rr + Math.sin(la) * lean * t * t, y0 + h * t * (1 + 0.12 * n * t * (1 - t ** 8)), z + ca * rr + Math.cos(la) * lean * t * t];
   };
   k.sheet('rock', o.color ?? 0xffffff, nu, nv, f, [r * 6, h], (p, ny) => {
-    const n = fbm(p[0] * 0.09, p[1] * 0.09, p[2] * 0.09, 3), m = fbm(p[0] * 0.045 + sd, p[1] * 0.02, p[2] * 0.045, 2), g = smooth(0.18, 0.5, ny + n * 0.55 + (veg - 0.7) * 0.7 + ph * (0.2 + m * 0.95)) * smooth(0, 3 - 1.6 * ph, p[1] - 0.5);
-    return lerp3(lerp3(GREY, DARK, smooth(-0.3, 0.4, n)), lerp3(GREEN, [0.42, 0.56, 0.22], n + 0.4), g * Math.min(1, veg * 1.3));
+    const n = fbm(p[0] * 0.09, p[1] * 0.09, p[2] * 0.09, 3), m = fbm(p[0] * 0.045 + sd, p[1] * 0.02, p[2] * 0.045, 2), g = smooth(0.18 - 0.1 * ph, 0.5, ny + n * 0.55 + (veg - 0.7) * 0.7 + ph * (0.3 + m * 0.75)) * smooth(0, 3 - 1.6 * ph, p[1] - 0.5);
+    return lerp3(lerp3(GREY, DARK, smooth(-0.3, 0.4, n)), lerp3(lerp3(GREEN, [0.42, 0.56, 0.22], n + 0.4), [0.2, 0.3, 0.12], ph * 0.75), g * Math.min(1, veg * 1.3));
   });
-  const nb = Math.round(veg * Math.min(46 + 44 * ph, 6 + (r * h) / (26 - 12 * ph))), n0 = Math.round(veg * Math.min(46, 6 + (r * h) / 26)); let q0 = sd; const them = () => { q0 = (q0 * 9301 + 49.297) % 233.28; return q0 / 233.28; }; // bụi thêm dùng dãy ngẫu nhiên riêng để không xê dịch phần còn lại của cảnh
-  for (let i = 0; i < nb; i++) { const rd = i < n0 ? k.rand : them, u = rd(), v = 0.3 - 0.16 * ph + rd() * (0.68 + 0.16 * ph), p = f(u, v), w = k.world(...p); if (w[1] > 1) k.plants.push({ kind: 'bush', x: w[0], y: w[1] - 0.6, z: w[2], s: 1.5 + rd() * (r > 14 ? 2.6 : 1.3), r: rd() * 6, tint: rd() }); }
+  const nb = Math.round(veg * Math.min(46 + 130 * ph, 6 + (r * h) / (26 - 18 * ph))), n0 = Math.round(veg * Math.min(46, 6 + (r * h) / 26)); let q0 = sd; const them = () => { q0 = (q0 * 9301 + 49.297) % 233.28; return q0 / 233.28; }; // bụi thêm dùng dãy ngẫu nhiên riêng để không xê dịch phần còn lại của cảnh
+  for (let i = 0; i < nb; i++) { const rd = i < n0 ? k.rand : them, u = rd(), v = 0.3 - 0.16 * ph + rd() * (0.68 + 0.16 * ph), p = f(u, v), w = k.world(...p); if (w[1] > 1) k.plants.push({ kind: 'bush', x: w[0], y: w[1] - 0.6, z: w[2], s: (1.5 + rd() * (r > 14 ? 2.6 : 1.3)) * (i < n0 ? 1 : 1.35) * (1 + ph * Math.max(0, Math.min(1, r / 26 - 0.8))), r: rd() * 6, tint: rd() }); }
   if (o.solid !== false) k.post(x, z, r * 0.98, h, y0);
 }
 /** Dãy núi đá nằm rải quanh cảnh (góc theo độ, 0 = nam). */

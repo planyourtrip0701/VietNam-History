@@ -198,8 +198,8 @@ function daiNghien(k: Kit) {
 /** Dáng hổ bước nghiêng, đầu ngoái lên, dùng cho bức phù điêu trên tường cổng. */
 const HO: XY[] = [[-0.5, 0.04], [-0.38, 0.04], [-0.36, 0.26], [-0.26, 0.34], [0.1, 0.32], [0.18, 0.2], [0.1, 0.04], [0.24, 0.04], [0.34, 0.22], [0.42, 0.04], [0.54, 0.04], [0.5, 0.36], [0.56, 0.56], [0.66, 0.72], [0.62, 0.9], [0.56, 0.88], [0.58, 0.74], [0.46, 0.6], [0.2, 0.62], [-0.1, 0.58], [-0.34, 0.66], [-0.42, 0.8], [-0.48, 0.74], [-0.58, 0.8], [-0.62, 0.7], [-0.72, 0.6], [-0.66, 0.5], [-0.54, 0.46], [-0.5, 0.3]];
 /** Trụ biểu vôi trắng: bệ, thân có câu đối, lồng đèn và cụm phượng chầu trên đỉnh. */
-function truTrang(k: Kit, h: number) {
-  const v = 0xe9e8e2, tr = 0xf4f3ee; k.box('plaster', v, 1.3, 1.1, 1.3); k.box('plaster', tr, 1.4, 0.14, 1.4, 0, 1.05, 0); k.box('plaster', v, 0.92, h - 2.6, 0.92, 0, 1.15, 0); k.solid(1.3, 1.3, h); k.box('plaster', tr, 1.25, 0.18, 1.25, 0, h - 1.5, 0); k.box('plaster', v, 0.85, 0.8, 0.85, 0, h - 1.32, 0); k.box('plaster', tr, 1.3, 0.2, 1.3, 0, h - 0.52, 0);
+export function truTrang(k: Kit, h: number, v = 0xe9e8e2, tr = 0xf4f3ee) {
+  k.box('plaster', v, 1.3, 1.1, 1.3); k.box('plaster', tr, 1.4, 0.14, 1.4, 0, 1.05, 0); k.box('plaster', v, 0.92, h - 2.6, 0.92, 0, 1.15, 0); k.solid(1.3, 1.3, h); k.box('plaster', tr, 1.25, 0.18, 1.25, 0, h - 1.5, 0); k.box('plaster', v, 0.85, 0.8, 0.85, 0, h - 1.32, 0); k.box('plaster', tr, 1.3, 0.2, 1.3, 0, h - 0.52, 0);
   k.fine(() => { for (const q of [0, 90, 180, 270]) k.at(0, 0, 0, q, () => { D.cauDoiVua(k, 'plaster', 0.5, h - 3, 0.47); D.frame(k, 'plaster', tr, 0.62, 0.62, 0, h - 1.24, 0.44, 0.08, 0.05); D.dragon(k, [[0, h - 0.3, 0.1], [0.05, h, 0.5], [0, h + 0.35, 0.42], [0, h + 0.8, 0.5], [0, h + 1.15, 0.75]], 0.13, { mat: 'plaster', color: tr, legs: false }); }); }); k.lathe('plaster', tr, [[0.4, 0], [0.5, 0.3], [0.2, 0.7], [0.28, 1], [0, 1.5]], 12, 0, h - 0.34, 0);
 }
 /** Tam quan Quán Thánh: vôi trắng xám, ba cửa vòm gỗ nâu, gác trên có hai cửa vòm kẹp ô tròn, tượng Trấn Vũ trên đỉnh. */
