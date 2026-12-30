@@ -50,7 +50,7 @@ export function binhThuy(k: Kit, s: S) {
 
 // ------------------------------------------------------------------ Nhà cổ Huỳnh Thủy Lê
 export function huynhThuyLe(k: Kit, s: S) {
-  const c = 0xd4d2c6, tr = 0xeeece2, W = 13, H = 5.4, d = 19.8, be = 0.7; k.biome = 'city'; k.oldTown = true; k.start = { x: 0, z: 31, r: 180 }; k.radius = 112; k.waterColor = 0x8a7a52; k.coast(0, 76); pho(k, [[[-150, 24], [150, 24], 9]]); k.pave(0, 15, 150, 6, 'stone'); k.pave(0, 50, 150, 34, 'stone');
+  const c = 0xd4d2c6, tr = 0xeeece2, W = 13, H = 5.4, d = 19.8, be = 0.7; k.biome = 'city'; k.oldTown = true; k.start = { x: 0, z: 31, r: 180 }; k.radius = 112; k.waterColor = 0x8a7a52; k.duc = 0.7; k.coast(0, 76); pho(k, [[[-150, 24], [150, 24], 9]]); k.pave(0, 15, 150, 6, 'stone'); k.pave(0, 50, 150, 34, 'stone');
   F.khoi(k, W, H, d, 1, { n: 3, be, c, tr, cua: [0, 1, 2], cuaW: 2, bac: 1, tran: ['cung'], tru: 1, vom: true, mai: 'khong', lot: 0xf0e2c0, ben: { n: 5, chop: 0x5a8a90 }, sau: { n: 3, cua: [1] }, trong: { cot: false, ten: 'Nhà trước', bai: longCo({ gian: 3, quan: true, ten: 'Gian thờ Quan Công' }) } }); maiBa(k, W + 1, d, H + be + 1.7, 3, 0x5e564c, 1.8);
   k.at(0, be, d / 2, 0, () => { // hiên ba vòm có cột đắp nổi, trán tường ghép sành sứ
     k.box('stone', C.stone, W + 0.4, be + 0.6, 2.6, 0, -be - 0.6, 1.4); k.floor(W + 0.4, 3, 0, 0, 0, 1.3); k.at(0, -be, 2.7, 0, () => k.stairs(W - 1, be, 0, 0, C.stone)); N.vach(k, W, H, 0.4, 'plaster', c, [-4.33, 0, 4.33].map((x) => ({ x, w: 3, h: 4.3, vom: 'tron' as const })), { z: 2.4, lot: [0xf0e2c0, -1] }); for (const e of hai) { k.at(e * (W / 2 - 0.2), 0, 1.2, 90, () => N.vach(k, 2.2, H, 0.4, 'plaster', c, [{ x: 0, w: 1.1, h: 2.4, y: 1, vom: 'tron' }])); } k.box('smooth', 0xf0e6cc, W - 0.6, 0.12, 2.4, 0, H - 0.2, 1.2);
@@ -77,7 +77,7 @@ export function tramCot(k: Kit, s: S) {
 
 // ------------------------------------------------------------------ Nhà Công tử Bạc Liêu
 export function congTu(k: Kit, s: S) {
-  const c = 0xf4e8c4, tr = 0xffffff; k.biome = 'city'; k.oldTown = true; k.waterColor = 0x8a7a52; k.start = { x: 0, z: 38, r: 180 }; k.radius = 110; pho(k, [[[-150, 38], [150, 38], 9]]); k.river([[-170, 72], [170, 72]], 28); k.pave(0, 20, 44, 20, 'stone'); k.pave(0, 48, 160, 8, 'stone');
+  const c = 0xf4e8c4, tr = 0xffffff; k.biome = 'city'; k.oldTown = true; k.waterColor = 0x8a7a52; k.duc = 0.7; k.start = { x: 0, z: 38, r: 180 }; k.radius = 110; pho(k, [[[-150, 38], [150, 38], 9]]); k.river([[-170, 72], [170, 72]], 28); k.pave(0, 20, 44, 20, 'stone'); k.pave(0, 48, 160, 8, 'stone');
   F.khoi(k, 26, 10.6, 17, 2, { n: 7, be: 0.8, c, tr, cua: [2, 3, 4], cuaW: 1.8, lan: [1], tru: 1, tran: [null, 'cung'], chop: 0x9ab0a4, mai: 'san', trong: { ten: 'Dinh họ Trần' } });
   k.at(0, 0.8, 8.5, 0, () => { k.box('stone', C.stone, 13, 1.4, 3.6, 0, -1.4, 1.8); k.floor(13, 4, 0, 0, 0, 1.7); k.solid(13, 3.6, 0.75, 0, 1.8, -0.8); k.at(0, -0.8, 3.6, 0, () => k.stairs(11, 0.8, 0, 0, 0xe0d8c4)); for (const x of [-5.6, -2.2, 2.2, 5.6]) k.at(x, 0, 3.2, 0, () => F.cot(k, 5, 0.32, tr, { la: true })); k.box('plaster', tr, 13, 0.4, 4, 0, 5, 1.6); for (const x of [-5.6, -2.2, 2.2, 5.6]) k.at(x, 5.4, 3.2, 0, () => F.cot(k, 4.6, 0.26, tr, { la: true })); k.fine(() => D.balusters(k, 'plaster', tr, 12, 0, 5.4, 3.3, 0.9)); k.floor(13, 2.6, 5.4, 5.4, 0, 2.4); k.solid(13, 0.2, 1, 0, 3.4, 5.4); k.box('plaster', tr, 13, 0.4, 4, 0, 10, 1.6); k.at(0, 10.4, 3, 0, () => F.tranCong(k, 9, 2.4, c, tr)); }); k.sign('NHÀ CÔNG TỬ BẠC LIÊU', 6, 0.6, 0, 5.85, 12.1, { bg: '#ffffff', fg: '#7a4a1c' });
   for (const e of hai) { raoSat(k, [e * 3, 30], [e * 22, 30], 2.2, 0xffffff); A.wall(k, e * 22, 30, e * 22, -16, 2.2, { color: 0xf4e8c4 }); F.bonHoa(k, e * 12, 22, 11, 8); F.denGang(k, e * 5, 27, 3, 4); k.at(e * 43, 0, 22, 0, () => dayPho(k, 5, { style: 'cholon', signs: ['CÀ PHÊ', 'BÚN NƯỚC LÈO', 'VẢI', 'KHÁCH SẠN'] })); } k.at(12, 0, 22, 0, () => D.stoneSet(k));
@@ -104,7 +104,7 @@ export function bachDinh(k: Kit, s: S) {
 
 // ------------------------------------------------------------------ Bến Nhà Rồng
 export function nhaRong(k: Kit, s: S) {
-  const c = 0xd88a68, tr = 0xf8ead2, mai = 0xa04a32; k.biome = 'city'; k.start = { x: 0, z: 50, r: 180 }; k.radius = 116; k.waterColor = 0x8a7c58; k.coast(90, 58); pho(k, [[[-150, 66], [40, 66], 10]]); k.pave(0, 24, 60, 32, 'stone'); k.pave(43, -10, 14, 120, 'stone');
+  const c = 0xd88a68, tr = 0xf8ead2, mai = 0xa04a32; k.biome = 'city'; k.start = { x: 0, z: 50, r: 180 }; k.radius = 116; k.waterColor = 0x8a7c58; k.duc = 0.7; k.coast(90, 58); pho(k, [[[-150, 66], [40, 66], 10]]); k.pave(0, 24, 60, 32, 'stone'); k.pave(43, -10, 14, 120, 'stone');
   F.khoi(k, 34, 9.6, 15, 2, { n: 9, be: 0.8, c, tr, cua: [3, 4, 5], cuaW: 1.8, tru: 1, chop: 0x5a7a6a, mai: 'khong', trong: { kieu: ['bao-tang', 'bao-tang'], ten: 'Bảo tàng Hồ Chí Minh', cot: false } });
   for (const r of [0, 180]) k.at(0, 0, 0, r, () => k.at(0, 0.8, 7.5, 0, () => { // hành lang vòm hai tầng chạy quanh nhà
     k.box('stone', C.stone, 40, 1.4, 3, 0, -1.4, 1.4); k.floor(40, 3.4, 0, 0, 0, 1.3); k.solid(40, 2.9, 0.75, 0, 1.4, -0.8); if (!r) k.at(0, -0.8, 2.9, 0, () => k.stairs(8, 0.8, 0, 0, C.stone)); N.vach(k, 40, 9.4, 0.4, 'plaster', c, Array.from({ length: 11 }, (_, i) => (i - 5) * 3.6).flatMap((x) => [{ x, w: 2.5, h: 3.7, vom: 'tron' as const }, { x, w: 2.5, h: 3.4, y: 5.4, vom: 'tron' as const }]), { z: 2.6, lot: [0xf4e2cc, -1] }); k.box('plaster', tr, 40.4, 0.32, 3, 0, 4.6, 1.4); k.box('plaster', tr, 40.8, 0.4, 3.4, 0, 9.3, 1.4);
@@ -120,7 +120,7 @@ export function nhaRong(k: Kit, s: S) {
 
 // ------------------------------------------------------------------ Bến Ninh Kiều
 export function ninhKieu(k: Kit, s: S) {
-  k.biome = 'city'; k.waterColor = 0x8a7a52; k.coast(0, 14); k.start = { x: 0, z: -14, r: 0 }; k.radius = 122; pho(k, [[[-160, -38], [160, -38], 10]]); k.pave(0, -12, 170, 36, 'stone');
+  k.biome = 'city'; k.waterColor = 0x8a7a52; k.duc = 0.7; k.coast(0, 14); k.start = { x: 0, z: -14, r: 0 }; k.radius = 122; pho(k, [[[-160, -38], [160, -38], 10]]); k.pave(0, -12, 170, 36, 'stone');
   k.at(0, 0, 6.6, 0, () => { for (const [x, w] of [[-44, 80], [53, 50]] as const) { k.box('stone', 0xc8c0ac, w, 0.3, 0.5, x, 0, 0); k.fine(() => { for (let i = 0; i <= w / 2; i++) k.cyl('metal', 0xd8d8d4, 0.04, 0.04, 1, x - w / 2 + i * 2, 0, 0, 7); for (const y of [0.5, 0.95]) k.box('metal', 0xd8d8d4, w, 0.06, 0.06, x, y, 0); }); k.solid(w, 0.4, 1.1, x, 0); } });
   k.on(-24, -14, 0, () => { k.cyl('stone', 0x9a4436, 5, 5.3, 0.35, 0, 0, 0, 40); k.floor(9.6, 9.6, 0.35); A.pedestal(k, 2.8, 3.2, { mat: 'smooth', color: 0x6a3a34 }); k.at(0, 3.2, 0, 0, () => A.statue(k, 4.4, { pose: 'wave', mat: 'metal', color: C.bronze, hat: 'none' })); }); for (const e of hai) F.bonHoa(k, -24 + e * 12, -14, 9, 9);
   // cầu đi bộ cong hình chữ S với hai đài sen

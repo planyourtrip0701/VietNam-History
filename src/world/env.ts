@@ -40,21 +40,21 @@ gl_FragColor=vec4(c,1.);
 
 /** Mặt nước: sóng pháp tuyến, phản chiếu trời giả lập, bọt ven bờ theo độ sâu. */
 export function waterMaterial() {
-  return new THREE.ShaderMaterial({ transparent: true, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, deep: { value: C(0x1d6f7a) }, shallow: { value: C(0x6fc4b4) }, skyC: { value: C(0) }, sky: { value: null }, az: { value: 0 }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: C(0xffffff) }, light: { value: 1 } }]),
+  return new THREE.ShaderMaterial({ transparent: true, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, deep: { value: C(0x1d6f7a) }, shallow: { value: C(0x6fc4b4) }, skyC: { value: C(0) }, sky: { value: null }, az: { value: 0 }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: C(0xffffff) }, light: { value: 1 }, duc: { value: 0 } }]),
     vertexShader: `attribute float depth;varying float vd;varying vec3 w;
 #include <fog_pars_vertex>
 void main(){vd=depth;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 mvPosition=viewMatrix*p;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
-    fragmentShader: `uniform float t,light;uniform vec3 deep,shallow,skyC,sun,sunC;uniform sampler2D sky;uniform float az;varying float vd;varying vec3 w;${NOISE}${SKY}
+    fragmentShader: `uniform float t,light,duc;uniform vec3 deep,shallow,skyC,sun,sunC;uniform sampler2D sky;uniform float az;varying float vd;varying vec3 w;${NOISE}${SKY}
 #include <fog_pars_fragment>
 float hh(vec2 p){vec2 q=p+vec2(vn(p*.21+t*.09),vn(p*.19-t*.07))*2.2;return vn(q*.33+t*vec2(.21,.14))*.5+vn(mat2(.8,-.6,.6,.8)*q*.83-t*vec2(.3,.21))*.27+vn(mat2(.6,.8,-.8,.6)*q*2.1+vec2(t*.6,-t*.42))*.14+vn(q*5.3-vec2(t*.8,t*.5))*.055;}
 void main(){vec2 p=w.xz;float dist=length(cameraPosition-w);float e=.12+dist*.004;float a=hh(p),fade=1./(1.+dist*.012);
 vec3 n=normalize(vec3((a-hh(p+vec2(e,0.)))/e*.32*fade,1.,(a-hh(p+vec2(0.,e)))/e*.32*fade));vec3 v=normalize(cameraPosition-w);
-float f=.04+.96*pow(1.-max(dot(n,v),0.),5.);vec3 c=mix(shallow,deep,smoothstep(.1,3.2,vd))*light;vec3 r=reflect(-v,n);r.y=abs(r.y)+.015;vec3 rs=skyC.g>=0.?skyAt(sky,normalize(r),az):vec3(.1);c=mix(c,rs,clamp(f*1.02+.03,0.,1.));
+float f=.04+.96*pow(1.-max(dot(n,v),0.),5.);vec3 c=mix(shallow,deep,smoothstep(.1,3.2,vd))*light;vec3 r=reflect(-v,n);r.y=abs(r.y)+.015;vec3 rs=skyC.g>=0.?skyAt(sky,normalize(r),az):vec3(.1);float bong=duc*(.72+.5*vn(p*3.1)*vn(p*.7+3.));c*=1.+duc*.35*(vn(p*7.)-.5);c=mix(c,rs,clamp(f*1.02+.03,0.,1.)*clamp(1.-bong,0.,1.));
 float s=max(dot(r,sun),0.);c+=sunC*(pow(s,420.)*2.6+pow(s,60.)*.1);
 float fo=smoothstep(.62,.05,vd)*smoothstep(.42,.62,vn(p*1.6+t*.5)+.25*sin(vd*14.-t*1.6));c=mix(c,vec3(.96)*light,fo*.6);
-gl_FragColor=vec4(c,mix(.62,.95,smoothstep(0.,1.6,vd)));
+gl_FragColor=vec4(c,mix(.62+.33*duc,.95+.05*duc,smoothstep(0.,1.6-duc,vd)));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>

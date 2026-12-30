@@ -34,7 +34,7 @@ export function heightField(kit: Kit, bd: Backdrop | null): HeightFn {
 const BIOME: Record<Biome, [number, number, number]> = { grass: [LAYER.grass, LAYER.forest, 0x55703a], forest: [LAYER.forest, LAYER.grass, 0x3f5a2e], sand: [LAYER.sand, LAYER.beach, 0x8f8a62], dry: [LAYER.dry, LAYER.dirt, 0x84804e], rock: [LAYER.rock, LAYER.grass, 0x66705a], red: [LAYER.red, LAYER.grass, 0x6d5a3a], mud: [LAYER.mud, LAYER.grass, 0x55643a], city: [LAYER.grass, LAYER.dirt, 0x6a7258] };
 const lin = (h: number) => new THREE.Color(h);
 
-const PAVE: Record<Pave, [string, string]> = { brick: ['#ffffff', '#ffffff'], stone: ['#ffffff', '#ffffff'], dirt: ['#ffffff', '#ffffff'], sand: ['#ffffff', '#ffffff'], asphalt: ['#ffffff', '#ffffff'], grass: ['#ffffff', '#ffffff'], concrete: ['#ffffff', '#ffffff'], wood: ['#ffffff', '#ffffff'], rice: ['#7d9a3c', '#6b8a34'], riceripe: ['#c2a24a', '#8f7a34'], tea: ['#64763a', '#6a5a3a'], flower: ['#74883f', '#6a803c'], salt: ['#dfe4e6', '#c4d2d8'] };
+const PAVE: Record<Pave, [string, string]> = { brick: ['#ffffff', '#ffffff'], stone: ['#ffffff', '#ffffff'], dirt: ['#ffffff', '#ffffff'], sand: ['#ffffff', '#ffffff'], asphalt: ['#ffffff', '#ffffff'], grass: ['#ffffff', '#ffffff'], concrete: ['#ffffff', '#ffffff'], wood: ['#ffffff', '#ffffff'], rice: ['#7d9a3c', '#6b8a34'], riceripe: ['#c2a24a', '#8f7a34'], tea: ['#64763a', '#6a5a3a'], flower: ['#74883f', '#6a803c'], salt: ['#aeb4b2', '#9ca3a2'] };
 const PLAYER: Partial<Record<Pave, number>> = { brick: LAYER.brick, stone: LAYER.stone, dirt: LAYER.dirt, sand: LAYER.sand, asphalt: LAYER.asphalt, grass: LAYER.grass, concrete: LAYER.concrete, wood: LAYER.wood };
 /** Mỗi điểm nền thuộc loại lát nào (0 = không lát), nới rộng nửa mét để mép không lẫn. */
 function paveIds(kit: Kit) {
@@ -218,7 +218,7 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = i / n * 2 - 1, b = j / n * 2 - 1, x = sea ? warp(a) : a * R, z = sea ? warp(b) : b * R; pos.push(x, 0, z); dep.push(-0.6 - height(x, z)); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, d = [a, a + 1, a + n + 1, a + n + 2].map((k) => dep[k]); if (Math.max(...d) < 0) continue; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('depth', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx); water = waterMaterial(); own.push(g, water);
-    const base = new THREE.Color(kit.waterColor); water.uniforms.deep.value = base.clone().multiplyScalar(0.62); water.uniforms.shallow.value = base.clone().lerp(new THREE.Color(0xd9f2df), 0.42);
+    const base = new THREE.Color(kit.waterColor); water.uniforms.deep.value = base.clone().multiplyScalar(0.62 + 0.3 * kit.duc); water.uniforms.duc.value = kit.duc; water.uniforms.shallow.value = base.clone().lerp(new THREE.Color(0xd9f2df), 0.42 * (1 - kit.duc));
     const m = new THREE.Mesh(g, water); m.position.y = -0.6; m.renderOrder = 1; group.add(m); const w = water; anim.push((t) => { w.uniforms.t.value = t; });
   }
   // -------- thác

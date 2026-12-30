@@ -139,7 +139,7 @@ function gianLB(k: Kit, z0: number, z1: number, y: number, a: number, b: number,
   for (const s of hai) for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, A0 = z0 + (z1 - z0) * t0, A1 = z0 + (z1 - z0) * t1, x = s * w; bar([x, top(t0), A0], [x, top(t1), A1], 0.2); bar([x, y - 0.2, A0], [x, y - 0.2, A1], 0.2); bar([x, y, A0], [x, top(t0), A0], 0.12); bar([x, y, i % 2 ? A0 : A1], [x, top(i % 2 ? t1 : t0), i % 2 ? A1 : A0], 0.1); k.fine(() => bar([x, y + 0.2, i % 2 ? A1 : A0], [x, top(i % 2 ? t0 : t1) - 0.3, i % 2 ? A0 : A1], 0.06)); if (s > 0 && top(t0) - y > 4.4) { bar([-w, top(t0), A0], [w, top(t0), A0], 0.1); k.fine(() => { bar([-w, top(t0), A0], [w, top(t1), A1], 0.05); bar([w, top(t0), A0], [-w, top(t1), A1], 0.05); }); } }
 }
 export function longBien(k: Kit, s: S) {
-  const Y = 6, c = 0x7d5a47, gi = 0x5f4638, N0 = 26, N1 = -166; k.biome = 'grass'; k.waterColor = 0xa8704c; k.radius = 168; k.river([[-220, -34], [0, -34], [220, -34]], 74); k.start = { x: 4.6, z: 50, r: 180 };
+  const Y = 6, c = 0x7d5a47, gi = 0x5f4638, N0 = 26, N1 = -166; k.biome = 'grass'; k.waterColor = 0xa8704c; k.duc = 0.7; k.radius = 168; k.river([[-220, -34], [0, -34], [220, -34]], 74); k.start = { x: 4.6, z: 50, r: 180 };
   k.heights.push((x, z, h) => (z < 14 ? h : Math.max(h, Y * smooth(18, 27, z) * (1 - smooth(9, 26, Math.abs(x)))))); k.path([[0, 170], [0, 27]], 13, 'asphalt');
   // mặt cầu: giữa là đường sắt, hai bên là lối xe máy và người đi bộ
   k.at(0, 0, (N0 + N1) / 2, 0, () => A.deck(k, 13.4, N0 - N1, Y, 0, { mat: 'metal', color: 0x4f4540, rail: c, railMat: 'metal', railH: 1.05, open: [[1, -84 - (N0 + N1) / 2]] })); k.solid(13, 0.3, 1.6, 0, N1 + 0.6, Y); k.box('metal', 0xc83a2a, 13, 0.2, 0.1, 0, Y + 0.9, N1 + 0.6);
