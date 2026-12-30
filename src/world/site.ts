@@ -134,6 +134,8 @@ export class SiteWorld {
     this.markers.forEach((m, i) => { const k = l[i]; if (!k?.length) return; const t = k.length > 1 ? `${k[0]}  …  ${k[k.length - 1]}` : k[0], c = document.createElement('canvas'), g = c.getContext('2d')!, font = '600 44px "Be Vietnam Pro",system-ui,sans-serif'; g.font = font; c.width = Math.ceil(g.measureText(t).width) + 56; c.height = 76; g.font = font; g.fillStyle = '#7d1a13e6'; g.beginPath(); g.roundRect(2, 2, c.width - 4, 72, 16); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff3c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, c.width / 2, 40);
       const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, transparent: true, depthWrite: false, toneMapped: false, fog: false })); s.name = 'nam'; s.scale.set((c.width / 76) * 0.34, 0.34, 1); s.position.y = 2.25; m.g.add(s); });
   }
+  /** Hiện hay ẩn hoa sen và cột sáng ở các điểm tham quan. */
+  showSpots(on: boolean) { for (const m of this.markers) m.g.visible = on; }
   markSeen(s: Spot) { const m = this.markers.find((q) => q.s === s); if (m && !m.seen) { m.seen = true; m.g.traverse((o) => { if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial) o.material.color.set(0x6fe0b0); }); } }
 
   update(dt: number, inp: Input) {

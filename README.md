@@ -34,6 +34,7 @@ npm run typecheck && npm test
 | Kéo chuột hoặc vuốt | Xoay góc nhìn |
 | Cuộn chuột hoặc chụm hai ngón | Phóng to, thu nhỏ |
 | V hoặc nút hình con mắt | Nhìn bằng mắt nhân vật, tiện khi vào trong nhà |
+| P hoặc nút ghim | Ẩn, hiện điểm tham quan (hoa sen, danh sách, thuyết minh) để ngắm cảnh không bị che; được nhớ cho lần sau |
 | H hoặc nút đồng hồ | Mở cả dòng thời gian các mốc lịch sử của nơi đang đứng |
 | Đứng yên trong buồng thang máy | Lên hoặc xuống tầng (Landmark 81, Bitexco) |
 
