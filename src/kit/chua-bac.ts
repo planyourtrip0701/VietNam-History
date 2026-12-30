@@ -17,7 +17,7 @@ const QUE: [Plant, number][] = [['round', 34], ['bamboo', 14], ['areca', 16], ['
 
 /** Nền chung: điểm xuất phát, lối vào, cây quanh vùng, người. */
 export function khung(k: Kit, z: number, o: { folk?: P.Folk; veg?: [Plant, number][]; r0?: number; npc?: XZ[]; loi?: number } = {}) {
-  k.rough(1, 0.015, 78); k.start = { x: 0, z, r: 180 }; k.path([[0, z + 44], [0, o.loi ?? z - 16]], 5, 'stone'); X.cay(k, o.veg ?? QUE, o.r0 ?? 58); P.people(k, o.folk ?? 'bac', o.npc ?? [[3, z - 10], [-4, z - 18], [5, z - 30]]);
+  k.ngoi ??= 0x73503e; k.rough(1, 0.015, 78); k.start = { x: 0, z, r: 180 }; k.path([[0, z + 44], [0, o.loi ?? z - 16]], 5, 'stone'); X.cay(k, o.veg ?? QUE, o.r0 ?? 58); P.people(k, o.folk ?? 'bac', o.npc ?? [[3, z - 10], [-4, z - 18], [5, z - 30]]);
 }
 /** Trong tiền đường: đôi Hộ Pháp, ban Đức Ông và Thánh Hiền ở hai hồi. */
 export const tienDuong = (w: number, d: number) => (k: Kit) => { for (const s of [-1, 1]) { k.at(s * w * 0.25, 0.03, -d * 0.2, -s * 20, () => X.hoPhap(k, 2.55, s > 0)); k.at(s * (w * 0.41), 0.03, -d * 0.27, 0, () => { k.box('wood', C.lacquer, w * 0.12, 0.95, 1.1); k.solid(w * 0.12, 1.1, 2); k.at(0, 0.95, -0.1, 0, () => A.statue(k, 1.35, { pose: 'sit', hat: 'mu', mat: 'smooth', color: s > 0 ? 0x8a2a1c : 0x9a7428 })); k.fine(() => { D.offerings(k, w * 0.1, 0.95, 0.42); D.cuaVong(k, w * 0.13, 2.75, 0.5); }); }); } };
@@ -59,7 +59,7 @@ function thapBaoNghiem(k: Kit) {
   k.lathe('stone', t, [[0.75, 0], [0.85, 0.2], [0.5, 0.45], [0.62, 0.75], [0.42, 1.2], [0.22, 1.9], [0, 2.9]], 16, 0, y - 0.1, 0);
 }
 
-export function keoThaiBinh(k: Kit, s: S) {
+export function keoThaiBinh(k: Kit, s: S) { k.ngoi = 0x73503e;
   k.rough(1, 0.015, 90); k.start = { x: 0, z: 102, r: 180 }; k.path([[0, 128], [0, 78]], 6, 'stone'); X.cay(k, [['round', 26], ['areca', 30], ['bamboo', 14], ['bush', 30], ['banana', 10]], 62);
   k.at(0, 0, 88, 0, () => { k.pave(0, 88, 22, 14, 'brick'); k.box('stone', C.stone, 2.2, 0.6, 2.2); k.cyl('wood', 0x7a5a3a, 0.09, 0.17, 17, 0, 0.6, 0, 12); k.post(0, 0, 1.1, 4); k.flag(0, 16.2, 0, 3.2, 'fest'); });
   k.at(0, 0, 76, 0, () => X.dien(k, 11, 5.6, { bays: 3, front: 'mo', back: 'mo', kieu: 'bit', base: 0.35, h: 2.8 }));

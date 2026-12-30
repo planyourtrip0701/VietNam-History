@@ -11,7 +11,7 @@ export interface RoofOpt { ridge?: number; lift?: number; color?: number; gable?
 /** Mái cong Việt: eave w×d tại y=0, cao h, bốn góc hất lên (đầu đao). */
 export function roof(k: Kit, w: number, d: number, h: number, o: RoofOpt = {}) {
   const hw = w / 2, hd = d / 2, gable = !!o.gable, rl = gable ? hw : hw * (o.ridge ?? 0.55), lift = o.lift ?? Math.min(1.3, w * 0.07);
-  const color = o.color ?? C.tile, mat = o.mat ?? 'tile', sag = o.sag ?? 0.45, rc = o.ridgeColor ?? 0xb9a58c;
+  const co = k.ngoi !== null && !o.mat && (o.color === undefined || o.color === C.tileOld), color = co ? k.ngoi! : o.color ?? C.tile, mat = o.mat ?? 'tile', sag = o.sag ?? 0.45, rc = o.ridgeColor ?? 0xb9a58c;
   const pt = (side: number, u: number, v: number): P3 => {
     const t = u * 2 - 1, c = gable ? 0 : lift * Math.abs(t) ** 4 * (1 - v) ** 2.2, out = 1 + (gable ? 0 : 0.05 * Math.abs(t) ** 6 * (1 - v));
     const y = h * ((1 - sag) * v + sag * v * v) + c;
@@ -233,8 +233,8 @@ export function wall(k: Kit, x0: number, z0: number, x1: number, z1: number, h =
   const len = Math.hypot(x1 - x0, z1 - z0), t = o.t ?? 0.4, a = (Math.atan2(-(z1 - z0), x1 - x0) * 180) / Math.PI;
   k.at((x0 + x1) / 2, o.y ?? 0, (z0 + z1) / 2, a, () => {
     k.box(o.mat ?? 'plaster', o.color ?? C.wall, len, h + 1, t, 0, -1, 0); k.solid(len, t, h);
-    if (o.cap !== null) k.box('tile', o.cap ?? C.tileOld, len, 0.22, t + 0.4, 0, h, 0);
-    k.fine(() => { const m = o.mat ?? 'plaster', c = new THREE.Color(o.color ?? C.wall), dk = c.clone().multiplyScalar(0.8).getHex(), lt = c.clone().lerp(new THREE.Color(1, 1, 1), 0.18).getHex(), n = Math.max(1, Math.round(len / 3.6)); k.box(m, dk, len, 0.32, t + 0.12, 0, 0, 0); if (o.cap !== null) { for (const s of [-1, 1]) k.box('tile', o.cap ?? C.tileOld, len, 0.05, t * 0.5 + 0.3, 0, h + 0.24, s * (t * 0.25 + 0.1), { rx: s * 24 }); k.box('plaster', 0xb9a58c, len, 0.1, 0.14, 0, h + 0.33, 0); k.box(m, lt, len, 0.08, t + 0.16, 0, h - 0.1, 0); } if (h > 1.2) for (let i = 0; i <= n; i++) { const x = (i / n - 0.5) * (len - t); k.box(m, lt, 0.42, h + 0.1, t + 0.14, x, 0, 0); k.box(m, dk, 0.52, 0.1, t + 0.26, x, h + 0.08, 0); if (i < n && !o.crenel && m === 'plaster') for (const s of [-1, 1]) D.frame(k, m, lt, len / n - 0.9, h * 0.52, x + len / n / 2, h * 0.27, (s * t) / 2, 0.05, 0.05); } });
+    if (o.cap !== null) k.box('tile', o.cap ?? (k.ngoi ?? C.tileOld), len, 0.22, t + 0.4, 0, h, 0);
+    k.fine(() => { const m = o.mat ?? 'plaster', c = new THREE.Color(o.color ?? C.wall), dk = c.clone().multiplyScalar(0.8).getHex(), lt = c.clone().lerp(new THREE.Color(1, 1, 1), 0.18).getHex(), n = Math.max(1, Math.round(len / 3.6)); k.box(m, dk, len, 0.32, t + 0.12, 0, 0, 0); if (o.cap !== null) { for (const s of [-1, 1]) k.box('tile', o.cap ?? (k.ngoi ?? C.tileOld), len, 0.05, t * 0.5 + 0.3, 0, h + 0.24, s * (t * 0.25 + 0.1), { rx: s * 24 }); k.box('plaster', 0xb9a58c, len, 0.1, 0.14, 0, h + 0.33, 0); k.box(m, lt, len, 0.08, t + 0.16, 0, h - 0.1, 0); } if (h > 1.2) for (let i = 0; i <= n; i++) { const x = (i / n - 0.5) * (len - t); k.box(m, lt, 0.42, h + 0.1, t + 0.14, x, 0, 0); k.box(m, dk, 0.52, 0.1, t + 0.26, x, h + 0.08, 0); if (i < n && !o.crenel && m === 'plaster') for (const s of [-1, 1]) D.frame(k, m, lt, len / n - 0.9, h * 0.52, x + len / n / 2, h * 0.27, (s * t) / 2, 0.05, 0.05); } });
     if (o.crenel) for (let i = 0; i < len / 1.6; i++) k.box(o.mat ?? 'plaster', o.color ?? C.wall, 0.9, 0.7, t * 0.5, -len / 2 + 0.8 + i * 1.6, h, t * 0.25);
   });
 }
