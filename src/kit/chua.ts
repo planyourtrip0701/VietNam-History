@@ -211,9 +211,9 @@ export function bacNen(k: Kit, z: number, h: number, o: { w?: number; sw?: numbe
   return y0 + h;
 }
 /** Hồ kè đá có lan can thấp quanh bờ, thả sen. */
-export function hoSen(k: Kit, x: number, z: number, rx: number, rz: number, o: { square?: boolean; sen?: number; ke?: boolean } = {}) {
+export function hoSen(k: Kit, x: number, z: number, rx: number, rz: number, o: { square?: boolean; sen?: number; ke?: boolean; /** Bờ không có cầu: chặn hẳn, đi vòng chứ không bước qua gờ. */ kin?: boolean } = {}) {
   k.pond(x, z, rx, rz, !!o.square, 2.2); const e = 1 + (o.square ? 0.9 / Math.min(rx, rz) : Math.min(0.25, 4 / Math.min(rx, rz))) * 0.9, a = rx * e, b = rz * e;
-  if (o.ke !== false) { const p: [number, number][] = []; if (o.square) p.push([-a, -b], [a, -b], [a, b], [-a, b], [-a, -b]); else for (let i = 0; i <= 28; i++) { const t = (i / 28) * 6.2832; p.push([Math.sin(t) * a, Math.cos(t) * b]); } for (let i = 0; i < p.length - 1; i++) { const [q, r] = p[i], [s, t] = p[i + 1], L = Math.hypot(s - q, t - r); k.at(x + (q + s) / 2, 0, z + (r + t) / 2, (Math.atan2(-(t - r), s - q) * 180) / Math.PI, () => { k.box('stone', 0x9a968a, L + 0.3, 1.5, 0.55, 0, -1.1, 0); k.box('stone', 0xb0ac9f, L + 0.35, 0.12, 0.7, 0, 0.4, 0); k.solid(L, 0.55, 0.3, 0, 0); }); } }
+  if (o.ke !== false) { const p: [number, number][] = []; if (o.square) p.push([-a, -b], [a, -b], [a, b], [-a, b], [-a, -b]); else for (let i = 0; i <= 28; i++) { const t = (i / 28) * 6.2832; p.push([Math.sin(t) * a, Math.cos(t) * b]); } for (let i = 0; i < p.length - 1; i++) { const [q, r] = p[i], [s, t] = p[i + 1], L = Math.hypot(s - q, t - r); k.at(x + (q + s) / 2, 0, z + (r + t) / 2, (Math.atan2(-(t - r), s - q) * 180) / Math.PI, () => { k.box('stone', 0x9a968a, L + 0.3, 1.5, 0.55, 0, -1.1, 0); k.box('stone', 0xb0ac9f, L + 0.35, 0.12, 0.7, 0, 0.4, 0); k.solid(L + (o.square ? 0.55 : 0), 0.55, o.kin ? 1 : 0.3, 0, 0); }); } }
   k.scatter('lotus', o.sen ?? Math.round(rx * rz * 0.16), 0, Math.max(rx, rz), 1, { x, z, inWater: true });
 }
 

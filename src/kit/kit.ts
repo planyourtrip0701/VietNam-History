@@ -59,7 +59,7 @@ export class Kit {
   readonly rand: Rng;
   buckets = new Map<Mat, Bucket>();
   /** Chi tiết chỉ thấy khi lại gần, gộp theo ô 32 m để cảnh xa không phải vẽ. */
-  near = new Map<string, { mat: Mat; x: number; z: number; /** Nửa cạnh ô và phần tầm nhìn được dùng. */ half: number; k: number; b: Bucket }>(); private isFine = false; private isIn = false;
+  near = new Map<string, { mat: Mat; x: number; z: number; /** Nửa cạnh ô và phần tầm nhìn được dùng. */ half: number; k: number; b: Bucket }>(); private isFine = false; private isIn = 0;
   /** Tắt khi chỉ cần kiểm tra va chạm, đường đi. */
   static detail = true;
   figures: Figure[] = []; theme: Theme | null = null;
@@ -127,8 +127,8 @@ export class Kit {
   private bucket(mat: Mat): Bucket {
     let b: Bucket | undefined;
     if (this.isFine) {
-      const e = this.m.elements, S = this.isIn ? 12 : 32, cx = Math.floor(e[12] / S), cz = Math.floor(e[14] / S), key = `${mat}|${cx}|${cz}${this.isIn ? '|i' : ''}`; let q = this.near.get(key);
-      if (!q) this.near.set(key, (q = { mat, x: (cx + 0.5) * S, z: (cz + 0.5) * S, half: S / 2, k: this.isIn ? 0.3 : 1, b: { pos: [], nor: [], uv: [], col: [] } })); b = q.b;
+      const e = this.m.elements, S = this.isIn ? 12 : 32, cx = Math.floor(e[12] / S), cz = Math.floor(e[14] / S), key = `${mat}|${cx}|${cz}${this.isIn ? '|' + this.isIn : ''}`; let q = this.near.get(key);
+      if (!q) this.near.set(key, (q = { mat, x: (cx + 0.5) * S, z: (cz + 0.5) * S, half: S / 2, k: this.isIn || 1, b: { pos: [], nor: [], uv: [], col: [] } })); b = q.b;
     } else { b = this.buckets.get(mat); if (!b) this.buckets.set(mat, (b = { pos: [], nor: [], uv: [], col: [] })); }
     return b;
   }
@@ -177,7 +177,9 @@ export class Kit {
   /** Phần chi tiết nhỏ. Bên trong không được đặt vật cản, đèn hay gọi `rand`, để tắt đi vẫn ra đúng cảnh cũ. */
   fine(fn: () => void) { if (!Kit.detail) return; const o = this.isFine; this.isFine = true; fn(); this.isFine = o; }
   /** Đồ đạc sau tường nhà dân: chỉ hiện khi tới gần cửa, vì từ xa không nhìn thấy. */
-  indoor(fn: () => void) { const o = this.isIn; this.isIn = true; fn(); this.isIn = o; }
+  indoor(fn: () => void) { const o = this.isIn; this.isIn = 0.3; fn(); this.isIn = o; }
+  /** Đồ nhỏ ngoài hiên (chậu cây, hàng bày): hiện từ nửa tầm nhìn chi tiết. */
+  hien(fn: () => void) { const o = this.isIn; this.isIn = o || 0.55; fn(); this.isIn = o; }
   /** Thanh hộp nối hai điểm. */
   beam(mat: Mat, color: number, a: V3, b: V3, w: number, h = w) {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B), m = new THREE.Matrix4().lookAt(B, A, Math.abs(B.y - A.y) > L * 0.98 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)); m.setPosition(A.add(B).multiplyScalar(0.5));

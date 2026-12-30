@@ -51,7 +51,9 @@ src/
            noi.ts, noi-rieng.ts (nội thất: tường có cửa, cầu thang, đồ thờ, trưng bày, tháp rỗng, thang máy) ·
            hanoi.ts, hanoi-pho.ts (từng di tích Hà Nội) · hang.ts (hang rỗng khoét trong núi) · hang-dong.ts (từng hang)
            hue.ts (bộ phận cung điện, lăng Huế) · hue-canh.ts, hue-khac.ts (từng di tích Huế)
-           landmarks.ts (công trình riêng) · presets.ts (mẫu cảnh: chùa, bãi biển, núi, hang…)
+           den-dinh.ts, thap-cham.ts, nha-tho.ts, phap.ts, do-thi.ts, do-thi-nam.ts, lang-pho.ts, bien-dao.ts,
+           nui-rung.ts, rung-dong.ts, song-ho.ts, chien-tranh.ts, tuong-niem.ts (từng địa điểm theo nhóm)
+           landmarks.ts (công trình riêng) · khi-tai.ts (xe tăng, pháo, máy bay) · presets.ts (người, cây, tiện ích)
            detail.ts (gờ chỉ, chạm khắc, đồ vật) · dress.ts (bày đồ vật theo loại địa điểm)
   world/   biến Kit thành cảnh three.js: realize, plants, env, character, player, path, site
            figures.ts (tạc tượng đá, đồng từ cơ thể người và thú)
@@ -125,6 +127,10 @@ Các script Python cần `numpy`, `pillow`, `shapely`, `pyshp`.
 - Nội dung: đối chiếu với Wikipedia tiếng Việt (CC BY-SA 4.0), bài dùng cho từng nơi ghi ở `src/data/nguon.ts`.
 - Phông chữ: Phudu, Be Vietnam Pro (SIL OFL).
 
+## Hình ảnh
+
+Vật liệu gốc là ảnh chụp Poly Haven (CC0). Ở mức chất lượng cao, `public/data/tex/hd/` nạp thêm mặt đất độ phân giải cao, vật liệu có thêm lớp vân li ti khi nhìn gần, kèm đổ bóng khe (SSAO) và làm nét ảnh cuối. Vân gỗ tự chạy theo chiều dài nhất của cấu kiện (`Kit.add`), nên cột có thớ đứng và xà có thớ ngang.
+
 ## Hiệu năng
 
 Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình (`src/world/path.ts`) nên không khựng ở cảnh lớn. `src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.
@@ -132,7 +138,8 @@ Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình
 ## Giới hạn cần biết
 
 - Đây là bộ chọn lọc 371 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
-- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; nhiều bãi biển, làng bản dùng chung mẫu cảnh. Chùa, di tích Huế, di tích Hà Nội và mười một hang động dựng riêng từng nơi theo tư liệu công khai; nội thất và khoảng cách giữa các toà có chỗ phục x bản đo vẽ.
+- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; mỗi nơi có bố cục riêng theo tư liệu công khai, nhưng chỉ một phần kích thước tìm được nguồn xác nhận, phần còn lại ước lượng; nội thất và khoảng cách giữa các toà có chỗ phục x bản đo vẽ.
+- Đường mòn, cầu dài, đập, thác và núi được thu ngắn cho vừa bán kính đi bộ 130 m, ví dụ cầu Hiền Lương 178 m dựng 96 m, cầu kính Bạch Long 632 m dựng khoảng 108 m.
 - Hang động rút ngắn chiều dài, nhũ đá đặt theo mô tả chứ không theo bản đo. Sơn Đoòng thay đoạn đu dây bằng dốc đi bộ và hạ thấp trần.
 - Tháp chuông nhà thờ, tháp mộ, tượng và đài đặc ngoài đời thì trong mô hình cũng không vào được. Đồ đạc trong nhà là phục dựng.
 - Không dùng ảnh hay dữ liệu của Google Maps vì điều khoản sử dụng không cho phép.
