@@ -3,7 +3,7 @@ import * as D from './detail.ts';
 import * as N from './nature.ts';
 import * as P from './presets.ts';
 import * as X from './chua.ts';
-import { thuongDien } from './chua-bac.ts';
+import { nhaTho } from './chua-bac.ts';
 import { bacDa, khoet, type Nhu } from './hang.ts';
 import { smooth } from '../core/random.ts';
 import { C, type Kit } from './kit.ts';
@@ -140,7 +140,7 @@ export function thachDong(k: Kit, s: S) {
   k.biome = 'grass'; k.heights.push((x, z, h) => h + 8 * smooth(44, 24, Math.hypot(x, z * 0.95))); k.start = { x: 0, z: 68, r: 180 };
   const n = khoet(k, [{ p: [[0, 20, 5, 8.5, 8], [0, 6, 9.4, 13, 8], [-1, -6, 9.6, 14, 8], [-8, -15, 5, 7, 8], [-15, -22, 3.6, 5.6, 8]], mo: [true, true] }, { p: [[7, -4, 3, 5, 8], [13, -10, 3.4, 5, 8]] }], { g: 11, lo: [{ x: 1, z: 5, r: 2.8 }], mau: 0xa89c86, nui: 0xa09c90, cao: 2.5, cay: 170, nen: 'stone', go: 0.08 });
   k.flat(-17, -25, 6, 8); bacDa(k, 0, 45, 0, 0, 25, 8, 3.4); k.path([[0, 90], [0, 44]], 4, 'stone'); k.sign('THẠCH ĐỘNG', 3.4, 0.9, 0, 17.6, 21.4, { bg: '#4a463c', fg: '#f2dca0' });
-  k.at(3.4, 8, -7.6, 0, () => { X.dien(k, 8, 5, { bays: 3, kieu: 'bit', name: 'TIÊN SƠN TỰ', roofC: C.tile, wall: 0xf0dfb0 }); k.at(0, 0.5, 0, 0, () => thuongDien(8, 5, { pw: 4, lh: 2.6 })(k)); }); A.incense(k, 3.4, -1.6, 0.8);
+  k.at(3.4, 8, -7.6, 0, () => { X.dien(k, 8, 5, { bays: 3, kieu: 'bit', name: 'TIÊN SƠN TỰ', roofC: C.tile, wall: 0xf0dfb0 }); k.at(0, 0.5, 0, 0, () => nhaTho(8, 5, 'none', 0xb0843a)(k)); }); A.incense(k, 3.4, -1.6, 0.8);
   den(n, [[-6, 4, VANG, 2.4], [6, 8, TRANG, 2.2], [-6, -8, VANG, 2.2], [11, -9, LUC, 1.8]]); n.rai(40, { len: [0.6, 3], r: [0.14, 0.42], gan: 4, mang: 0.12 });
   k.at(-6.6, 8, -5, 70, () => { k.lathe('stone', 0x8a8474, [[0.9, 0], [0.95, 0.7], [0.75, 0.7], [0.72, 0.1], [0, 0.1]], 20); k.ball('glass', 0x2a4a44, 0.72, 0, 0.3, 0, 0.05, 14); k.post(0, 0, 0.9, 1); k.sign('GIẾNG TIÊN', 1, 0.3, 0, 1.3, -0.9, { bg: '#5a564c' }); }); k.at(12.6, 8, -9.6, -50, () => { k.box('stone', 0x7a7468, 1.8, 0.8, 0.9); k.solid(1.8, 0.9, 2); k.at(0, 0.8, 0, 0, () => A.quanAm(k, 1.4)); });
   P.trees(k, [['round', 90], ['palm', 30], ['areca', 20], ['bush', 60]], 46); k.pave(0, -86, 120, 40, 'rice'); P.people(k, 'nam', [[4, 48], [-3, 10], [-14, -24]]); diem(k, s, [[0, 22], [-4.6, 3], [1.2, 5.6], [3.4, -3.2]]); k.spot(-15.5, -23.5, 'Cửa sau', 'Từ cửa sau nhìn ra cánh đồng biên giới và đất Campuchia.');

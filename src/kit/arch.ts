@@ -143,7 +143,7 @@ export function hall(k: Kit, w: number, d: number, o: HallOpt = {}) {
       for (const s of [-1, 1]) { k.box(wm, wallC, 0.28, h, cd - porch, s * (cw / 2 - 0.1), 0, -porch / 2); k.solid(0.4, cd - porch, h, s * (cw / 2 - 0.1), -porch / 2); }
       const side = (cw - gap) / 2, nb = (bays - 1) / 2;
       for (const s of [-1, 1]) { k.at(s * (gap / 2 + side / 2), 0, 0, 0, () => doors(k, side - 0.2, h - 0.35, fz, Math.max(2, Math.round(nb * 2)), o.door ?? C.wood)); k.solid(side, 0.3, h, s * (gap / 2 + side / 2), fz); }
-      for (const s of [-1, 1]) k.box('wood', o.door ?? C.wood, 0.08, h - 0.35, gap * 0.42, s * gap * 0.48, 0, fz - gap * 0.2);
+      k.cua('ban', o.door ?? C.wood, gap * 0.97, h - 0.35, 0, fz);
     }
     if (o.altar !== 'none' && d > 6) altar(k, 0, -cd / 2 + 1.7, Math.min(3.6, cw * 0.3), o.altar ?? 'ancestor');
     if (o.name) k.sign(o.name, Math.min(gap * 1.1, 3.4), 0.75, 0, h + 0.12, cd / 2 + 0.2);
@@ -186,6 +186,7 @@ export function crane(k: Kit, x: number, z: number, h = 1.8, color: number = C.b
 }
 export function lantern(k: Kit, x: number, y: number, z: number, s = 1, color = 0xe0341c) {
   k.lamp(x, y - 0.6 * s, z, 0xffa45c, 1.5, true);
+  if (!k.phu) { k.at(x, y, z, 0, () => k.dens.push({ m: k.m.clone(), mau: color }), s); return; }
   k.at(x, y, z, 0, () => { k.cyl('wood', C.dark, 0.01, 0.01, 0.3, 0, -0.3, 0, 4); k.lathe('glow', color, [[0.09, -0.86], [0.24, -0.72], [0.28, -0.58], [0.24, -0.44], [0.09, -0.3]], 10); k.cyl('gold', C.gold, 0.1, 0.1, 0.05, 0, -0.32, 0, 8); k.cyl('gold', C.gold, 0.1, 0.1, 0.05, 0, -0.9, 0, 8); k.cyl('gold', 0xd9a02a, 0.02, 0.05, 0.25, 0, -1.14, 0, 6); }, s);
 }
 export function stoneLamp(k: Kit, x: number, z: number, s = 1) {
@@ -197,7 +198,7 @@ export function lampPost(k: Kit, x: number, z: number, h = 4) {
   k.at(x, 0, z, 0, () => { k.cyl('metal', 0x2c3a36, 0.05, 0.1, h, 0, 0, 0, 8); k.ball('glow', 0xffe0a0, 0.2, 0, h + 0.15, 0); k.post(0, 0, 0.12, h); });
 }
 export function incense(k: Kit, x: number, z: number, s = 1) {
-  k.at(x, 0, z, 0, () => { k.lathe('metal', C.bronze, [[0, 0.45], [0.5, 0.5], [0.72, 0.85], [0.6, 1.15], [0.72, 1.25], [0.6, 1.25], [0, 1.1]], 16); k.ring(3, 0.42, () => k.cyl('metal', C.bronze, 0.1, 0.07, 0.6, 0, 0, 0, 8)); for (const a of [-1, 1]) k.tube('metal', C.bronze, [[a * 0.66, 1.1, 0], [a * 0.95, 1.3, 0], [a * 0.9, 1.6, 0]], 0.06, 6); for (let i = 0; i < 9; i++) k.cyl('wood', 0xc23a2a, 0.012, 0.012, 0.5, (i % 3 - 1) * 0.15, 1.1, (Math.floor(i / 3) - 1) * 0.15, 4); k.post(0, 0, 0.7, 1.2); }, s);
+  k.at(x, 0, z, 0, () => { k.lathe('metal', C.bronze, [[0, 0.45], [0.5, 0.5], [0.72, 0.85], [0.6, 1.15], [0.72, 1.25], [0.6, 1.25], [0, 1.1]], 16); k.ring(3, 0.42, () => k.cyl('metal', C.bronze, 0.1, 0.07, 0.6, 0, 0, 0, 8)); for (const a of [-1, 1]) k.tube('metal', C.bronze, [[a * 0.66, 1.1, 0], [a * 0.95, 1.3, 0], [a * 0.9, 1.6, 0]], 0.06, 6); for (let i = 0; i < 9; i++) k.cyl('wood', 0xc23a2a, 0.012, 0.012, 0.5, (i % 3 - 1) * 0.15, 1.1, (Math.floor(i / 3) - 1) * 0.15, 4); k.post(0, 0, 0.7, 1.2); if (!k.phu) k.khois.push(k.world(0, 1.62, 0)); }, s);
 }
 
 // ------------------------------------------------------------------ cổng, tường, tháp, bia
@@ -444,10 +445,10 @@ export function house(k: Kit, w = 9, d = 6, o: { wall?: number; mat?: Mat; roofM
   k.at(0, st || 0.2, 0, 0, () => {
     const t = wm === 'wood' ? 0.12 : 0.24, cua = { x: 0, w: 1.36, h: h * 0.82 }, so = [-1, 1].map((s) => ({ x: s * w * 0.31, w: 1, h: 0.9, y: h * 0.38 }));
     N.vach(k, w, h, t, wm, wc, [cua, ...so], { z: d / 2 - t / 2, cao: h + 0.6 }); N.vach(k, w, h, t, wm, wc, so, { z: -d / 2 + t / 2, cao: h + 0.6 }); for (const s of [-1, 1]) k.at(s * (w / 2 - t / 2), 0, 0, 90, () => N.vach(k, d - t, h, t, wm, wc, [], { cao: h + 0.6 })); k.solid(w, d, 0.15, 0, 0, h + 0.35); if (!st) k.floor(w + 0.6, d + 1.6, 0, 0, 0, 0.4);
-    const kieu = o.trong ?? (st ? 'san' : wm === 'wood' && (o.roofMat ?? 'thatch') === 'tile' ? 'dat' : 'kinh'); if (typeof kieu === 'function') kieu(k, w - t * 2, d - t * 2, h); else (kieu === 'san' ? N.trongNhaSan : kieu === 'dat' ? N.trongNhaDat : N.trongNhaKinh)(k, w - t * 2, d - t * 2, h);
+    k.cua('van', 0x8a5c3e, cua.w - 0.04, cua.h - 0.02, 0, d / 2 - t / 2); const kieu = o.trong ?? (st ? 'san' : wm === 'wood' && (o.roofMat ?? 'thatch') === 'tile' ? 'dat' : 'kinh'); if (typeof kieu === 'function') kieu(k, w - t * 2, d - t * 2, h); else (kieu === 'san' ? N.trongNhaSan : kieu === 'dat' ? N.trongNhaDat : N.trongNhaKinh)(k, w - t * 2, d - t * 2, h);
     k.fine(() => {
       const F = 0x5a3a24, z = d / 2; for (const s of [-1, 1]) { const x = s * w * 0.31; D.frame(k, 'wood', F, 1.12, 1.02, x, h * 0.36, z + 0.07, 0.07, 0.06); for (let i = -3; i <= 3; i++) k.box('wood', 0x7a5232, 0.045, 0.9, 0.045, x + i * 0.13, h * 0.38, z + 0.08); for (const q of [-1, 1]) { k.box('wood', 0x6b4630, 0.5, 0.94, 0.04, x + q * 0.8, h * 0.37, z + 0.06); D.frame(k, 'wood', 0x5a3a24, 0.5, 0.94, x + q * 0.8, h * 0.37, z + 0.085, 0.05, 0.03); } }
-      for (const q of [-1, 1]) k.at(q * 0.65, 0, z + 0.05, q * 62, () => { k.box('wood', 0x6b4630, 0.62, h * 0.8, 0.045, -q * -0.31, 0, 0); for (const y of [0.1, 0.45]) D.frame(k, 'wood', 0x54351f, 0.5, h * 0.3, q * 0.31, h * y, 0.03, 0.05, 0.03); }); D.frame(k, 'wood', F, 1.5, h * 0.86, 0, 0, z + 0.05, 0.1, 0.1);
+ D.frame(k, 'wood', F, 1.5, h * 0.86, 0, 0, z + 0.05, 0.1, 0.1);
       for (const x of [-0.5, -0.17, 0.17, 0.5]) k.box('wood', F, 0.14, h, 0.14, x * (w - 0.1), 0, z); for (const s of [-1, 1]) for (const q of [-0.5, 0, 0.5]) k.box('wood', F, 0.14, h, 0.14, (s * w) / 2, 0, q * (d - 0.1)); for (const y of [0.02, h - 0.16]) { k.box('wood', F, w + 0.1, 0.13, 0.13, 0, y, z); for (const s of [-1, 1]) k.box('wood', F, 0.13, 0.13, d + 0.1, (s * w) / 2, y, 0); } if (m === 'bamboo') for (const y of [0.33, 0.66]) k.beam('wood', C.bamboo, [-w / 2, h * y, z + 0.03], [w / 2, h * y, z + 0.03], 0.04);
       if (o.porch !== false) { k.beam('wood', F, [-w / 2, h - 0.12, z + 1.1], [w / 2, h - 0.12, z + 1.1], 0.12); if (!st) { const v = Math.abs(Math.round(k.m.elements[12] * 3 + k.m.elements[14])); k.at(w * 0.42, -0.1, z + 0.75, 0, () => D.jar(k, 0.85, 0x5e4430)); k.at(-w * 0.3, -0.1, z + 0.62, 0, () => { k.box('wood', 0x7a5232, 1.7, 0.06, 0.6, 0, 0.42, 0); for (const a of [-0.75, 0.75]) for (const b of [-0.24, 0.24]) k.box('wood', 0x6b4630, 0.07, 0.42, 0.07, a, 0, b); }); k.at(-w * 0.1, h - 0.35, z + 1.05, 0, () => D.potted(k, v, 0.55)); k.at(w * 0.16, -0.1, z + 1.3, 0, () => D.potted(k, v + 1, 0.9)); } else for (let i = 0; i < 9; i++) k.box('wood', C.wood, 0.05, 0.85, 0.05, -w / 2 + 0.2 + i * w * 0.075, 0, z + 1.45); }
     });
@@ -534,7 +535,7 @@ export function block(k: Kit, w: number, h: number, d: number, o: { floors?: num
       for (let j = 0; j < m; j++) {
         const x = (j - (m - 1) / 2) * (len / m), ww = Math.min(1.5, (len / m) * 0.5), wh = fh * 0.62, mid = (front || (xuyen && len === w)) && o.door !== false && i === 0 && j === mm;
         const sh = o.arch === false ? ([[-ww / 2, 0], [ww / 2, 0], [ww / 2, wh], [-ww / 2, wh]] as [number, number][]) : archWin(ww, wh);
-        if (mid) { D.archRing(k, 'plaster', tr, [[ww0 / 2 + 0.1, 0], [ww0 / 2 + 0.1, fh * 0.68], [-ww0 / 2 - 0.1, fh * 0.68], [-ww0 / 2 - 0.1, 0]], z + 0.02, 0.2); for (const s of [-1, 1]) k.at(x + s * (Math.max(1.4, ww0) / 2 - 0.02), 0.52, z - T, s * 82, () => k.box('wood', 0x4a2d1a, ww0 * 0.48, fh * 0.52, 0.06, s * ww0 * 0.24, 0, 0)); continue; }
+        if (mid) { k.at(x, 0, 0, 0, () => D.archRing(k, 'plaster', tr, o.arch === false ? [[ww0 / 2 + 0.1, 0], [ww0 / 2 + 0.1, fh * 0.68], [-ww0 / 2 - 0.1, fh * 0.68], [-ww0 / 2 - 0.1, 0]] : [...archWin(Math.max(1.4, ww0) + 0.12, fh * 0.68 + 0.06).slice(1), [-Math.max(1.4, ww0) / 2 - 0.06, 0]], z + 0.02, 0.2)); { const cw = Math.max(1.4, ww0) - 0.04; k.cua('kinh', o.shutter ?? 0x7a4c2e, cw, fh * 0.68 - 0.1 /* góc cánh giấu trong bề dày tường quanh vòm */, x, z - T * 0.7, 0.02); } continue; }
         k.slab('plaster', tr, sh.map(([a, b]): [number, number] => [a * 1.28, b * 1.09]), 0.1, x, fh * i + fh * 0.16, z + 0.02, [sh.map(([a, b]): [number, number] => [a * 0.99, Math.max(0.004, b * 0.99)])]);
         k.fine(() => { const y0 = fh * i + fh * (mid ? 0.02 : 0.16), fr = mid ? 0x3a2416 : 0xe9e2d2; if (!mid) { k.box('plaster', tr, ww * 1.5, 0.1, 0.42, x, y0 - 0.1, z); for (const s of [-1, 1]) k.box('plaster', tr, 0.12, 0.2, 0.28, x + s * ww * 0.55, y0 - 0.28, z); } for (const e of [0, 1 / 3, 2 / 3]) k.box('wood', fr, ww, 0.05, 0.05, x, y0 + wh * e * 0.86, z + 0.11); k.box('wood', fr, 0.06, wh * (o.arch === false ? 1 : 0.94), 0.05, x, y0, z + 0.11); for (const s of [-1, 1]) k.box('wood', fr, 0.06, wh * 0.8, 0.06, x + s * (ww / 2 - 0.03), y0, z + 0.11); if (o.arch !== false) { k.box('plaster', tr, 0.2, 0.34, 0.3, x, y0 + wh * 0.96, z); for (const s of [-1, 1]) k.box('plaster', tr, 0.2, 0.12, 0.26, x + s * ww * 0.62, y0 + wh - ww / 2 - 0.05, z); }
           if (o.shutter && !mid) for (const s of [-1, 1]) for (let q = 0; q < 9; q++) k.box('wood', o.shutter, ww * 0.38, 0.05, 0.05, x + s * ww * 0.92, y0 + wh * (0.08 + q * 0.09), z + 0.17, { rx: 35 }); });

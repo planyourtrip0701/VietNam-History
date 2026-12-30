@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { canvasTex } from './textures.ts';
+import { NOISE2 } from './pbr.ts';
 import { MOTION, body, sample, type BodyId, type Clip } from './people.ts';
 
 export interface Outfit {
@@ -87,7 +88,10 @@ const weave = () => canvasTex('vai', 512, (c, s, r) => {
   const im = c.createImageData(s, s); for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const dx = h[y * s + ((x + 1) % s)] - h[y * s + ((x + s - 1) % s)], dy = h[((y + 1) % s) * s + x] - h[((y + s - 1) % s) * s + x], l = 1 / Math.hypot(dx * 1.6, dy * 1.6, 1), i = (y * s + x) * 4; im.data[i] = 128 - dx * 1.6 * l * 127; im.data[i + 1] = 128 + dy * 1.6 * l * 127; im.data[i + 2] = 128 + l * 127; im.data[i + 3] = 255; } c.putImageData(im, 0, 0);
 }, false);
 
-const Q = new THREE.Quaternion(), V = new THREE.Vector3();
+/** Lỗ chân lông và vân da rất nhỏ, chỉ hiện khi đứng sát. */
+const lanDa = (m: THREE.MeshStandardMaterial) => { m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vR;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=position;'); s.fragmentShader = `varying vec3 vR;${NOISE2}\n` + s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ {vec2 q=vec2(vR.x+vR.z*.7,vR.y+vR.z*.6)*620.;float t=1.-smoothstep(.4,1.3,fwidth(q.y));if(t>.01){float lg=ns(q)*.6+ns(q*.37+3.)*.4;vec3 gx=dFdx(vViewPosition),gy=dFdy(vViewPosition),g1=cross(gy,normal),g2=cross(normal,gx);float gD=dot(gx,g1);normal=normalize(abs(gD)*normal-sign(gD)*(dFdx(lg)*g1+dFdy(lg)*g2)*.00035*t);}}`); }; m.customProgramCacheKey = () => 'da'; return m; };
+const Q = new THREE.Quaternion(), TQ = new THREE.Quaternion(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
 export class Character {
   root = new THREE.Group(); outfit: Outfit; bones: THREE.Bone[] = []; h: number;
   private near = new THREE.Group(); private far = new THREE.Group(); private phase = 0; private amp = 0; private runK = 0; private airK = 0; private seed = Math.random() * 20; private act: Act = 'idle'; private actK = 0; private actT = 0; private idle: Clip; private own: THREE.BufferGeometry[] = [];
@@ -100,7 +104,7 @@ export class Character {
     const hair = o.hat === 'shaved' ? null : (o.hair ?? { nu: ['aodai', 'cham', 'khmer', 'kh1'].includes(o.id) ? 'long01' : 'ponytail01', nam: 'short02', ba: 'ponytail01', ong: 'short04', be: 'ponytail01' }[o.body ?? (o.f ? 'nu' : 'nam')]!);
     const mesh = (parts: string[], m: THREE.Material, shadow = true) => { for (const lod of [0, 1] as const) { const q = new THREE.SkinnedMesh(b.geo(parts, lod), m); q.castShadow = shadow; q.receiveShadow = true; q.frustumCulled = false; q.bind(sk, new THREE.Matrix4()); (lod ? this.far : this.near).add(q); } };
     const pantsOut = o.id === 'dao' || o.id === 'hmong', low = o.id === 'hmong' ? ['vay_ngan'] : o.id === 'dao' ? ['quan_thuong'] : pc.low, flap = o.id === 'dao' ? 'ta_lung' : pc.flap;
-    mesh(['head', 'hands', 'feet', ...(o.id === 'hmong' ? [] : pc.skin)], once(`s${b.meta.skin}${o.skin ?? 0}`, () => { const c = new THREE.Color(o.skin ?? 0xffffff); if (o.body === 'ong' || o.body === 'ba') c.setRGB(1.25, 1.22, 1.24); else if (o.skin) c.lerp(new THREE.Color(1, 1, 1), 0.35); else c.set(0xfff0e0); return new THREE.MeshStandardMaterial({ map: b.tex(b.meta.skin + '.jpg'), color: c, roughness: 0.56 }); }));
+    mesh(['head', 'hands', 'feet', ...(o.id === 'hmong' ? [] : pc.skin)], once(`s${b.meta.skin}${o.skin ?? 0}`, () => { const c = new THREE.Color(o.skin ?? 0xffffff); if (o.body === 'ong' || o.body === 'ba') c.setRGB(1.25, 1.22, 1.24); else if (o.skin) c.lerp(new THREE.Color(1, 1, 1), 0.35); else c.set(0xfff0e0); return lanDa(new THREE.MeshStandardMaterial({ map: b.tex(b.meta.skin + '.jpg'), color: c, roughness: 0.56 })); }));
     mesh([pc.top, ...(flap ? [flap] : [])], cloth(o, o.top, true, w, neck)); mesh(low, cloth(o, o.bottom, false, w, neck)); if (o.id === 'hmong') mesh(['quan_thuong'], once('xacap', () => M(0x1c1f33, { rough: 0.9 })));
     void pantsOut;
     const alpha = (file: string, color: number, t = 0.35) => once(`a${file}${color}`, () => new THREE.MeshStandardMaterial({ map: b.tex(file), color, alphaTest: t, side: THREE.DoubleSide, roughness: 0.5, alphaToCoverage: true }));
@@ -134,6 +138,16 @@ export class Character {
   lod(d: number) { const f = d > 9; if (this.far.visible !== f) { this.far.visible = f; this.near.visible = !f; } }
   private sh = true;
   shadow(on: boolean) { if (on === this.sh) return; this.sh = on; this.root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; if (m.userData.cs === undefined) m.userData.cs = m.castShadow; m.castShadow = on && m.userData.cs; }); }
+  private day = 0;
+  /** Đưa hai tay ra trước đẩy cánh cửa rồi dang sang hai bên. */
+  moCua() { if (this.day <= 0) this.day = 1; }
+  private dayCua(dt: number) {
+    this.day = Math.max(0, this.day - dt / 1.15); const u = 1 - this.day, k = Math.min(1, u / 0.22) * Math.min(1, (1 - u) / 0.3), e = k * k * (3 - 2 * k), dang = 0.1 + 0.75 * Math.min(1, Math.max(0, (u - 0.25) / 0.5)), J = body(this.outfit.body ?? (this.outfit.f ? 'nu' : 'nam')).joints;
+    for (const i of [7, 8, 11, 12]) { // cánh tay rồi cẳng tay: quay từng xương cho hướng ra trước trong hệ của thân
+      const a = J[i].x, c = J[i + 1].x, s = i < 9 === J[7].x[0] > J[11].x[0] ? 1 : -1, P = TQ.identity(); for (let p = J[i].p; p >= 0; p = J[p].p) P.premultiply(this.bones[p].quaternion); const cang = i % 4 === 0;
+      Q.setFromUnitVectors(V.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]).normalize(), V2.set(s * dang * (cang ? 0.8 : 1.1), cang ? 0.05 : -0.42, 1).normalize().applyQuaternion(P.invert())); this.bones[i].quaternion.slerp(Q, e);
+    }
+  }
   /** speed: m/s. Bước chân khớp quãng đường vì nhịp đi tính theo tốc độ thật của bản ghi. */
   update(dt: number, speed: number, act: Act = 'idle', air = false) {
     this.seed += dt; const C = MOTION.clips, s = this.h / 1.68, k = (c: number, r: number) => (dt ? c + (r - c) * Math.min(1, dt * 7) : r);
@@ -146,6 +160,7 @@ export class Character {
     const ac = this.act !== 'idle' && this.act !== 'walk' ? C[this.act] : null; if (ac && this.actK > 0.01) { const u = this.actT / (ac.n / 30); sample(ac, u % 1, qb, pb); mix(qa, qb, this.actK); for (let i = 0; i < 3; i++) pa[i] += (pb[i] - pa[i]) * this.actK; }
     const j = this.bones[0], base = body(this.outfit.body ?? (this.outfit.f ? 'nu' : 'nam')).joints[0].x; j.position.set(base[0] + pa[0] * s, base[1] + pa[1] * s, base[2] + pa[2] * s);
     for (let i = 0; i < 22; i++) this.bones[i].quaternion.set(qa[i * 4], qa[i * 4 + 1], qa[i * 4 + 2], qa[i * 4 + 3]).normalize();
+    if (this.day > 0) this.dayCua(dt);
     if (this.airK > 0.01) for (const [i, x] of [[14, -0.6], [15, 0.9], [18, -0.15], [19, 0.55], [7, 0.3], [11, 0.3]] as const) { Q.setFromAxisAngle(V.set(1, 0, 0), x * this.airK); this.bones[i].quaternion.multiply(Q); }
   }
   dispose() { this.own.forEach((g) => g.dispose()); this.bones.length && this.root.traverse((o) => { if (o instanceof THREE.SkinnedMesh) o.skeleton.dispose(); }); }

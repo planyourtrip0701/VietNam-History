@@ -146,6 +146,18 @@ Một phần nhóm không có ảnh đã được chỉnh theo mô tả kiến t
 
 Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
 
+### Chuyển động
+
+- **Cửa** (`k.cua` trong `src/kit/kit.ts`, vẽ ở `src/world/dong.ts`): cửa bức bàn, cửa ván, cửa kính pa-nô tự mở khi nhân vật hoặc khách tới gần, khép lại khi đi xa. Nhân vật đưa tay đẩy; bật nhạc thì có tiếng gỗ kêu. Cánh cửa chỉ là hình vẽ, không cản đường, nên không ai bị kẹt. Cửa cuốn, cửa đặc vốn khóa ngoài đời vẫn để đóng.
+- **Lá**: lá và cánh hoa rụng từ đúng những cây quanh nhân vật, màu theo loài (phượng đỏ, đào hồng, đại trắng, tre vàng), chạm đúng mặt đất, không rơi vào trong nhà.
+- **Khác**: khói lư hương, đèn lồng đung đưa, đom đóm ban đêm.
+- **Con vật** (`src/world/animals.ts`): nhịp chân tính từ quãng đường thật nên bàn chân bám đất. Ngựa, hươu, chó, dê, bò, trâu, lợn biết phi. Dữ liệu gốc chỉ có dáng đi; dáng phi được dựng lại bằng cách đo pha từng chân rồi xếp theo thứ tự phi, là gần đúng chứ không phải ghi hình thật.
+- Lông, lông vũ, nếp da và đốm hươu sao vẽ bằng shader, không phải ảnh chụp.
+
+### Mức hình ảnh
+
+`Siêu nét 4K` vẽ mỗi khung với số điểm ảnh của 3840×2160 rồi thu về màn hình (tối đa gấp đôi mỗi chiều), bóng đổ 6144 px. Chế độ Tự động chỉ chọn mức này với card đồ họa mạnh, và tự hạ khi khung hình chậm.
+
 ## Hiệu năng
 
 Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình (`src/world/path.ts`) nên không khựng ở cảnh lớn. `src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.

@@ -8,6 +8,11 @@ export class Music {
     void this.ctx.resume(); this.out!.gain.setTargetAtTime(0.5, this.ctx.currentTime, 0.6); this.at = this.ctx.currentTime + 0.1; clearInterval(this.timer); this.timer = window.setInterval(() => this.tick(), 250); this.setWater(this.water);
   }
   setWater(v: number) { this.water = v; if (this.noise && this.ctx) this.noise.gain.setTargetAtTime(v, this.ctx.currentTime, 1); }
+  /** Tiếng cửa gỗ cọt kẹt: chuỗi xung ma sát thưa dần qua bộ lọc cộng hưởng. */
+  cua() {
+    if (!this.on || !this.ctx) return; const c = this.ctx, sr = c.sampleRate, n = Math.floor(sr * 0.9), b = c.createBuffer(1, n, sr), d = b.getChannelData(0); let e = 0, next = 0; for (let i = 0; i < n; i++) { const u = i / n; if (i >= next) { e = 1; next = i + sr / (70 + 90 * Math.sin(u * 3.1) + Math.random() * 25); } e *= 0.985; d[i] = (Math.random() * 2 - 1) * e * Math.sin(u * Math.PI) ** 0.7; }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = 5; g.gain.value = 0.5; s.connect(f); f.connect(g); g.connect(this.out!); s.start();
+  }
   private pluck(f: number) { const key = Math.round(f * 10); let b = this.cache.get(key); if (b) return b; const c = this.ctx!, sr = c.sampleRate, n = Math.floor(sr * 2.4), p = Math.round(sr / f); b = c.createBuffer(1, n, sr); const d = b.getChannelData(0), ring = Float32Array.from({ length: p }, () => Math.random() * 2 - 1); let last = 0; for (let i = 0; i < n; i++) { const j = i % p, v = ring[j]; const s = (v + ring[(j + 1) % p]) * 0.4985; ring[j] = s; last = last * 0.3 + v * 0.7; d[i] = last * Math.min(1, (n - i) / 4000); } this.cache.set(key, b); return b; }
   private tick() {
     const c = this.ctx!; const scale = [0, 2, 5, 7, 9]; // hò xự xang xê cống

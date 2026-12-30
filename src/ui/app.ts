@@ -9,7 +9,7 @@ import { SITES, byId, byProv } from '../data/sites/index.ts';
 import { KINDS, type Site } from '../data/types.ts';
 import { ARCHIPELAGOS, VietnamMap, project } from '../map/map.ts';
 import { Kit, type Room, type Spot } from '../kit/kit.ts';
-import { QUALITY, SiteWorld, type Quality } from '../world/site.ts';
+import { cao, SiteWorld, tile, type Quality } from '../world/site.ts';
 import { Character, OUTFITS } from '../world/character.ts';
 import { applyOsm, type OsmPlan } from '../kit/osm.ts';
 import { loadScan } from '../world/scan.ts';
@@ -54,7 +54,7 @@ export class App {
     this.ui.append(this.labels, this.panel, this.card, this.hud); this.card.hidden = true; this.hud.hidden = true; this.makeLabels(); this.resize(); this.map.home(true); this.renderPanel(); this.bind();
     this.renderer.setAnimationLoop((t) => this.frame(t)); await document.fonts?.ready; this.route(); const b = document.getElementById('boot')!; b.style.opacity = '0'; setTimeout(() => b.remove(), 550);
   }
-  private guess(): Quality { const m = matchMedia('(pointer:coarse)').matches, g = this.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; if (/swiftshader|llvmpipe|software/i.test(n)) return 'low'; if (m) return (navigator.hardwareConcurrency ?? 4) >= 8 ? 'medium' : 'low'; return /RTX|Radeon (RX|Pro)|Apple M\d|GTX 1[06]/i.test(n) ? 'high' : 'medium'; }
+  private guess(): Quality { const m = matchMedia('(pointer:coarse)').matches, g = this.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; if (/swiftshader|llvmpipe|software/i.test(n)) return 'low'; if (m) return (navigator.hardwareConcurrency ?? 4) >= 8 ? 'medium' : 'low'; if (/RTX (A?\d{4})|Radeon RX [6-9]\d{3}|Apple M\d (Pro|Max|Ultra)/i.test(n)) return 'ultra'; return /RTX|Radeon (RX|Pro)|Apple M\d|GTX 1[06]/i.test(n) ? 'high' : 'medium'; }
 
   // ---------------------------------------------------------------- khung hình
   private frame(t: number) {
@@ -64,21 +64,21 @@ export class App {
       this.world.update(dt, { x, y, run: has('ShiftLeft', 'ShiftRight'), jump: this.jumpReq }); this.jumpReq = false; this.composer!.render();
       if (!this.busy && document.visibilityState === 'visible') {
         if (this.drs.push(raw) !== null) this.rescale();
-        if (save.quality === 'auto' && this.drs.exhausted && this.quality !== 'low') { this.quality = this.quality === 'high' ? 'medium' : 'low'; this.drs.reset(); this.resize(); this.toast('Đã giảm chất lượng để chạy mượt hơn'); }
+        if (save.quality === 'auto' && this.drs.exhausted && this.quality !== 'low') { this.quality = this.quality === 'ultra' ? 'high' : this.quality === 'high' ? 'medium' : 'low'; this.drs.reset(); this.resize(); this.toast('Đã giảm chất lượng để chạy mượt hơn'); }
       }
     } else { this.map.update(dt); this.renderer.render(this.map.scene, this.map.camera); this.placeLabels(); }
   }
   private resize() {
-    const w = innerWidth, ht = innerHeight; this.renderer.setPixelRatio(this.world ? Math.min(devicePixelRatio, QUALITY[this.quality].dpr) * this.drs.scale : Math.min(devicePixelRatio, 2)); this.renderer.setSize(w, ht, false); for (const c of [this.map.camera, this.world?.camera]) if (c) { c.aspect = w / ht; if (c === this.world?.camera) c.fov = w < ht ? 68 : 56; c.updateProjectionMatrix(); }
+    const w = innerWidth, ht = innerHeight; this.renderer.setPixelRatio(this.world ? tile(this.quality, innerWidth, innerHeight, devicePixelRatio) * this.drs.scale : Math.min(devicePixelRatio, 2)); this.renderer.setSize(w, ht, false); for (const c of [this.map.camera, this.world?.camera]) if (c) { c.aspect = w / ht; if (c === this.world?.camera) c.fov = w < ht ? 68 : 56; c.updateProjectionMatrix(); }
     if (this.world) this.makeComposer(); const m = w <= 760; this.map.setPad(m ? 0 : 384 / w, m ? 0.5 : 0);
   }
   /** Đổi độ phân giải khung vẽ mà không dựng lại cảnh. */
-  private rescale() { const r = Math.min(devicePixelRatio, QUALITY[this.quality].dpr) * this.drs.scale; this.renderer.setPixelRatio(r); this.renderer.setSize(innerWidth, innerHeight, false); this.composer!.setPixelRatio(r); }
+  private rescale() { const r = tile(this.quality, innerWidth, innerHeight, devicePixelRatio) * this.drs.scale; this.renderer.setPixelRatio(r); this.renderer.setSize(innerWidth, innerHeight, false); this.composer!.setPixelRatio(r); }
   private makeComposer() {
-    this.composer?.dispose(); const w = innerWidth, ht = innerHeight, r = this.renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(w * r, ht * r, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : 4 }); if (this.quality !== 'low') rt.depthTexture = new THREE.DepthTexture(w * r, ht * r, THREE.UnsignedIntType); const c = new EffectComposer(this.renderer, rt); c.setPixelRatio(r); c.setSize(w, ht); c.addPass(new RenderPass(this.world!.scene, this.world!.camera));
-    if (this.quality !== 'low') c.addPass(new ContactPass(this.world!.camera, this.quality === 'high' ? 16 : 10));
+    this.composer?.dispose(); const w = innerWidth, ht = innerHeight, r = this.renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(w * r, ht * r, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : r > devicePixelRatio * 1.6 ? 2 : 4 }); if (this.quality !== 'low') rt.depthTexture = new THREE.DepthTexture(w * r, ht * r, THREE.UnsignedIntType); const c = new EffectComposer(this.renderer, rt); c.setPixelRatio(r); c.setSize(w, ht); c.addPass(new RenderPass(this.world!.scene, this.world!.camera));
+    if (this.quality !== 'low') c.addPass(new ContactPass(this.world!.camera, cao(this.quality) ? 16 : 10));
     const glow = this.time === 'night' || !!this.world!.kit.cave; // ban ngày chỉ đèn và nắng loá mới toả sáng, tường trắng thì không
-    if (this.quality !== 'low') c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, ht / 2), glow ? 0.42 : 0.1, 0.5, glow ? 0.92 : 2.2)); c.addPass(new OutputPass()); c.addPass(new SharpenPass(this.quality === 'low' ? 0.14 : 0.17)); this.composer = c;
+    if (this.quality !== 'low') c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, ht / 2), glow ? 0.42 : 0.1, 0.5, glow ? 0.92 : 2.2)); c.addPass(new OutputPass()); c.addPass(new SharpenPass(this.quality === 'low' ? 0.14 : this.quality === 'ultra' ? 0.195 : 0.17)); this.composer = c;
   }
   // ---------------------------------------------------------------- bản đồ
   private makeLabels() {
@@ -143,8 +143,8 @@ export class App {
     const tr = h('div', 'hud tr'); const auto = ib('walk', 'Tự động dẫn tham quan', (b) => { b.setAttribute('aria-pressed', String(w.toggleAuto())); }, 'auto'); auto.setAttribute('aria-pressed', 'false');
     const menu = (b: HTMLButtonElement, items: [string, boolean, () => void][]) => { const o = u.querySelector('.menu'); o?.remove(); if (o && o.parentElement === b.parentElement && o.getAttribute('data-f') === b.title) return; const m = h('div', 'menu'); m.dataset.f = b.title; for (const [n, on, fn] of items) { const e = h('button'); e.textContent = n; e.setAttribute('role', 'menuitemradio'); e.setAttribute('aria-checked', String(on)); e.onclick = () => { m.remove(); fn(); }; m.append(e); } tr.append(m); };
     const snd = ib('music', 'Nhạc nền', (b) => { save.sound = !save.sound; persist(); this.music.toggle(save.sound); b.setAttribute('aria-pressed', String(save.sound)); }); snd.setAttribute('aria-pressed', String(save.sound && this.music.on));
-    const eye = ib('eye', 'Nhìn bằng mắt nhân vật (V)', () => { w.eye(); }, 'eye'); eye.setAttribute('aria-pressed', 'false'); const inn = h('div', 'inroom'); inn.hidden = true; inn.setAttribute('role', 'status'); w.onRoom = (r, fp) => { eye.setAttribute('aria-pressed', String(fp)); inn.hidden = !r?.name; if (r?.name) inn.textContent = r.name; }; tl.append(inn);
-    tr.append(auto, eye); if (this.su) tr.append(ib('history', 'Dòng thời gian lịch sử (H)', () => this.timeline())); tr.append( ib('sun', 'Thời gian trong ngày', (b) => menu(b, TIMES.map(([k, n]) => [n, this.time === k, () => { this.time = k; void w.setTime(k, this.renderer).then(() => this.makeComposer()); }]))), ib('dress', 'Chọn trang phục', () => this.wardrobe()), snd, ib('gear', 'Chất lượng hình ảnh', (b) => menu(b, ([['auto', 'Tự động'], ['low', 'Nhẹ'], ['medium', 'Vừa'], ['high', 'Đẹp nhất']] as const).map(([k, n]) => [n, save.quality === k, () => { save.quality = k; persist(); this.quality = k === 'auto' ? this.guess() : k; void this.enter(s.id); }]))), ib('help', 'Hướng dẫn', () => this.help()));
+    const eye = ib('eye', 'Nhìn bằng mắt nhân vật (V)', () => { w.eye(); }, 'eye'); eye.setAttribute('aria-pressed', 'false'); const inn = h('div', 'inroom'); inn.hidden = true; inn.setAttribute('role', 'status'); w.onCua = () => this.music.cua(); w.onRoom = (r, fp) => { eye.setAttribute('aria-pressed', String(fp)); inn.hidden = !r?.name; if (r?.name) inn.textContent = r.name; }; tl.append(inn);
+    tr.append(auto, eye); if (this.su) tr.append(ib('history', 'Dòng thời gian lịch sử (H)', () => this.timeline())); tr.append( ib('sun', 'Thời gian trong ngày', (b) => menu(b, TIMES.map(([k, n]) => [n, this.time === k, () => { this.time = k; void w.setTime(k, this.renderer).then(() => this.makeComposer()); }]))), ib('dress', 'Chọn trang phục', () => this.wardrobe()), snd, ib('gear', 'Chất lượng hình ảnh', (b) => menu(b, ([['auto', 'Tự động'], ['low', 'Nhẹ'], ['medium', 'Vừa'], ['high', 'Đẹp'], ['ultra', 'Siêu nét 4K']] as const).map(([k, n]) => [n, save.quality === k, () => { save.quality = k; persist(); this.quality = k === 'auto' ? this.guess() : k; void this.enter(s.id); }]))), ib('help', 'Hướng dẫn', () => this.help()));
     const pad = h('div', 'hud pad'); for (const [k, code, n] of [['up', 'ArrowUp', 'Đi tới'], ['left', 'ArrowLeft', 'Sang trái'], ['down', 'ArrowDown', 'Đi lùi'], ['right', 'ArrowRight', 'Sang phải']]) { const b = h('button', '', icon(k)); b.dataset.k = k; b.setAttribute('aria-label', n); const off = () => { this.keys.delete(code); b.classList.remove('on'); }; b.onpointerdown = (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); this.keys.add(code); b.classList.add('on'); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = off; b.oncontextmenu = (e) => e.preventDefault(); pad.append(b); }
     const j = h('div', 'hud jump'); j.append(ib('jump', 'Nhảy', () => { this.jumpReq = true; })); const sp = h('div', 'spots'); sp.id = 'spots'; u.append(tl, tr, pad, j, sp); for (const e of [tl, tr, pad, j, sp]) e.style.pointerEvents = 'auto'; this.renderSpots(); if (innerWidth <= 760) sp.hidden = true, tr.prepend(ib('list', 'Các điểm tham quan', () => { sp.hidden = !sp.hidden; }));
     for (const i of save.seen[s.id] ?? []) if (w.kit.spots[i]) w.markSeen(w.kit.spots[i]);

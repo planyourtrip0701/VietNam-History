@@ -8,6 +8,7 @@ import { tex } from './pbr.ts';
 import { scanField, scanMesh, scanTrees, type ScanData } from './scan.ts';
 import type { ScanRef } from '../kit/kit.ts';
 import { Animals } from './animals.ts';
+import { Dong } from './dong.ts';
 import { crowd } from '../kit/crowd.ts';
 import { placeFauna } from '../kit/fauna.ts';
 import { Body } from './player.ts';
@@ -16,9 +17,15 @@ import { animalFigures, bakeFigures } from './figures.ts';
 import { buckets, material, nearCells, TRONG, realize, wind, type Backdrop, type Built } from './realize.ts';
 import { Kit as KitClass } from '../kit/kit.ts';
 
-export type Quality = 'low' | 'medium' | 'high';
+export type Quality = 'low' | 'medium' | 'high' | 'ultra';
+/** Mức có đủ chi tiết đẹp nhất. */
+export const cao = (q: Quality) => q === 'high' || q === 'ultra';
+/** Số điểm ảnh của một khung 4K. */
+const K4 = 3840 * 2160;
+/** Tỉ lệ khung vẽ: mức Siêu nét luôn vẽ đủ một khung 4K rồi thu về màn hình, tối đa gấp đôi mỗi chiều. */
+export const tile = (q: Quality, w: number, h: number, dpr: number) => q === 'ultra' ? Math.min(dpr * 2, Math.max(Math.min(dpr, 2), Math.sqrt(K4 / (w * h)))) : Math.min(dpr, QUALITY[q].dpr);
 export const QUALITY: Record<Quality, { tex: number; shadow: number; grass: number; plants: number; dpr: number; npc: number }> = {
-  low: { tex: 1024, shadow: 1024, grass: 0, plants: 0.6, dpr: 1, npc: 8 }, medium: { tex: 2048, shadow: 2048, grass: 7000, plants: 1, dpr: 1.5, npc: 18 }, high: { tex: 4096, shadow: 4096, grass: 16000, plants: 1, dpr: 2, npc: 30 },
+  low: { tex: 1024, shadow: 1024, grass: 0, plants: 0.6, dpr: 1, npc: 8 }, medium: { tex: 2048, shadow: 2048, grass: 7000, plants: 1, dpr: 1.5, npc: 18 }, high: { tex: 4096, shadow: 4096, grass: 16000, plants: 1, dpr: 2, npc: 30 }, ultra: { tex: 4096, shadow: 6144, grass: 20000, plants: 1, dpr: 2, npc: 30 },
 };
 interface Walker { c: Character; act: Act; walk: boolean; r: number; hx: number; hz: number; tx: number; tz: number; v: number; wait: number; vm: number; skip: number }
 const FM = new THREE.Matrix4(), FR = new THREE.Frustum(), SP = new THREE.Sphere();
@@ -29,6 +36,7 @@ export class SiteWorld {
   kit: Kit; built: Built; body: Body; hero: Character; yaw = 0; pitch = 0.2; dist = 5.6; /** Nhìn bằng mắt nhân vật. */ fp = false; room: Room | null = null; onRoom: (r: Room | null, fp: boolean) => void = () => {}; near: Spot | null = null; heading = 0; speed = 0;
   onNear: (s: Spot | null) => void = () => {}; auto: { i: number; wait: number; stuck: number; tries: number; way: [number, number, number][] | null; at: number; find: Generator<void, Way> | null; got: Way | null; avoid: [number, number][] } | null = null; onAuto: (s: Spot | null) => void = () => {}; onUserMove: () => void = () => {};
   private sky = new Sky(); private sun = new THREE.DirectionalLight(0xffffff, 3); private hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1);
+  private dong: Dong; /** Nhân vật vừa đẩy một cánh cửa. */ onCua: () => void = () => {};
   private cells: (x: number, z: number, r: number) => void; private gone = false;
   private t = 0; private markers: { g: THREE.Group; s: Spot; seen: boolean }[] = []; private npcs: Walker[] = []; private animals: Animals | null = null; private scans: ReturnType<typeof scanMesh>[] = []; private pts: THREE.PointLight[] = [];
   private grass: THREE.InstancedMesh | null = null; private gAt = new THREE.Vector2(1e9, 1e9); private gPos: Float32Array = new Float32Array(0); private camPos = new THREE.Vector3(); private look = new THREE.Vector3(); private idleT = 0; private held = 0; private frame = 0; private curD = 5.6; private env: THREE.WebGLRenderTarget | null = null; private time: TimeOfDay = 'day'; private q: Quality;
@@ -37,9 +45,10 @@ export class SiteWorld {
     this.q = q;
     if (scans.length) { kit.field = scanField(scans.filter((q) => q.s.solid)); scanTrees(kit, scans); }
     this.kit = kit.settle({ name, kind }); for (const s of kit.spots) { const h = kit.field?.h(s.x, s.z); if (h != null && Math.abs(h - s.y) < 6) s.y = h; } const Q = QUALITY[q]; bakeFigures(kit); this.built = realize(kit, bd, Q); this.cells = nearCells(kit, this.built.group); if (dataUrl) void animalFigures(kit, dataUrl + 'animals/').then((k) => { if (k && !this.gone) this.scene.add(buckets(k.buckets)); }).catch(() => undefined); this.scene.add(this.built.group, this.hemi, this.sun, this.sun.target);
+    this.dong = new Dong(kit, this.built.height, q); this.dong.onCua = () => { this.hero.moCua(); this.onCua(); }; this.scene.add(this.dong.group);
     for (const q of scans) { const m = scanMesh(q); this.scans.push(m); this.scene.add(m.g); }
     if (!kit.cave) this.scene.add(this.sky.mesh);
-    this.sun.castShadow = !kit.cave; this.sun.shadow.mapSize.setScalar(Q.shadow); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.06; const c = this.sun.shadow.camera, S = q === 'high' ? 62 : 48; c.left = c.bottom = -S; c.right = c.top = S; c.near = 1; c.far = 320;
+    this.sun.castShadow = !kit.cave; this.sun.shadow.mapSize.setScalar(Q.shadow); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.06; const c = this.sun.shadow.camera, S = cao(q) ? 62 : 48; c.left = c.bottom = -S; c.right = c.top = S; c.near = 1; c.far = 320;
     this.body = new Body(kit, this.built.height); const st = kit.start; this.body.spawn(st.x, st.z, st.y); this.heading = (st.r * Math.PI) / 180; this.yaw = this.heading + Math.PI;
     this.hero = new Character(outfitById(outfit)); this.scene.add(this.hero.root);
     for (const s of kit.spots) this.markers.push({ g: this.marker(s), s, seen: false });
@@ -54,7 +63,7 @@ export class SiteWorld {
     const b = this.body, cam = this.camera.position; FM.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse); FR.setFromProjectionMatrix(FM); this.frame++;
     for (let i = 0; i < this.npcs.length; i++) {
       const n = this.npcs[i], p = n.c.root.position, d = Math.hypot(p.x - b.x, p.z - b.z), dc = Math.hypot(p.x - cam.x, p.z - cam.z); SP.center.set(p.x, p.y + 0.9, p.z); SP.radius = 1.3; const seen = dc < 130 && (FR.intersectsSphere(SP) || d < 8); n.c.root.visible = seen; n.skip += dt;
-      const every = dc < 16 ? 1 : dc < 40 ? 2 : 4; if (!seen && dc > 40 && !n.walk) continue; if ((this.frame + i) % (seen ? every : 6)) continue; const h = Math.min(0.2, n.skip); n.skip = 0; let sp = 0;
+      const net = cao(this.q) ? 2.4 : 1, every = dc < 16 * net ? 1 : dc < 40 * net ? 2 : 4; if (!seen && dc > 40 && !n.walk) continue; if ((this.frame + i) % (seen ? every : 6)) continue; const h = Math.min(0.2, n.skip); n.skip = 0; let sp = 0;
       if (n.walk) {
         if (n.wait > 0) n.wait -= h; else {
           const dx = n.tx - p.x, dz = n.tz - p.z, l = Math.hypot(dx, dz);
@@ -63,7 +72,7 @@ export class SiteWorld {
         }
         p.y += (this.body.support(p.x, p.z, p.y) - p.y) * Math.min(1, h * 12); n.c.root.rotation.y = n.r;
       } else if (n.act !== 'talk' && n.act !== 'sweep' && d < 4) { let e = Math.atan2(b.x - p.x, b.z - p.z) - n.c.root.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); if (Math.abs(e) < 2) n.c.root.rotation.y += e * Math.min(1, h * 2); }
-      if (!seen) continue; n.v += (sp - n.v) * Math.min(1, h * 6); n.c.lod(dc); n.c.shadow(dc < 34); n.c.update(h, n.v, n.act === 'idle' && !n.walk && d < 3.4 ? 'wave' : n.act);
+      if (!seen) continue; n.v += (sp - n.v) * Math.min(1, h * 6); n.c.lod(dc / net); n.c.shadow(dc < 34); n.c.update(h, n.v, n.act === 'idle' && !n.walk && d < 3.4 ? 'wave' : n.act);
     }
   }
   private clear(x0: number, z0: number, y0: number, x1: number, z1: number) { const l = Math.hypot(x1 - x0, z1 - z0), pv = this.kit.paves.length > 0; let g = y0; for (let s = 0.8; s <= l; s += 0.8) { const x = x0 + ((x1 - x0) * s) / l, z = z0 + ((z1 - z0) * s) / l, h = this.body.support(x, z, g); if (h < -0.15 || Math.abs(h - g) > 0.4 || Math.hypot(x, z) > this.kit.radius || this.kit.wall(x, z, 0.5) || (pv && s > l - 0.9 && !this.kit.paved(x, z, 0.3) && Math.random() < 0.7)) return false; g = h; } return true; }
@@ -106,7 +115,7 @@ export class SiteWorld {
     this.grass = new THREE.InstancedMesh(ge, m, n); this.grass.frustumCulled = false; this.grass.receiveShadow = true; this.gPos = new Float32Array(n * 2); for (let i = 0; i < n * 2; i++) this.gPos[i] = r(); this.grass.setColorAt(0, new THREE.Color(1, 1, 1)); this.scene.add(this.grass);
   }
   private updateGrass() {
-    const g = this.grass; if (!g || Math.hypot(this.body.x - this.gAt.x, this.body.z - this.gAt.y) < 3) return; const W = this.q === 'high' ? 58 : 44, first = this.gAt.x > 1e8, m = new THREE.Matrix4(), c = new THREE.Color(), ox = this.gAt.x, oz = this.gAt.y; this.gAt.set(this.body.x, this.body.z);
+    const g = this.grass; if (!g || Math.hypot(this.body.x - this.gAt.x, this.body.z - this.gAt.y) < 3) return; const W = cao(this.q) ? 58 : 44, first = this.gAt.x > 1e8, m = new THREE.Matrix4(), c = new THREE.Color(), ox = this.gAt.x, oz = this.gAt.y; this.gAt.set(this.body.x, this.body.z);
     const wrap = (u: number, o: number) => { const v = u * W; return v + Math.round((o - v) / W) * W; };
     for (let i = 0; i < g.count; i++) { const x = wrap(this.gPos[i * 2], this.body.x), z = wrap(this.gPos[i * 2 + 1], this.body.z); if (!first && x === wrap(this.gPos[i * 2], ox) && z === wrap(this.gPos[i * 2 + 1], oz)) continue; const ok = this.built.grassMask(x, z), s = ok ? 0.55 + ((i * 37) % 100) / 95 : 0; const h = ok ? this.built.height(x, z) : -50; m.makeRotationY(i * 1.7).scale(new THREE.Vector3(s, s, s)).setPosition(x, h - 0.02, z); g.setMatrixAt(i, m); if (ok) { this.built.color(x, z, h, c); g.setColorAt(i, c.multiplyScalar(0.92 + ((i * 53) % 100) / 260).lerp(GRASS, this.kit.biome === 'sand' || this.kit.biome === 'red' ? 0.72 : 0.35)); } }
     g.instanceMatrix.needsUpdate = true; if (g.instanceColor) g.instanceColor.needsUpdate = true;
@@ -140,7 +149,7 @@ export class SiteWorld {
     if (sp > 0) { const want = Math.atan2(dirX, dirZ); let d = want - this.heading; d = Math.atan2(Math.sin(d), Math.cos(d)); this.heading += d * Math.min(1, dt * 11); this.idleT += dt; }
     this.hero.root.position.set(b.x, b.y, b.z); this.hero.root.rotation.y = this.heading; this.hero.update(dt, this.speed, 'idle', !b.grounded && Math.abs(b.vy) > 2);
     if (this.auto && sp) { let d = this.heading + Math.PI - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * dt * 1.1; }
-    this.people(dt); this.hero.lod(this.dist);
+    this.people(dt); this.hero.lod(this.dist); this.dong.update(dt, this.t, b, this.npcs.map((n) => n.c.root.position), this.time === 'night');
     for (const f of this.built.anim) f(this.t, dt); this.sky.mat.uniforms.t.value = this.t; this.updateGrass();
     let best: Spot | null = null, bd = 2.7; for (const m of this.markers) { const f = m.g.getObjectByName('f')!; f.rotation.y = this.t * 0.8; f.position.y = 1.55 + Math.sin(this.t * 2 + m.s.x) * 0.1; const d = Math.hypot(m.s.x - b.x, m.s.z - b.z); if (d < bd && Math.abs(m.s.y - b.y) < 2.2) { bd = d; best = m.s; } } if (best !== this.near) { this.near = best; this.onNear(best); }
     if (this.kit.hang) this.sau(dt);
@@ -150,7 +159,7 @@ export class SiteWorld {
       this.pts.forEach((p, i) => { const e = l[i]; if (!e) { p.intensity = 0; return; } p.position.set(e.q.x, e.q.y, e.q.z); p.color.set(e.q.color); p.intensity = e.q.power * k * (this.kit.cave ? 1 : Math.min(1, Math.max(0, (out - e.d) / 3))); });
     }
     const rm = this.kit.roomAt(b.x, b.y, b.z); if (rm?.name !== this.room?.name) { this.room = rm; this.onRoom(rm, this.fp); } this.hero.root.visible = !this.fp; if (!this.kit.cave && !this.kit.hang) this.trongPhong(dt);
-    this.place(dt, this.nhay); this.nhay = false; this.camera.updateMatrixWorld(); this.cells(this.camera.position.x, this.camera.position.z, this.q === 'high' ? 62 : this.q === 'medium' ? 40 : 18); this.built.plants.update(this.camera, b.x, b.z); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
+    this.place(dt, this.nhay); this.nhay = false; this.camera.updateMatrixWorld(); this.cells(this.camera.position.x, this.camera.position.z, cao(this.q) ? 62 : this.q === 'medium' ? 40 : 18); this.built.plants.update(this.camera, b.x, b.z); this.animals?.update(dt, this.t, this.camera, b.x, b.z);
   }
   /** Hướng nhìn thoáng nhất quanh chỗ đứng, ưu tiên `h`, để vào phòng không quay mặt vào tường. */
   openView(h: number): number {
@@ -169,7 +178,7 @@ export class SiteWorld {
   private light(ox: number, oz: number) {
     const b = this.body, s = sunDir(this.time), snapTo = (v: number) => Math.round(v / 2) * 2, px = snapTo(b.x + ox), pz = snapTo(b.z + oz); this.sun.target.position.set(px, b.y, pz); this.sun.position.set(px + s.x * 150, b.y + s.y * 150, pz + s.z * 150);
   }
-  dispose() { this.gone = true; this.built.dispose(); this.animals?.dispose(); this.scans.forEach((s) => s.dispose()); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.sky.mesh.geometry.dispose();
+  dispose() { this.gone = true; this.built.dispose(); this.dong.dispose(); this.animals?.dispose(); this.scans.forEach((s) => s.dispose()); this.hero.dispose(); this.npcs.forEach((n) => n.c.dispose()); this.sun.shadow.map?.dispose(); this.sky.mesh.geometry.dispose();
     // Quét nốt những gì còn trong cảnh. Bộ nhớ đệm dùng chung bị giải phóng cũng không sao: three tự nạp lại khi vẽ.
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh; if (!m.geometry) return; m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose();

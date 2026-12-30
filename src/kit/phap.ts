@@ -33,7 +33,7 @@ function trang(k: Kit, len: number, h: number, f: number, z: number, o: MatO, tr
       const g = 0xe6e0d0, hh = l.vom ? l.h - l.w / 2 : l.h; if (!l.cua) { for (const q of [0, 0.5, 1]) k.box('wood', g, l.w, 0.055, 0.05, l.x, y + hh * q - (q ? 0.03 : 0), z - 0.14); for (const s of [-1, 0, 1]) k.box('wood', g, 0.06, hh, 0.05, l.x + s * (l.w / 2 - 0.03), y, z - 0.14); if (l.vom) for (const a of [-40, 0, 40]) k.box('wood', g, 0.045, l.w * 0.46, 0.05, l.x, y + hh, z - 0.14, { rz: a }); }
     });
     if (o.chop && !l.cua) for (const s of hai) { const hh = l.vom ? l.h - l.w * 0.28 : l.h; D.louvre(k, o.chop, l.w * 0.46, hh, l.x + s * l.w * 0.8, y, z + 0.08, 14); k.fine(() => D.frame(k, 'wood', o.chop!, l.w * 0.48, hh, l.x + s * l.w * 0.8, y, z + 0.12, 0.05, 0.05)); }
-    if (o.chop && l.cua) for (const s of hai) k.at(l.x + s * (l.w / 2), y, z + 0.04, s * 74, () => k.box('wood', o.chop!, l.w * 0.46, l.vom ? l.h - l.w * 0.4 : l.h - 0.05, 0.05, s * l.w * 0.23, 0.02, 0));
+    if (l.cua) k.cua('kinh', o.chop ?? 0x7a5034, l.w - 0.04, l.h - (l.vom ? 0.1 : 0.03), l.x, z - 0.2, y + 0.02);
   }
   if (o.go !== false) for (let i = 1; i < f; i++) { k.box('plaster', tr, len + 0.2, 0.3, 0.26, 0, fh * i - 0.12, z + 0.04); k.fine(() => k.box('plaster', tr, len + 0.3, 0.08, 0.4, 0, fh * i + 0.14, z + 0.06)); }
   if (o.tru !== 0) for (let j = 0; j <= o.n; j++) { const e = (j / o.n - 0.5) * (len - 0.5); for (const s of o.tru === 2 && j && j < o.n ? [-0.3, 0.3] : [0]) { k.box('plaster', tr, 0.4, h - 0.5, 0.16, e + s, 0, z + 0.05); k.fine(() => { for (let i = 0; i < f; i++) { k.box('plaster', tr, 0.52, 0.14, 0.26, e + s, fh * (i + 1) - 0.42, z + 0.06); k.box('plaster', tr, 0.5, 0.36, 0.24, e + s, fh * i + (i ? 0.2 : 0), z + 0.06); } }); } }

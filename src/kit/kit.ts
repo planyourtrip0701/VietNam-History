@@ -14,6 +14,8 @@ export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
 /** Kiểu đồ vật bày quanh lối đi: xem `dress.ts`. */
 export type Theme = 'den' | 'lang' | 'pho' | 'bien' | 'nui' | 'lich-su' | 'khong';
+/** Cửa hai cánh tự mở khi có người tới gần; chỉ là hình vẽ, không cản đường. */
+export interface Cua { kieu: 'ban' | 'van' | 'kinh'; w: number; h: number; mau: number; m: THREE.Matrix4; x: number; y: number; z: number }
 export type DynKind = 'bob' | 'spin' | 'sail';
 
 export interface Bucket { pos: number[]; nor: number[]; uv: number[]; col: number[]; /** Mỗi tam giác 4 số: chiều cao tới từng cạnh gãy (`XA` nếu cạnh nằm trong mặt phẳng) và độ dày cho phép vát. */ gay: number[] }
@@ -80,6 +82,7 @@ export class Kit {
   floors: Floor[] = []; rooms: Room[] = []; spots: Spot[] = []; signs: Sign[] = []; flags: Flag[] = [];
   plants: PlantI[] = []; npcs: Npc[] = []; falls: Fall[] = []; lamps: Lamp[] = []; paves: PaveOp[] = [];
   dyn: { kind: DynKind; kit: Kit; x: number; y: number; z: number; r: number; speed: number }[] = [];
+  cuas: Cua[] = []; /** Đèn lồng treo, đung đưa theo gió. */ dens: { m: THREE.Matrix4; mau: number }[] = []; /** Gốc khói nhang. */ khois: [number, number, number][] = []; /** Kit con của vật chuyển động: đèn lồng dựng liền khối. */ phu = false;
   heights: HeightOp[] = []; scans: ScanRef[] = [];
   /** Độ cao và vật chắn lấy từ bản quét, có sau khi tải xong dữ liệu. */
   field: { h(x: number, z: number): number | null; wall(x: number, z: number): boolean } | null = null;
@@ -437,9 +440,11 @@ export class Kit {
   flag(x: number, y: number, z: number, w = 2.4, kind: Flag['kind'] = 'vn') { this.flags.push({ m: this.m.clone().multiply(this.local(x, y, z)), w, kind }); }
   lamp(x: number, y: number, z: number, color = 0xffb054, power = 1, night = false) { const p = this.world(x, y, z); this.lamps.push({ x: p[0], y: p[1], z: p[2], color, power, night }); }
   fall(w: number, h: number, x = 0, y = 0, z = 0, ry = 0) { this.falls.push({ m: this.m.clone().multiply(this.local(x, y, z, { ry })), w, h }); }
+  /** Cửa hai cánh lấp ô trống rộng `w`, cao `h`, tâm chân cửa ở (x, y, z), mở vào phía -z. */
+  cua(kieu: Cua['kieu'], mau: number, w: number, h: number, x = 0, z = 0, y = 0) { const p = this.world(x, y, z); if (this.cuas.some((c) => Math.abs(c.x - p[0]) + Math.abs(c.y - p[1]) + Math.abs(c.z - p[2]) < 0.5)) return; this.cuas.push({ kieu, w, h, mau, m: this.m.clone().multiply(this.local(x, y, z)), x: p[0], y: p[1], z: p[2] }); }
   /** Nhóm chuyển động (thuyền bập bềnh, cánh quạt, thuyền chạy). */
   move(kind: DynKind, x: number, y: number, z: number, r: number, fn: (k: Kit) => void, speed = 1) {
-    const p = this.world(x, y, z), f = this.frame(), sub = new Kit(this.id + this.dyn.length);
+    const p = this.world(x, y, z), f = this.frame(), sub = new Kit(this.id + this.dyn.length); sub.phu = true;
     fn(sub); this.dyn.push({ kind, kit: sub, x: p[0], y: p[1], z: p[2], r: r * D + Math.atan2(f.s, f.c), speed });
   }
 }

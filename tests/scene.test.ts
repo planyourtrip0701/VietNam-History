@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Drs } from '../src/core/drs.ts';
+import { tile as khung } from '../src/world/site.ts';
 import { NGUON } from '../src/data/nguon.ts';
 import { SITES } from '../src/data/sites/index.ts';
 import { crowd } from '../src/kit/crowd.ts';
@@ -22,6 +23,9 @@ describe('độ phân giải động', () => {
     const d = new Drs(); run(d, 30, 60); const low = d.scale; expect(low).toBeLessThan(1); run(d, 16, 6000); expect(d.scale).toBeGreaterThan(low);
     // Tải giả: chỉ kịp khung hình khi tỉ lệ dưới 0,8.
     const e = new Drs(); let changes = 0; for (let i = 0; i < 20000; i++) { const c = e.push(e.scale > 0.8 ? 24 : 16.7); if (c !== null && i > 10000) changes++; } expect(changes).toBe(0);
+  });
+  it('mức Siêu nét vẽ đủ khung 4K, không quá gấp đôi mỗi chiều', () => {
+    expect(khung('ultra', 1920, 1080, 1)).toBeCloseTo(2); expect(khung('ultra', 2560, 1440, 1)).toBeCloseTo(1.5); expect(khung('ultra', 1280, 720, 1)).toBe(2); expect(khung('ultra', 3840, 2160, 1)).toBeCloseTo(1); expect(khung('ultra', 1512, 982, 2)).toBeGreaterThan(2); expect(khung('high', 1920, 1080, 1)).toBe(1);
   });
   it('bỏ qua khung đứng do chuyển thẻ', () => { const d = new Drs(); run(d, 5000, 500); expect(d.scale).toBe(1); });
 });

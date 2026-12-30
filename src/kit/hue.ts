@@ -76,7 +76,7 @@ export function cungDien(k: Kit, w: number, o: CungOpt = {}) {
     const zb = rows[7], zf = rows[1]; for (const s of hai) { const x = s * (w / 2 - 0.7); k.box('plaster', wall, 0.36, h - 0.1, zf - zb, x, 0, (zf + zb) / 2); k.solid(0.44, zf - zb, h, x, (zf + zb) / 2); k.at(x + s * 0.2, 0, 0, s * 90, () => { k.box('plaster', dim(wall, 0.7), zf - zb, 0.4, 0.06, -s * (zf + zb) / 2); }); k.at(x, 0, (zf + zb) / 2, s * 90, () => { D.frame(k, 'plaster', VOI, zf - zb - 0.8, h - 1.2, 0, 0.6, 0.2, 0.09, 0.05); oHoc(k, zf - zb - 1.4, 0.7, h - 1.7, 0.19, 6, 2); }); }
     for (let i = 0; i < bays; i++) k.at((i - (bays - 1) / 2) * gap, 0, 0, 0, () => {
       const open = Math.abs(i - (bays - 1) / 2) < mo / 2, sau = o.sau?.includes(i);
-      if (!open) { A.doors(k, gap - 0.4, h - 0.55, zf, 4, 0x8a3220); k.solid(gap, 0.3, h, 0, zf); } else k.fine(() => { for (const s of hai) for (const q of [0, 1]) k.box('wood', 0x8a3220, 0.06, h - 0.55, 0.85, s * (gap / 2 - 0.28 - q * 0.1), 0, zf - 0.5, { ry: s * 6 }); });
+      if (!open) { A.doors(k, gap - 0.4, h - 0.55, zf, 4, 0x8a3220); k.solid(gap, 0.3, h, 0, zf); } else k.cua('ban', 0x8a3220, gap - 0.4, h - 0.55, 0, zf);
       if (sau) { for (const s of hai) { k.box('plaster', wall, 0.6, h - 0.1, 0.34, s * (gap / 2 - 0.3), 0, zb); k.solid(0.6, 0.4, h, s * (gap / 2 - 0.3), zb); } } else { k.box('plaster', wall, gap, h - 0.1, 0.34, 0, 0, zb); k.solid(gap, 0.4, h, 0, zb); }
       k.box('wood', dim(col, 0.85), gap, 0.24, 0.16, 0, h - 0.55, rows[0]); k.box('wood', dim(col, 0.85), gap, 0.3, 0.16, 0, h - 0.32, zf);
       k.fine(() => {

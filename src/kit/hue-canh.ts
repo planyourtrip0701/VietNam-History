@@ -106,11 +106,13 @@ function hienLamCac(k: Kit) {
 export function kienTrung(k: Kit) {
   const w = 46, d = 13, b = 1.6, h = 9.4, y = 0xe2b24c, tr = 0xf2e6c6; k.box('stone', THANH, w + 8, b + 1, d + 9, 0, -1, 1.5); k.floor(w + 8, d + 9, b, b, 0, 1.5); k.solid(w + 8, d + 9, b - 0.02, 0, 1.5); for (const x of [-16, 0, 16]) k.at(x, 0, d / 2 + 6, 0, () => { k.stairs(5, b, 0, 0, THANH); k.fine(() => { for (const q of [-2.6, -0.9, 0.9, 2.6]) D.dragon(k, Array.from({ length: 7 }, (_, i): V3 => [q + Math.sin(i * 1.8) * 0.06, b * (1 - i * 0.14) + 0.2 + (i === 6 ? 0.3 : 0), 0.1 + i * 0.5]), 0.16, { mat: 'smooth', color: 0x5f9a78, mane: 0xe2c04a }); }); });
   for (const q of hai) for (const [a, e] of [[2.8, 13.2], [18.8, 26.8]]) k.at(0, b, 0, 0, () => H.lanCan(k, [[q * a, d / 2 + 5.8], [q * e, d / 2 + 5.8]], 0.9, 0, 0xd8b04a));
-  k.at(0, b, 0, 0, () => {
+  const n0 = k.cuas.length; k.at(0, b, 0, 0, () => {
     A.block(k, w, h, d, { floors: 2, bays: 13, color: y, trim: tr, arch: true, roof: null }); for (const [x, u] of [[0, 9], [-w / 2 + 4, 8], [w / 2 - 4, 8]]) k.at(x, 0, d / 2 + 0.8, 0, () => { A.block(k, u, h + (x ? 0 : 1.2), 2.4, { floors: 2, bays: 3, color: y, trim: tr, arch: true, roof: null }); const Y = h + (x ? 0 : 1.2); k.slab('plaster', y, [[-u / 2, 0], [u / 2, 0], [u / 2, 0.9], [u * 0.3, 1.2], [u * 0.2, 2], [0, 2.6], [-u * 0.2, 2], [-u * 0.3, 1.2], [-u / 2, 0.9]], 0.5, 0, Y, 0.9); k.at(0, Y + 0.3, 1.18, 0, () => kh(k, u)); k.at(0, Y + 2.5, 0.9, 0, () => k.fine(() => D.rongChau(k, u * 0.3, 0.8, { mat: 'smooth', color: 0x4a8f6a, mane: 0xe2c04a }))); });
     k.fine(() => { for (let i = 0; i <= 13; i++) k.at((i / 13 - 0.5) * w, 0, d / 2 + (Math.abs(i - 6.5) < 1.6 || Math.abs(i - 6.5) > 4.2 ? 2.05 : 0.14), 0, () => { for (const Y of [0.6, h / 2 + 0.4]) k.at(0, Y, 0, 0, () => H.oHoc(k, 0.3, h / 2 - 1.4, 0, 0, 1, i)); }); H.oHoc(k, w, 0.44, h / 2 - 0.32, d / 2 + 0.16, 40, 0); });
     k.at(0, h, 0, 0, () => { H.lanCan(k, [[-w / 2, d / 2 - 0.2], [w / 2, d / 2 - 0.2]], 0.9, 0, 0xd8b04a); k.box('plaster', y, w * 0.7, 1.9, d * 0.6); k.fine(() => { for (let i = 0; i < 11; i++) { D.frame(k, 'plaster', tr, 1.5, 1.2, (i - 5) * 2.8, 0.4, d * 0.3 + 0.03, 0.12, 0.1); k.box('glass', 0x9fc4cc, 1.3, 1, 0.03, (i - 5) * 2.8, 0.5, d * 0.3 + 0.02); } }); k.at(0, 1.8, 0, 0, () => A.roof(k, w * 0.7 + 1.6, d * 0.6 + 1.6, 2.5, { color: 0xb0532e, orn: 'dragon', lift: 0.4, sag: 0.15, ridge: 0.75 })); });
   });
+  // hai khối nhô hai bên áp lưng vào tường nhà chính: mặt sau không có cửa
+  const lung = k.world(0, 0, d / 2), e = k.m.elements; k.cuas = k.cuas.filter((c, i) => i < n0 || Math.abs((c.x - lung[0]) * e[0] + (c.z - lung[2]) * e[2]) < 5 || (c.x - lung[0]) * e[8] + (c.z - lung[2]) * e[10] > 0.5);
 }
 const kh = (k: Kit, u: number) => { k.at(0, 0, 0, 0, () => H.kham(k, u * 0.36, 1.5, 1)); };
 

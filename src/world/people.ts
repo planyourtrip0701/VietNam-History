@@ -21,7 +21,7 @@ export class BodyData {
     for (const p of P) { for (let i = 0; i < p.n * 3; i++) pos[o * 3 + i] = p.p[i] / 10000; nr.set(p.nr, o * 4); for (let i = 0; i < p.n; i++) { uv[(o + i) * 2] = p.uv[i * 2] / 4096; uv[(o + i) * 2 + 1] = p.uv[i * 2 + 1] / 4096; } j.set(p.j, o * 4); w.set(p.w, o * 4); for (const i of lod ? p.l : p.i) ix.push(i + o); o += p.n; }
     g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(j, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4, true)); g.setIndex(ix); this.geos.set(key, g); return g;
   }
-  tex(f: string) { let t = texs.get(f); if (!t) { t = loader.load(base + f); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; texs.set(f, t); } return t; }
+  tex(f: string) { let t = texs.get(f); if (!t) { t = loader.load(base + f); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; texs.set(f, t); } return t; }
 }
 const bodies = new Map<BodyId, BodyData>();
 /** Vóc dáng chưa tải xong thì dùng tạm vóc dáng cùng giới. */

@@ -52,7 +52,7 @@ export function dien(k: Kit, w: number, d: number, o: DienOpt = {}) {
     // mặt trước, mặt sau
     const face = (z: number, g: number, kind: 'cua' | 'tuong') => { const s2 = (cw - g) / 2; if (s2 < 0.3) return; for (const s of [-1, 1]) { const x = s * (g / 2 + s2 / 2); k.solid(s2, 0.34, h, x, z); if (kind === 'cua') k.at(x, 0, 0, 0, () => A.doors(k, s2 - 0.2, h - 0.72, z, Math.max(2, Math.round(s2 / 0.95)), col === LIM ? C.wood : 0x7a2a18)); else k.box(wm, wc, s2, h - 0.45, wallT, x, 0, z); } };
     if (o.front !== 'mo') face(fz, o.gapF ?? gap - 0.3, o.front === 'tuong' ? 'tuong' : 'cua');
-    if (o.front !== 'mo' && !o.gapF) k.fine(() => { for (const s of [-1, 1]) for (const q of [0, 1]) k.box('wood', C.wood, 0.07, h - 0.72, 0.8, s * (gap / 2 - 0.16 - q * 0.1), 0, fz - 0.45 + q * 0.05, { ry: s * 8 }); });
+    if (o.front !== 'mo' && o.front !== 'tuong') { const g = o.gapF ?? gap - 0.3; if (g < 5) k.cua('ban', col === LIM ? C.wood : 0x7a2a18, g, h - 0.72, 0, fz); }
     if (o.back !== 'mo') face(zb + 0.05, o.gapB ?? 0, 'tuong');
     if (o.name) k.sign(o.name, Math.min(gap * 0.95, 3), 0.66, 0, h - 0.2, cd / 2 + 0.24, { bg: '#6e1a12' });
     k.fine(() => { for (const s of [-1, 1]) { D.cauDoi(k, s * gap / 2, 0.55, cd / 2 + 0.17, h * 0.58, 0.28); if (big) { D.cauDoi(k, s * gap / 2, 0.8, cd * 0.15 + 0.23, h * 0.62, 0.3); } } if (big) D.cuaVong(k, gap - 0.4, h + 0.1, cd * 0.15 + 0.05); });
