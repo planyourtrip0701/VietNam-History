@@ -68,6 +68,7 @@ function canhGay(p: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, m:
   const day = Math.min(...[0, 1, 2].map((i) => (hi[i] - lo[i]) * sc[i])) * 0.2;
   for (let t = 0; t < n; t++) { for (let j = 0; j < 3; j++) { const u = V[t * 3 + ((j + 1) % 3)], w = V[t * 3 + ((j + 2) % 3)], l = E.get(u < w ? u * 65536 + w : w * 65536 + u)!; let g = false; for (const o of l) if (o !== t && N[t * 3] * N[o * 3] + N[t * 3 + 1] * N[o * 3 + 1] + N[t * 3 + 2] * N[o * 3 + 2] < 0.8 && (C[o * 3] - C[t * 3]) * N[t * 3] + (C[o * 3 + 1] - C[t * 3 + 1]) * N[t * 3 + 1] + (C[o * 3 + 2] - C[t * 3 + 2]) * N[t * 3 + 2] < 0) g = true; out.push(g ? Math.min(H[t * 3 + j], XA) : XA); } out.push(day); }
 }
+const RUNG = new Set<Plant>(['round', 'pine', 'bamboo', 'flame', 'melaleuca', 'banana', 'areca', 'palm', 'banyan']);
 export class Kit {
   readonly id: string;
   readonly rand: Rng;
@@ -121,6 +122,7 @@ export class Kit {
   mist = 0; /** Độ phong hoá của gạch lộ thiên (địa y, rêu, mảng thâm): 0 mới, 1 rất cũ; −1 là suy theo loại di tích. */ reu = -1; /** Trong bán kính này cỏ được xén ngắn, ngoài ra là cỏ dại; −1 là suy theo loại di tích. */ xen = -1; /** Sân, lối đi lát gạch Bát Tràng vuông 30 cm, viên cũ viên mới lẫn nhau. */ batTrang = false; /** Đang dựng phần tường vôi cổ: 'plaster' đổi thành 'voico'. */ private voiXua = false;
   /** Dựng phần tường vôi cổ chưa quét lại: mọi khối 'plaster' bên trong đổi sang vữa ố địa y. */
   vuaCo(fn: () => void) { const o = this.voiXua; this.voiXua = true; fn(); this.voiXua = o; }
+  /** Từ bán kính này trở ra, sườn đồi phủ kín rừng thay vì cỏ. */ rung = 170;
   grassy = 1; steepRock = false; /** Nền cát từ độ cao này trở lên phủ cỏ rừng (đồi ven biển); 0 = không. */ xanh = 0; /** Bán kính đã dựng tay toàn bộ: không vẽ thêm đường, nhà của bản đồ thật vào đây. */ thoang = 0; /** Nhuộm màu nền (cát đỏ, đất đỏ). */ nhuom = 0xffffff;
   /** Bỏ phần địa hình thật ở xa (đảo giữa biển, trong hang). */
   backdrop = true;
@@ -430,8 +432,8 @@ export class Kit {
   /** Sườn đồi, sườn núi phủ rừng thay vì cỏ trơn; chừa đồi chè, ruộng bậc thang, đồi cát và lối leo. */
   private slopes() {
     if (this.cave || this.clouds !== null || (this.biome === 'sand' && !this.xanh) || this.water === 'sea' && this.radius < 100 || this.plants.filter((p) => ['tea', 'rice', 'buckwheat'].includes(p.kind)).length > 120) return;
-    const own = this.plants.filter((p) => ['round', 'pine', 'bamboo', 'melaleuca', 'flame'].includes(p.kind)).map((p) => p.kind), S = this.start, y0 = this.ground(S.x, S.z), L = Math.hypot(S.x, S.z) || 1; if (own.length < 4) own.push('round'); const n = this.biome === 'dry' || this.biome === 'rock' ? 260 : this.xanh ? 420 : this.plants.length > 220 && this.thoang ? 220 : 620;
-    for (let i = 0, t = 0; i < n && t < 5200; t++) {
+    const own = this.plants.filter((p) => ['round', 'pine', 'bamboo', 'melaleuca', 'flame'].includes(p.kind)).map((p) => p.kind), S = this.start, y0 = this.ground(S.x, S.z), L = Math.hypot(S.x, S.z) || 1; if (own.length < 4) own.push('round'); const n = this.biome === 'dry' || this.biome === 'rock' ? 260 : this.xanh ? 420 : this.plants.length > 220 && this.thoang ? 330 : 940;
+    for (let i = 0, t = 0; i < n && t < 7000; t++) {
       const a = this.rand() * 6.283, r = 16 + Math.sqrt(this.rand()) * 134, x = Math.sin(a) * r, z = Math.cos(a) * r, h = this.ground(x, z); if (h < y0 + 2) continue; const sl = Math.hypot(this.ground(x + 1.5, z) - h, this.ground(x, z + 1.5) - h) / 1.5; if (sl < 0.1 || sl > 1.1) continue;
       const side = Math.abs(x * S.z - z * S.x) / L; if ((this.biome === 'dry' && r < 45) || (side < 7 && r < 60 && this.rand() < 0.55) || this.paved(x, z, 2.6) || this.blocked(x, z, 2.4) || this.spots.some((s) => Math.hypot(s.x - x, s.z - z) < 7)) continue;
       const low = side < 12 && r < 60 ? this.rand() < 0.8 : this.rand() < 0.42; this.tree(low ? 'bush' : own[Math.floor(this.rand() * own.length)], x, z, (low ? 1.1 : 1) + this.rand() * 0.6); i++;
@@ -447,6 +449,8 @@ export class Kit {
     if (this.xen < 0) this.xen = site && ['chua', 'den', 'lang-tam', 'nha-tho', 'thap-cham', 'chien-tranh', 'thanh'].includes(site.kind) ? 48 : 0;
     dress(this, site?.name); this.groves(); this.slopes();
     for (const s of [...this.spots, ...this.npcs]) { if (!s.auto) continue; if (s.auto === 2) s.y = this.ground(s.x, s.z); for (const f of this.floors) { const dx = s.x - f.x, dz = s.z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; s.y = Math.max(s.y, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } s.auto = 0; }
+    // Đồi núi trong cảnh thấp hơn núi thật nhiều lần: cây ở lưng chừng, càng xa càng nhỏ để tán rừng đúng tỉ lệ với núi.
+    if (!this.cave) { const y0 = this.ground(this.start.x, this.start.z); for (const p of this.plants) { if (!RUNG.has(p.kind)) continue; const r = Math.hypot(p.x, p.z), len = this.ground(p.x, p.z) - y0; if (len > 5 && Math.abs(p.y - this.ground(p.x, p.z)) < 0.5) p.s *= 1 - 0.55 * smooth(5, 16, len) * smooth(52, 100, r); } }
     // Cây rải ngẫu nhiên không được mọc đè lên điểm tham quan.
     const S = this.start, hit = (p: { x: number; z: number }) => Math.hypot(S.x - p.x, S.z - p.z) < 6.5 || this.spots.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < 1.6) || (!!this.hang && !this.hang.giu.has(p) && (this.hang.at(p.x, p.z).o < 1 || this.quangLoi(p.x, p.z))) || this.rooms.some((r) => { const dx = p.x - r.x, dz = p.z - r.z; return Math.abs(dx * r.c - dz * r.s) < r.hw + 1.6 && Math.abs(dx * r.s + dz * r.c) < r.hd + 1.6; }), gone = this.plants.filter(hit); if (gone.length) { this.plants = this.plants.filter((p) => !gone.includes(p)); this.posts = this.posts.filter((p) => !gone.some((g) => g.x === p.x && g.z === p.z)); }
     return this;

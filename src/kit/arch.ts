@@ -266,7 +266,7 @@ export function stupa(k: Kit, r: number, levels: number, lh: number, o: { n?: nu
 }
 /** Cỏ dại, dương xỉ mọc trên gờ gạch của tháp hoang: `n` khóm quanh mép chữ nhật w × d ở độ cao y. */
 export function coDai(k: Kit, w: number, d: number, y: number, n: number) {
-  k.fine(() => { for (let i = 0; i < n; i++) { const t = k.rand() * 4, q = Math.floor(t), a = t - q - 0.5, x = q % 2 ? (q - 2) * w * 0.5 : a * w, z = q % 2 ? a * d : (q - 1) * d * 0.5, h = 0.25 + k.rand() * 0.55, c = [0x5d6f34, 0x74803f, 0x4b612f, 0x8d8a4a][i % 4]; for (let j = 0; j < 7; j++) k.cyl('thatch', c, 0.004, 0.035, h * (0.6 + k.rand() * 0.6), x + (k.rand() - 0.5) * 0.3, y - 0.03, z + (k.rand() - 0.5) * 0.3, 3, { rx: (k.rand() - 0.5) * 70, rz: (k.rand() - 0.5) * 70 }); } });
+  k.fine(() => { for (let i = 0; i < n; i++) { const t = k.rand() * 4, q = Math.floor(t), a = t - q - 0.5, x = q % 2 ? (q - 2) * w * 0.5 : a * w, z = q % 2 ? a * d : (q - 1) * d * 0.5, h = 0.25 + k.rand() * 0.55, c = [0x5d6f34, 0x74803f, 0x4b612f, 0x8d8a4a][i % 4]; for (let j = 0; j < 9; j++) k.cyl('thatch', c, 0.002, 0.011, h * (0.6 + k.rand() * 0.6), x + (k.rand() - 0.5) * 0.3, y - 0.03, z + (k.rand() - 0.5) * 0.3, 3, { rx: (k.rand() - 0.5) * 70, rz: (k.rand() - 0.5) * 70 }); } });
 }
 /** Tháp Chăm (kalan) gạch nung nhiều tầng thu nhỏ. */
 export function chamTower(k: Kit, w = 7, h = 16, o: { tiers?: number; color?: number; ruined?: number; long?: number; arch?: boolean; /** Cỏ dại mọc trên gờ tháp. */ co?: boolean; /** Mái chóp gạch trơn cong (tháp Nam Po Nagar). */ chop?: boolean } = {}) {

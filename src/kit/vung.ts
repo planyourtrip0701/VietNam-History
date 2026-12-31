@@ -28,6 +28,7 @@ export class Vung {
     // Hồ, sông chỉ hạ được ở nơi mặt đất thật gần ngang chân di tích; nước trên sườn cao thì bỏ. Cảnh biển đã có mặt nước riêng.
     for (const q of d.m) { const p: [number, number][] = []; for (let i = 1; i < q.length; i += 2) p.push([q[i], q[i + 1]]); if (q[0] === 3) { if (kit.water === 'sea') continue; const c = p.reduce((s, v) => [s[0] + v[0] / p.length, s[1] + v[1] / p.length], [0, 0]); if (Math.abs(cao(c[0], c[1])) > 7) continue; } this.to(p, q[0]); }
     this.lamBo(); if (kit.water === 'sea') this.nha = this.nha.filter((h) => cao(h.x, h.z) > 0.35);
+    { const y0 = kit.ground(kit.start.x, kit.start.z); this.nha = this.nha.filter((h) => kit.ground(h.x, h.z) - y0 < 6); } // đồi dựng tay không có nhà dân thật ở trên
     if (this.ngap) this.nha = this.nha.filter((h) => [-1, 0, 1].every((a) => this.uot(h.x + a * h.hw * Math.cos(h.a), h.z + a * h.hw * Math.sin(h.a)) < 0.08));
     for (const o of this.duong) if (o.k < 3) this.keLo(o); this.bacCau(cao);
     const g = new Float32Array(48 * 48); for (const h of this.nha) g[Math.floor(h.z / 20 + 24) * 48 + Math.floor(h.x / 20 + 24)] += h.hw * h.hd * 4; for (let j = 1; j < 47; j++) for (let i = 1; i < 47; i++) { let s = 0; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) s += g[(j + a) * 48 + i + b]; this.mat[j * 48 + i] = s / 3600; }

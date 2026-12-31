@@ -73,9 +73,9 @@ export function fallMaterial() {
     fragmentShader: `varying vec2 u;varying vec3 w;uniform float t,light;${NOISE}
 // w = (rộng, cao, số riêng của dải). Nước rơi nhanh dần nên tia nước bị kéo dài khi xuống thấp; mép dải và kẽ giữa các tia để lộ vách đá.
 void main(){float x=u.x*w.x,y=(1.-u.y)*w.y,s=w.z*37.,r=sqrt(y*1.4+.6)*2.2,d=(fb(vec2(x*.55+s,r*.8-t*.5))-.5)*1.1;
-float to=fb(vec2(x*1.1+d*.6+s,r*1.3-t*2.2)),tia=vn(vec2(x*5.5+d*2.+s,r*1.9-t*3.6)),min0=vn(vec2(x*17.+d*3.,r*3.4-t*6.4));float n=to*.5+tia*.3+min0*.2;
+float to=fb(vec2(x*1.1+d*.6+s,r*.62-t*1.5)),tia=vn(vec2(x*5.5+d*2.+s,r*.8-t*2.4)),min0=vn(vec2(x*17.+d*3.,r*1.5-t*4.6));float n=to*.5+tia*.3+min0*.2;
 float m=min(u.x,1.-u.x)*w.x,bo=smoothstep(.05,1.,m+(fb(vec2(r*1.1+s,x*.6+3.))-.5)*1.5+(tia-.5)*.5),day=smoothstep(0.,.9,w.y-y),dinh=smoothstep(0.,.35,y);
-float a=bo*smoothstep(.2,.5,n+.12*(1.-u.y))*mix(.55,.95,smoothstep(.35,.62,n));vec3 c=mix(vec3(.5,.66,.68),vec3(.98,1.,1.),smoothstep(.34,.64,n))*mix(.72,1.,dinh);
+float a=bo*smoothstep(.1,.42,n+.12*(1.-u.y))*mix(.68,.98,smoothstep(.35,.62,n));vec3 c=mix(vec3(.5,.66,.68),vec3(.98,1.,1.),smoothstep(.34,.64,n))*mix(.72,1.,dinh);
 gl_FragColor=vec4(c*light,a*mix(.45,1.,day)*mix(.6,1.,dinh));
 #include <colorspace_fragment>
 }` });
