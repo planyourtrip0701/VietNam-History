@@ -14,7 +14,7 @@ Ngày 31/12/2026, nhánh `feat/vietnam-history-experience`. Số đo hình ảnh
 | Vấn đề | Nguyên nhân | Tình trạng |
 | --- | --- | --- |
 | Tường, gạch sạch và đều màu | Không có lớp phong hoá theo loại công trình | Đã sửa chung (`k.reu`, `PHONG_HOA`) |
-| Cỏ dại cao ở mọi nơi, kể cả sân di tích | Mật độ cỏ không theo loại nơi | Đã sửa chung (`k.xen`) |
+| Cỏ dại cao ở mọi nơi, kể cả sân di tích | Mật độ cỏ không theo loại nơi | Đã sửa quanh khu trung tâm (`k.xen`, mặc định 48 m); lối vào xa hơn vẫn là cỏ dại |
 | Tán lá quá tươi; cây trên đồi to như cây gần | Màu và cỡ cây không đổi theo khoảng cách | Đã sửa chung |
 | Nhà phố từ bản đồ thật mọc trên đồi dựng tay | Lớp nhà không biết tới đồi | Đã sửa chung |
 | Khuê Văn Các sai tỉ lệ | Dựng theo trí nhớ hình dáng | Đã dựng lại theo số đo |
@@ -61,6 +61,13 @@ Tháp xây theo từng hàng gạch, thân mòn, tầng trên thắt lại, tư�
 ![Thác Bản Giốc](anh/truoc-sau-thac-ban-gioc-a.jpg)
 
 Mở tầm nhìn từ điểm xuất phát, tia nước kéo dài, bụi nước ở chân thác, vách nhiều rêu và cây. Chiều cao trong các nguồn chênh nhau: 30 m ([Wikipedia](https://en.wikipedia.org/wiki/Ban_Gioc%E2%80%93Detian_Falls)), 53 m ([VOV](https://vov.vn/du-lich/toan-canh-thac-ban-gioc-hung-vy-noi-bien-cuong-677017.vov)), 60 m ([Kiến Thức](https://kienthuc.net.vn/kho-tri-thuc/kham-pha-de-nhat-danh-thang-tren-que-huong-cach-mang-cao-bang-1102803.html)); cảnh dùng khoảng 30 m. Mới ở mức 2: chưa đo tỉ lệ từ ảnh, vách và mép bậc còn đều hơn ngoài đời.
+
+## Kiểm chứng
+
+- Vitest đạt toàn bộ. Khi máy quá tải, bài ruộng bậc thang trong `troi.test.ts` quá hạn 5 giây một lần; chạy lại riêng thì đạt.
+- E2E bản build bằng Chromium: máy tính, iPhone 13 giả lập, 13 trang, các tình huống mất WebGL và mất mạng đều đạt.
+- Mở lần lượt 371 cảnh ở mức Vừa: không lỗi JS, shader, WebGL. Trung bình 687 lệnh vẽ, 3,13 triệu tam giác, bằng lần quét trước đợt này. Nặng nhất: Văn Miếu 7,5 triệu tam giác, đình Đình Bảng 1.515 lệnh vẽ.
+- Đổi qua lại Ngọ Môn và Văn Miếu tám lần: bộ nhớ đứng yên ở khoảng 247 và 320 MB.
 
 ## Lộ trình ưu tiên
 
