@@ -14,15 +14,7 @@ const lerp3 = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] +
 const { roof, hall, column, plinth, wall, statue } = A;
 
 // ---------------------------------------------------------------- Hà Nội
-export function khueVanCac(k: Kit) {
-  k.box('stone', C.stone, 7.4, 1.4, 7.4, 0, -1, 0); k.floor(7.4, 7.4, 0.4); k.stairs(4, 0.4, 3.7); k.at(0, 0, 0, 180, () => k.stairs(4, 0.4, 3.7));
-  for (const x of [-1, 1]) for (const z of [-1, 1]) { k.box('plaster', 0xd9cdb4, 1.05, 3.9, 1.05, x * 2.5, 0.4, z * 2.5, { solid: true }); k.fine(() => k.at(x * 2.5, 0.4, z * 2.5, 0, () => { for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { D.frame(k, 'plaster', 0xbfb192, 0.86, 3.4, 0, 0.25, 0.53, 0.07, 0.05); D.cauDoiVua(k, 'plaster', 0.5, 2.8, 0.53); k.box('plaster', 0xbfb192, 1.2, 0.2, 0.14, 0, 0, 0.53); }); })); k.box('plaster', C.cream, 1.2, 0.25, 1.2, x * 2.5, 4.1, z * 2.5); }
-  k.at(0, 4.3, 0, 0, () => {
-    k.box('wood', C.lacquer, 6.3, 0.35, 6.3); k.box('wood', 0x7c2a1e, 4.3, 2.5, 4.3, 0, 0.35, 0);
-    for (const r of [0, 90, 180, 270]) k.at(0, 0, 0, r, () => { k.cyl('gold', 0xd9a83a, 1.05, 1.05, 0.16, 0, 1.5, 2.17, 28, { rx: 90 }); k.cyl('wood', 0x7a1c12, 0.88, 0.88, 0.18, 0, 1.49, 2.18, 28, { rx: 90 }); for (let i = 0; i < 12; i++) k.box('gold', 0xd9a83a, 0.07, 0.95, 0.1, Math.sin(i * 0.5236) * 0.48, 1.1 + Math.cos(i * 0.5236) * 0.48, 2.3, { rz: -i * 30 }); for (let i = -6; i <= 6; i++) k.cyl('wood', 0x8c2c1e, 0.05, 0.05, 0.75, i * 0.47, 0.35, 2.95, 6); k.box('wood', 0x8c2c1e, 6, 0.1, 0.1, 0, 1.1, 2.95); });
-    k.at(0, 2.75, 0, 0, () => { roof(k, 6.7, 6.7, 1.5, { ridge: 0.65, orn: 'plain', color: 0x6e4436 }); k.box('wood', C.lacquer, 3.4, 0.9, 3.4, 0, 1, 0); }); k.at(0, 4.5, 0, 0, () => roof(k, 5, 5, 1.7, { ridge: 0.5, orn: 'dragon', color: 0x6e4436 }));
-  });
-}
+export { khueVanCac } from './khue-van.ts';
 /** Liên Hoa Đài: trụ đá 1,2 m, tám dầm cong đỡ sàn vuông, gỗ sẫm, mái ngói nâu; cầu thang là khối xây đặc nối vào bờ. */
 export function motCot(k: Kit) {
   const go = 0x35261e, go2 = 0x45332a, voi = 0xd2cfc4, ngoi = 0x74493a, F = 3.68; k.cyl('stone', 0xb4b0a4, 0.6, 0.62, 5.4, 0, -2, 0, 22); k.post(0, 0, 0.7, 4);

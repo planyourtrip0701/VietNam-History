@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { fbm, rng } from '../core/random.ts';
+import { fbm, rng, smooth } from '../core/random.ts';
 import type { Kit } from '../kit/kit.ts';
 import { tex } from './pbr.ts';
 import { wind, type Built } from './realize.ts';
@@ -67,12 +67,12 @@ export class CoHoa {
   constructor(kit: Kit, built: Built, n: number, cao: boolean) {
     const kho = kit.biome === 'sand' || kit.biome === 'red' ? 0.72 : 0.35, coLua = kit.paves.some((p) => p.s === 'rice' || p.s === 'riceripe'), map = () => tex('grass.webp', true, false), be = kit.grassy > 0;
     const lua = (x: number, z: number, i: number, c: THREE.Color) => { if (!coLua) return null; const nen = kit.paved(x, z, -0.25); if (nen !== 'rice' && nen !== 'riceripe') return null; const s = kit.thua?.(x, z) ?? nen; if (kit.wall(x, z, 0.15)) return null; const y = built.height(x, z); if (y < -0.45 || [0.35, -0.35].some((e) => Math.abs(built.height(x + e, z) - y) > 0.2 || Math.abs(built.height(x, z + e) - y) > 0.2)) return null; const k = 0.85 + ((i * 53) % 100) / 330; if (s === 'rice') c.setRGB(0.115 * k, 0.2 * k, 0.03); else c.setRGB(0.42 * k, 0.285 * k, 0.062); return { s: 0.85 + ((i * 37) % 100) / 300, y, cao: s === 'rice' ? 1.35 : 1.75 }; };
-    const co = (to: number): Moc => (x, z, i, c) => { if (!be || !built.grassMask(x, z)) return lua(x, z, i, c); const y = built.height(x, z), d = fbm(x * 0.07, 3, z * 0.07, 2); if (Math.abs(built.height(x + 0.7, z) - y) > 0.75 || Math.abs(built.height(x, z + 0.7) - y) > 0.75) return null; const xanh = kit.biome === 'red' || (kho > 0.5 && kit.paved(x, z, -0.2) === 'grass'); if (xanh) c.copy(NON); else built.color(x, z, y, c); c.multiplyScalar(0.9 + ((i * 53) % 100) / 260).lerp(CO, xanh ? 0.25 : kho); if (d > 0.2) c.lerp(VANG, Math.min(0.3, (d - 0.2) * 1.4)); return { s: to * (0.55 + ((i * 37) % 100) / 95), y, cao: 0.85 + d * 0.9 }; };
+    const co = (to: number): Moc => (x, z, i, c) => { if (!be || !built.grassMask(x, z)) return lua(x, z, i, c); const y = built.height(x, z), d = fbm(x * 0.07, 3, z * 0.07, 2); if (Math.abs(built.height(x + 0.7, z) - y) > 0.75 || Math.abs(built.height(x, z + 0.7) - y) > 0.75) return null; const xanh = kit.biome === 'red' || (kho > 0.5 && kit.paved(x, z, -0.2) === 'grass'); if (xanh) c.copy(NON); else built.color(x, z, y, c); c.multiplyScalar(0.9 + ((i * 53) % 100) / 260).lerp(CO, xanh ? 0.25 : kho); if (d > 0.2) c.lerp(VANG, Math.min(0.3, (d - 0.2) * 1.4)); const xen = kit.xen > 0 ? smooth(kit.xen - 2, kit.xen + 7, Math.hypot(x, z)) : 1; return { s: to * (0.55 + ((i * 37) % 100) / 95) * (0.62 + 0.38 * xen), y, cao: (0.85 + d * 0.9) * (0.24 + 0.76 * xen) }; };
     const W = cao ? 58 : 44, them = (t: Tham) => { this.l.push(t); this.group.add(t.mesh); }, mau = { map: map(), color: new THREE.Color(3, 3, 3), alphaTest: 0.38 };
     them(new Tham(bui(3, 0.1, 0.34, 0.44, 5), laMat(mau, null, [W * 0.4, W * 0.5]), n, W, 5, co(1)));
     if (coLua && n > 4000) them(new Tham(bui(3, 0.12, 0.3, 0.44, 17), laMat(mau, null, [15, 20]), Math.round(n * 0.9), 40, 57, lua));
     if (n > 4000) { them(new Tham(bui(8, 1.25, 0.5, 0.44, 11), laMat(mau, [W * 0.26, W * 0.42], [70, 88]), Math.round(n * (cao ? 0.42 : 0.3)), 176, 23, co(1.05))); }
-    if (n > 4000 && be) them(new Tham(khomHoa(), hoaMat(), Math.round(n * 0.09), W, 41, (x, z, i, c) => { const d = fbm(x * 0.055, 14, z * 0.055, 2); if (d < 0.08 || !built.grassMask(x, z)) return null; const k = Math.floor((fbm(x * 0.021, 31, z * 0.021, 2) + 0.5) * 9 + (i % 7 === 0 ? 2 : 0)); c.set(HOA[((k % HOA.length) + HOA.length) % HOA.length]); return { s: 0.85 + ((i * 29) % 100) / 160, y: built.height(x, z) }; }));
+    if (n > 4000 && be) them(new Tham(khomHoa(), hoaMat(), Math.round(n * 0.09), W, 41, (x, z, i, c) => { const d = fbm(x * 0.055, 14, z * 0.055, 2); if (d < 0.08 || Math.hypot(x, z) < kit.xen + 3 || !built.grassMask(x, z)) return null; const k = Math.floor((fbm(x * 0.021, 31, z * 0.021, 2) + 0.5) * 9 + (i % 7 === 0 ? 2 : 0)); c.set(HOA[((k % HOA.length) + HOA.length) % HOA.length]); return { s: 0.85 + ((i * 29) % 100) / 160, y: built.height(x, z) }; }));
   }
   update(x: number, z: number) { for (const t of this.l) t.update(x, z); }
   dispose() { for (const t of this.l) t.dispose(); }

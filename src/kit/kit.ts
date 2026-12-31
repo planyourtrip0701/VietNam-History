@@ -9,7 +9,7 @@ import { dress } from './dress.ts';
  * nên chạy được trong Node để kiểm thử; `realize.ts` mới biến nó thành mesh.
  * Đơn vị: mét. Trục +x = đông, +z = nam. Mặt trước công trình quay về +z.
  */
-export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | /** mặt ruộng lúa dày bông */ 'ruong' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | 'nha1' | 'nha2' | 'nha3' | /** căn phòng vẽ bằng shader sau ô cửa */ 'phong' | /** bảng hiệu dùng chung một ảnh chữ */ 'bien';
+export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | /** mặt ruộng lúa dày bông */ 'ruong' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | /** tường vôi lâu năm, địa y đen chảy thành vệt */ 'voico' | 'nha1' | 'nha2' | 'nha3' | /** căn phòng vẽ bằng shader sau ô cửa */ 'phong' | /** bảng hiệu dùng chung một ảnh chữ */ 'bien';
 export type Pave = 'brick' | 'stone' | 'dirt' | 'sand' | 'asphalt' | 'grass' | 'rice' | 'riceripe' | 'concrete' | 'tea' | 'flower' | 'salt' | 'wood';
 export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 'banana' | 'mangrove' | 'melaleuca' | 'frangipani' | 'flame' | 'peach' | 'bush' | 'hedge' | 'tea' | 'rice' | 'lotus' | 'reed' | 'cactus' | 'buckwheat';
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
@@ -118,7 +118,10 @@ export class Kit {
   north = 0; real = false;
   /** Cao độ mặt dưới của biển mây, `null` là không có. */
   clouds: number | null = null;
-  mist = 0; grassy = 1; steepRock = false; /** Nền cát từ độ cao này trở lên phủ cỏ rừng (đồi ven biển); 0 = không. */ xanh = 0; /** Bán kính đã dựng tay toàn bộ: không vẽ thêm đường, nhà của bản đồ thật vào đây. */ thoang = 0; /** Nhuộm màu nền (cát đỏ, đất đỏ). */ nhuom = 0xffffff;
+  mist = 0; /** Độ phong hoá của gạch lộ thiên (địa y, rêu, mảng thâm): 0 mới, 1 rất cũ; −1 là suy theo loại di tích. */ reu = -1; /** Trong bán kính này cỏ được xén ngắn, ngoài ra là cỏ dại; −1 là suy theo loại di tích. */ xen = -1; /** Sân, lối đi lát gạch Bát Tràng vuông 30 cm, viên cũ viên mới lẫn nhau. */ batTrang = false; /** Đang dựng phần tường vôi cổ: 'plaster' đổi thành 'voico'. */ private voiXua = false;
+  /** Dựng phần tường vôi cổ chưa quét lại: mọi khối 'plaster' bên trong đổi sang vữa ố địa y. */
+  vuaCo(fn: () => void) { const o = this.voiXua; this.voiXua = true; fn(); this.voiXua = o; }
+  grassy = 1; steepRock = false; /** Nền cát từ độ cao này trở lên phủ cỏ rừng (đồi ven biển); 0 = không. */ xanh = 0; /** Bán kính đã dựng tay toàn bộ: không vẽ thêm đường, nhà của bản đồ thật vào đây. */ thoang = 0; /** Nhuộm màu nền (cát đỏ, đất đỏ). */ nhuom = 0xffffff;
   /** Bỏ phần địa hình thật ở xa (đảo giữa biển, trong hang). */
   backdrop = true;
   private stack = [new THREE.Matrix4()];
@@ -154,6 +157,7 @@ export class Kit {
 
   // ---------- hình khối ----------
   private bucket(mat: Mat): Bucket {
+    if (this.voiXua && mat === 'plaster') mat = 'voico';
     let b: Bucket | undefined;
     if (this.isFine) {
       const e = this.m.elements, S = this.isIn ? 12 : 32, cx = Math.floor(e[12] / S), cz = Math.floor(e[14] / S), key = `${mat}|${cx}|${cz}${this.isIn ? '|' + this.isIn : ''}`; let q = this.near.get(key);
@@ -439,6 +443,8 @@ export class Kit {
   settle(site?: { name: string; kind: string }): this {
     for (const f of this.later.splice(0)) f();
     if (site && !this.theme) this.theme = ({ chua: 'den', den: 'den', 'lang-tam': 'lich-su', 'thap-cham': 'lich-su', thanh: 'lich-su', 'chien-tranh': 'lich-su', 'nha-tho': 'pho', 'bien-dao': 'bien', 'thien-nhien': 'nui', cau: 'pho' } as Record<string, Theme>)[site.kind] ?? (this.biome === 'city' ? 'pho' : site.kind === 'pho-lang' ? 'lang' : 'lich-su');
+    if (this.reu < 0) this.reu = ({ 'thap-cham': 0.75, thanh: 0.5, 'lang-tam': 0.3 } as Record<string, number>)[site?.kind ?? ''] ?? 0.12;
+    if (this.xen < 0) this.xen = site && ['chua', 'den', 'lang-tam', 'nha-tho', 'thap-cham', 'chien-tranh', 'thanh'].includes(site.kind) ? 48 : 0;
     dress(this, site?.name); this.groves(); this.slopes();
     for (const s of [...this.spots, ...this.npcs]) { if (!s.auto) continue; if (s.auto === 2) s.y = this.ground(s.x, s.z); for (const f of this.floors) { const dx = s.x - f.x, dz = s.z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; s.y = Math.max(s.y, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } s.auto = 0; }
     // Cây rải ngẫu nhiên không được mọc đè lên điểm tham quan.

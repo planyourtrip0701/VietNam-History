@@ -15,7 +15,7 @@ import { placeFauna } from '../kit/fauna.ts';
 import { Body } from './player.ts';
 import { pathSteps, type Way } from './path.ts';
 import { animalFigures, bakeFigures } from './figures.ts';
-import { buckets, DEM, material, nearCells, TRONG, realize, wind, type Backdrop, type Built } from './realize.ts';
+import { buckets, DEM, REU, material, nearCells, TRONG, realize, wind, type Backdrop, type Built } from './realize.ts';
 import { Kit as KitClass } from '../kit/kit.ts';
 import { RONG, Vung, type VungPlan } from '../kit/vung.ts';
 import { heightField } from './realize.ts';
@@ -121,7 +121,7 @@ export class SiteWorld {
     this.env = envMap(p, renderer); this.scene.environment = this.env.texture; this.scene.environmentIntensity = cave ? 0.12 : q.env;
     const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); if (cave) u.skyC.value.g = -1; u.sky.value = skyTex(p); { const d = sunDir(p); u.az.value = Math.atan2(d.x, d.z); } u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } if (this.built.falls) this.built.falls.uniforms.light.value = night ? 0.09 : cave ? 0.5 : p === 'day' ? 0.95 : 0.7;
     if (this.built.clouds) { const u = this.built.clouds.uniforms; u.light.value = night ? 0.12 : p === 'day' || p === 'morning' ? 0.95 : 0.8; u.sun.value.set(q.sunC); }
-    DEM.value = night ? 0.8 : p === 'dusk' ? 0.35 : p === 'dawn' ? 0.15 : 0; this.pho?.toi(night ? 1 : p === 'dusk' ? 0.55 : 0);
+    REU.value = this.kit.reu; DEM.value = night ? 0.8 : p === 'dusk' ? 0.35 : p === 'dawn' ? 0.15 : 0; this.pho?.toi(night ? 1 : p === 'dusk' ? 0.55 : 0);
     material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' || p === 'morning' ? 0.55 : 1.8;
     this.pts.forEach((l) => { l.intensity = 0; }); this.renderer = renderer; this.dark = -1; this.phong = TRONG.value = 0; if (this.kit.hang) this.sau(9);
   }

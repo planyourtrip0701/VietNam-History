@@ -22,7 +22,7 @@ const limb = (p: V[], r0: number, r1: number, hex = 0x6e5a44, seg = 6) => {
 /** Chọn một trong bốn cụm lá của ảnh, lật ngẫu nhiên. */
 const cell = (g: THREE.BufferGeometry, r: Rng) => { const u = g.getAttribute('uv'), a = Math.floor(r() * 2) * 0.5, b = Math.floor(r() * 2) * 0.5, f = r() < 0.5; for (let i = 0; i < u.count; i++) u.setXY(i, a + (f ? 1 - u.getX(i) : u.getX(i)) * 0.5, b + u.getY(i) * 0.5); return g; };
 /** Màu lá ngoài đời trầm hơn màu vẽ: chỉ hạ các tông xanh, giữ màu hoa. */
-const leafy = (hex: number) => { const c = new THREE.Color(hex), h = { h: 0, s: 0, l: 0 }; c.getHSL(h, THREE.SRGBColorSpace); if (h.h > 0.14 && h.h < 0.45) c.setHSL(h.h - 0.012, h.s * 0.82, h.l * 0.86, THREE.SRGBColorSpace); return c; };
+const leafy = (hex: number) => { const c = new THREE.Color(hex), h = { h: 0, s: 0, l: 0 }; c.getHSL(h, THREE.SRGBColorSpace); if (h.h > 0.14 && h.h < 0.45) c.setHSL(h.h - 0.012, h.s * 0.7, h.l * 0.78, THREE.SRGBColorSpace); return c; };
 /** Cây quét thật đã rút gọn: thân nguyên dáng, lá là các cụm chụp từ chính cây. */
 function scanned(k: 'co' | 'cong' | 'phuong', s: number, r: Rng, hex: number, hex2: number, p2: number, extra: THREE.BufferGeometry[] = []): PlantGeo {
   const d = trees[k]; if (!d) return { trunk: limb([[0, 0, 0], [0, d1, 0]], 0.2, 0.1), leaf: merge(puff(r, 20, [0, 4, 0], [2, 1.5, 2], 2, hex, hex2, p2)), tex: 'broad', tint: [0.22, 0.34] };
