@@ -87,7 +87,7 @@ export interface HoSo {
   than: { h: number; ta: Tang; /** Thân hơi thu về phía trên. */ thu?: number };
   tang: { s: number; h: number; ta: Tang; goc?: [number, number] }[];
   /** linga: chóp đá bốn mặt cong; sut: đỉnh sụt; thap: mái chóp cao bốn mặt; vuong: mái khum vuông nhiều băng (Tháp Đôi); bup: mái búp nhiều tầng (Dương Long). */
-  dinh: { kieu: 'linga' | 'sut' | 'thap' | 'vuong' | 'bup'; h: number; s?: number };
+  dinh: { kieu: 'linga' | 'sut' | 'thap' | 'vuong' | 'bup'; h: number; s?: number; /** Màu riêng của phần trên khi khác thân. */ mau?: Mau };
   /** Tiền sảnh: rộng, sâu, cao tường, cao cả trán; `do`: đã sập, chỉ còn hai vách. */ sanh?: { w: number; l: number; h: number; H: number; kieu: CuaGia['kieu']; do?: boolean };
   cua?: XY; thong?: boolean; linga?: boolean; co?: number; ten?: string;
 }
@@ -119,7 +119,7 @@ export function thapGach(k: Kit, c: HoSo) {
       else if (cd.kieu === 'bup') { const nT = 6; bup(k, { h: HH, mu: 2.7, nq: 72, hang: Math.round(HH / 0.21), seed, mon: mon * 1.5, canh: 6, mau: { ...mt, g: 0x9c6048, den: 0.75, diaY: 0.62 }, da: (v) => (v * nT) % 1 > 0.62, r: (v) => { const f = (v * nT) % 1, i = Math.floor(v * nT) / nT; return (S / 2) * (1.06 - 0.16 * i - 0.52 * i ** 2.6) * (f < 0.5 ? 0.9 : f < 0.62 ? 0.95 : f < 0.8 ? 1.05 : 0.99); } }); // cánh sen, tượng đá quanh mỗi tầng
         for (let i = 0; i < nT; i++) { const v = i / nT, R0 = (S / 2) * (1.06 - 0.16 * v - 0.52 * v ** 2.6), hh = HH / nT; k.fine(() => { for (let q = 0; q < 12; q++) { if ((q * 7 + i * 5 + seed) % 9 === 0) continue; const a = q * 30, g = Math.PI / 180 * a, f = R0 / (Math.abs(Math.sin(g)) ** 2.7 + Math.abs(Math.cos(g)) ** 2.7) ** (1 / 2.7); k.at(0, v * HH, 0, a, () => k.slab('stone', [0x7f7465, 0x8b7f6e, 0x75695a][(q * 5 + i) % 3], [[-R0 * 0.13, 0], [R0 * 0.13, 0], [R0 * 0.15, hh * 0.42], [0, hh * 0.86], [-R0 * 0.15, hh * 0.42]], 0.34, 0, hh * 0.06, f * 0.95)); } }); }
         nap(k, S * 0.42, S * 0.42, HH * 0.97, seed, 0x5f5644, 0.2); if (c.co) { coDai(k, S * 0.5, S * 0.5, HH * 0.96, c.co); coDai(k, S * 0.86, S * 0.86, HH * 0.5, c.co); } }
-      else { vo(k, { w: S, d: S * l, h: HH, ta: { tru: [[0.7, 1, 0.02]], chan: [0.1, 1, 0.03], diem: [0.1, 1, 0.02] }, mon: mon * 1.8, seed: seed + 21, mau: mt, thu: (v) => 1 - 0.55 * v ** 1.3, o: 0.26, sut: (x, z) => 0.72 + fbm(x * 0.7 + seed, 5, z * 0.7, 2) * 0.75 }); nap(k, S * 0.92, S * 0.92 * l, HH * 0.12, seed, 0x75604c, 0.42); if (c.co) coDai(k, S * 0.6, S * 0.6 * l, HH * 0.4, c.co); }
+      else { vo(k, { w: S, d: S * l, h: HH, ta: { tru: [[0.7, 1, 0.02]], chan: [0.1, 1, 0.03], diem: [0.1, 1, 0.02] }, mon: mon * 1.8, seed: seed + 21, mau: cd.mau ?? mt, thu: (v) => 1 - 0.55 * v ** 1.3, o: 0.26, sut: (x, z) => (cd.mau ? 0.84 : 0.72) + fbm(x * 0.7 + seed, 5, z * 0.7, 2) * 0.75 }); nap(k, S * 0.92, S * 0.92 * l, HH * 0.12, seed, 0x75604c, 0.42); if (c.co) coDai(k, S * 0.6, S * 0.6 * l, HH * 0.4, c.co); }
     });
     if (c.co) coDai(k, w * 1.03, d * 1.03, H * 0.99, Math.round(c.co * 0.4));
   });

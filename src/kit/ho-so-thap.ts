@@ -68,3 +68,6 @@ export const CHOT_MAT: HoSo = { w: 5, h: 10.6, mau: { g: 0xb9745a, den: 0.35, di
 /** Đồng Dương: trụ và tường tháp Sáng còn đứng. */
 export const DONG_DUONG: Tang = { tru: [[0.6, 1, 0.05]], ranh: 0.012, chan: [0.12, 4, 0.07], diem: [0.12, 4, 0.08] };
 export const MAU_DD: Mau = { g: 0xa7644a, den: 0.6, diaY: 0.42, reu: 0.35 };
+// ---------- Không phải tháp Chăm: Vĩnh Hưng, văn hoá Óc Eo ----------
+/** Vĩnh Hưng: bệ rộng khoảng 9,4 m, thân 5,6 × 6,9 m, cao 8,2 m; tường gạch đỏ bẻ góc, phần trên gạch trắng xám thu dần và đã sập đỉnh. Không cửa giả, không tháp góc. */
+export const VINH_HUNG: HoSo = { w: 5.6, l: 6.9 / 5.6, h: 8.2, mau: { g: 0xa5614a, den: 0.6, diaY: 0.3, reu: 0.45, va: 0xb87a60, mucVa: 0.3 }, mon: 0.9, seed: 33, nen: { h: 0.7, r: 1.5, ta: { tru: [], chan: [0.5, 2, 0.05], diem: [0.4, 1, 0.01] } }, than: { h: 4, ta: { tru: [[0.72, 0.721, 0.001]], bac: [[0.72, 0.045], [0.44, 0.04]], chan: [0.12, 3, 0.04], diem: [0.14, 3, 0.045] } }, tang: [], dinh: { kieu: 'sut', h: 3.5, s: 0.98, mau: { g: 0xbfae98, den: 0.65, diaY: 0.2, reu: 0.08 } }, cua: [1.15, 2.2], co: 14, linga: true };

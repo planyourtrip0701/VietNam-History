@@ -42,7 +42,7 @@ const TAY: Record<string, MoiTruong> = Object.fromEntries(([
   ['ven-bien', 'hon-chong nha-tu-phu-quoc mui-ne'],
   ['ven-song', 'thap-ponagar bach-dang-giang'],
   ['dong-bang', 'oc-eo dong-duong thap-duong-long thap-chot-mat thap-vinh-hung'],
-  ['rung-nhiet-doi', 'my-son cat-tien ta-thiet'],
+  ['rung-nhiet-doi', 'my-son cat-tien ta-thiet thanh-dia-cat-tien'],
 ] as [MoiTruong, string][]).flatMap(([m, l]) => l.split(' ').map((id) => [id, m])));
 const CHAM = ['chua', 'den', 'lang-tam', 'nha-tho'];
 export function moiTruong(kit: Kit, kind = ''): MoiTruong {

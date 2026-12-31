@@ -7,8 +7,8 @@ Sinh tự động bởi `scripts/build_fidelity.ts`. Đừng sửa tay; sửa `s
 | Hạng | Số nơi | Mức 3 | Mức 2 | Mức 1 |
 | --- | ---: | ---: | ---: | ---: |
 | S: Biểu tượng | 24 | 2 | 19 | 3 |
-| A: Quan trọng, nguồn tốt | 44 | 0 | 44 | 0 |
-| B: Dữ liệu vừa đủ | 192 | 0 | 192 | 0 |
+| A: Quan trọng, nguồn tốt | 44 | 0 | 43 | 1 |
+| B: Dữ liệu vừa đủ | 192 | 0 | 189 | 3 |
 | C: Cần thêm dữ liệu | 111 | 0 | 27 | 84 |
 
 - Mức 3: Đã đo tỉ lệ và soát chi tiết theo ảnh.
@@ -24,11 +24,89 @@ Ghi chú về các cột:
 
 ## Nơi có hồ sơ căn cứ riêng
 
+### Tháp cổ Vĩnh Hưng (mức 2)
+
+- Căn cứ: Không phải tháp Chăm, thuộc văn hoá Óc Eo. Bệ khoảng 9,4 m, thân 5,6 × 6,9 m, cao 8,2 m.
+- Phần phỏng dựng: Nguồn khác ghi cao khoảng 10 m; bệ trong cảnh chỉ gần đúng, vị trí gạch sứt là phỏng dựng.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp cổ Chót Mạt (mức 2)
+
+- Căn cứ: Không phải tháp Chăm, thuộc thời hậu Óc Eo. Cạnh 5 m, cao trên 10 m, gạch và đá phiến, ba cửa giả, mất đỉnh.
+- Phần phỏng dựng: Hoa văn trên cửa giả giản lược; phần chia tầng ước theo ảnh.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Po Sah Inư (mức 2)
+
+- Căn cứ: Tháp chính cao 15 m (nguồn khác ghi 16 m), tháp nhỏ khoảng 5 m. Thân thấp rộng và cửa giả nhô giữa so với ảnh chụp.
+- Phần phỏng dựng: Tháp thứ hai không có số đo; hoa văn vòm cửa giản lược.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Thánh địa Cát Tiên (mức 1)
+
+- Căn cứ: Chủ nhân di tích còn được tranh luận, chưa nên gọi là tháp Chăm. Linga cao 2,1 m, tường còn cao 2 tới 2,5 m theo báo chí.
+- Phần phỏng dựng: Mặt bằng các gò và cách xếp phế tích là phỏng dựng.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Bà Ponagar (mức 2)
+
+- Căn cứ: Tháp chính cao khoảng 23 m (nguồn khác ghi 25 m). Dáng thân, trụ ốp, cửa giả mũi lao, tiền sảnh và mái ba tháp so với ảnh chụp.
+- Phần phỏng dựng: Bề ngang và phần chia tầng ước theo ảnh; phù điêu và hoa văn chỉ gợi hình.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Po Klong Garai (mức 2)
+
+- Căn cứ: Chiều cao ba tháp 20,5 m, 9,31 m và 8,56 m theo nguồn công bố. Tháp góc phình to và mái yên của tháp Lửa so với ảnh chụp.
+- Phần phỏng dựng: Bề ngang ước theo ảnh; tượng và phù điêu trên cửa chỉ gợi hình.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Po Rome (mức 1)
+
+- Căn cứ: Dựng cao 16,5 m, ba tầng, hai cột ốp ở góc và đỉnh đá bốn mặt cong theo mô tả.
+- Phần phỏng dựng: Các nguồn mâu thuẫn: 16,5 m và 8 m. Chưa có ảnh rõ để so.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Hòa Lai (mức 1)
+
+- Căn cứ: Ba tháp, tháp giữa bị phá lấy gạch cuối thế kỷ 19; tháp Nam lớn hơn, cửa giả rộng, không có người trong hốc, theo mô tả.
+- Phần phỏng dựng: Không tìm được chiều cao hay bề ngang công bố; toàn bộ kích thước là phỏng dựng. Chưa có ảnh rõ để so.
+- Loại: Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Nhạn (mức 1)
+
+- Căn cứ: Cao 23,5 m, cạnh chân 10 m, bốn tầng theo nguồn công bố.
+- Phần phỏng dựng: Chưa có ảnh rõ của tháp này để so; cách chia tầng và trang trí suy từ tháp Chăm cùng vùng.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Đôi Quy Nhơn (mức 2)
+
+- Căn cứ: Hai tháp cao 20 m và 18 m theo VnExpress; nguồn khác ghi 25 m và 23 m. Chân ốp đá, mái khum nhiều băng và đỉnh đã mất so với ảnh chụp.
+- Phần phỏng dựng: Bề ngang ước theo ảnh; tượng góc mái không dựng.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Bánh Ít (mức 2)
+
+- Căn cứ: Tháp cổng 13 m, tháp chính 22 m; có nguồn ghi gần 30 m. Tiền sảnh lớn, mái hẹp cao và tháp yên ngựa so với ảnh chụp.
+- Phần phỏng dựng: Bề ngang bốn tháp và khoảng cách giữa chúng là phỏng dựng.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Tháp Dương Long (mức 2)
+
+- Căn cứ: Tháp giữa 39 m, tháp bên 32 m. Thân bẻ góc, mái búp nhiều tầng ốp đá xám so với ảnh chụp.
+- Phần phỏng dựng: Bề ngang ước theo ảnh; đá chạm ở góc chỉ gợi hình.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
 ### Thánh địa Mỹ Sơn (mức 3)
 
 - Căn cứ: Tháp G4 là bản quét năm 2019, một pho tượng dựng từ 8 ảnh chụp năm 2018. Dáng thân và tầng trên của tháp C1 đo trên ảnh.
 - Phần phỏng dựng: Kích thước các tháp nhóm B, C, D và vị trí gạch sứt là phỏng dựng; đồi quanh thung lũng thấp hơn núi thật.
 - Loại: Bản quét 3D hiện vật thật; Dựng từ ảnh chụp nhiều góc (photogrammetry); Phỏng dựng theo ảnh và mô tả.
+
+### Phật viện Đồng Dương (mức 1)
+
+- Căn cứ: Phần còn đứng là mảng tường tháp Sáng có khung thép chống, theo ảnh báo chí và mô tả.
+- Phần phỏng dựng: Chiều cao mảng tường và chỗ sứt là phỏng dựng.
+- Loại: Phỏng dựng theo ảnh và mô tả.
 
 ### Văn Miếu – Quốc Tử Giám (mức 3)
 
@@ -48,7 +126,7 @@ Ghi chú về các cột:
 | --- | --- | --- | ---: | --- | --- | ---: | --- | --- | --- |
 | Dinh Độc Lập | TP. Hồ Chí Minh | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Địa đạo Củ Chi | TP. Hồ Chí Minh | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Po Klong Garai | Khánh Hòa | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp Po Klong Garai | Khánh Hòa | S | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
 | Chùa Cầu | Đà Nẵng | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Phố cổ Hội An | Đà Nẵng | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Thánh địa Mỹ Sơn | Đà Nẵng | S | 3 | Bản quét 3D hiện vật thật; Dựng từ ảnh chụp nhiều góc (photogrammetry); Phỏng dựng theo ảnh và mô tả | đã so | 1 | my-son-g4, tuong-my-son | Trung bình | 2026-12-31 |
@@ -79,7 +157,7 @@ Ghi chú về các cột:
 | Nhà tù Côn Đảo | TP. Hồ Chí Minh | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Căn cứ Tà Thiết | Đồng Nai | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 2 | – | Trung bình | 2026-12-30 |
 | Mộ cự thạch Hàng Gòn | Đồng Nai | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Thánh địa Cát Tiên | Lâm Đồng | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Thánh địa Cát Tiên | Lâm Đồng | A | 1 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Nhà đày Buôn Ma Thuột | Đắk Lắk | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Chiến trường Đăk Tô – Tân Cảnh | Quảng Ngãi | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 2 | – | Trung bình | 2026-12-30 |
 | Ngũ Hành Sơn | Đà Nẵng | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
@@ -121,7 +199,7 @@ Ghi chú về các cột:
 | Cánh đồng điện gió Bạc Liêu | Cà Mau | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Chùa Xiêm Cán | Cà Mau | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Nhà thờ Tắc Sậy | Cà Mau | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp cổ Vĩnh Hưng | Cà Mau | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp cổ Vĩnh Hưng | Cà Mau | B | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
 | Miếu Bà Chúa Xứ Núi Sam | An Giang | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Rừng tràm Trà Sư | An Giang | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Núi Cấm | An Giang | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
@@ -148,7 +226,7 @@ Ghi chú về các cột:
 | Lăng Trương Định | Đồng Tháp | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Tòa Thánh Tây Ninh | Tây Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Núi Bà Đen | Tây Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp cổ Chót Mạt | Tây Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp cổ Chót Mạt | Tây Ninh | B | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
 | Nhà trăm cột | Tây Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Hồ Dầu Tiếng | Tây Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Nhà thờ Đức Bà Sài Gòn | TP. Hồ Chí Minh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
@@ -176,30 +254,30 @@ Ghi chú về các cột:
 | Chùa Linh Phước | Lâm Đồng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Nhà thờ Con Gà Đà Lạt | Lâm Đồng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Hồ Tà Đùng | Lâm Đồng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Po Sah Inư | Lâm Đồng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp Po Sah Inư | Lâm Đồng | B | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
 | Hải đăng Kê Gà | Lâm Đồng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Trường Dục Thanh | Lâm Đồng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Bà Ponagar | Khánh Hòa | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp Bà Ponagar | Khánh Hòa | B | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
 | Tháp Trầm Hương | Khánh Hòa | B | 2 | Bản quét 3D hiện vật thật; Phỏng dựng theo ảnh và mô tả | đã so | 1 | tram-huong | Trung bình | 2026-12-30 |
 | Chùa Long Sơn | Khánh Hòa | B | 2 | Bản quét 3D hiện vật thật; Phỏng dựng theo ảnh và mô tả | đã so | 1 | phat-long-son | Trung bình | 2026-12-30 |
 | Nhà thờ Núi Nha Trang | Khánh Hòa | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Po Rome | Khánh Hòa | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp Po Rome | Khánh Hòa | B | 1 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Vịnh Vĩnh Hy | Khánh Hòa | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Làng gốm Bàu Trúc | Khánh Hòa | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Quần đảo Trường Sa | Khánh Hòa | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Hòa Lai | Khánh Hòa | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp Hòa Lai | Khánh Hòa | B | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Hồ Lắk | Đắk Lắk | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Buôn Đôn | Đắk Lắk | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Buôn Akô Dhông | Đắk Lắk | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Gành Đá Đĩa | Đắk Lắk | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Nhà thờ Mằng Lăng | Đắk Lắk | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Nhạn | Đắk Lắk | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp Nhạn | Đắk Lắk | B | 1 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Mũi Điện – Bãi Môn | Đắk Lắk | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Vịnh Vũng Rô | Đắk Lắk | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Biển Hồ Pleiku | Gia Lai | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Đôi Quy Nhơn | Gia Lai | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Bánh Ít | Gia Lai | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Tháp Dương Long | Gia Lai | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Tháp Đôi Quy Nhơn | Gia Lai | B | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
+| Tháp Bánh Ít | Gia Lai | B | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
+| Tháp Dương Long | Gia Lai | B | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
 | Bảo tàng Quang Trung | Gia Lai | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Ghềnh Ráng – mộ Hàn Mặc Tử | Gia Lai | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Làng kháng chiến Stơr | Gia Lai | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
