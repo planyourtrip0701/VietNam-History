@@ -14,7 +14,7 @@ export type Pave = 'brick' | 'stone' | 'dirt' | 'sand' | 'asphalt' | 'grass' | '
 export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 'banana' | 'mangrove' | 'melaleuca' | 'frangipani' | 'flame' | 'peach' | 'bush' | 'hedge' | 'tea' | 'rice' | 'lotus' | 'reed' | 'cactus' | 'buckwheat';
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
 /** Kiểu đồ vật bày quanh lối đi: xem `dress.ts`. */
-export type Theme = 'den' | 'lang' | 'pho' | 'bien' | 'nui' | 'lich-su' | 'khong';
+export type Theme = 'phe-tich' | 'den' | 'lang' | 'pho' | 'bien' | 'nui' | 'lich-su' | 'khong';
 /** Cửa hai cánh tự mở khi có người tới gần; chỉ là hình vẽ, không cản đường. */
 export interface Cua { kieu: 'ban' | 'van' | 'kinh'; w: number; h: number; mau: number; m: THREE.Matrix4; x: number; y: number; z: number }
 export type DynKind = 'bob' | 'spin' | 'sail';
@@ -444,7 +444,7 @@ export class Kit {
   private quangLoi(x: number, z: number) { const S = this.start; return this.hang!.cua.some((c, i) => !i && polyDist([[S.x, S.z], [c.x, c.z]], x, z) < 11); }
   settle(site?: { name: string; kind: string }): this {
     for (const f of this.later.splice(0)) f();
-    if (site && !this.theme) this.theme = ({ chua: 'den', den: 'den', 'lang-tam': 'lich-su', 'thap-cham': 'lich-su', thanh: 'lich-su', 'chien-tranh': 'lich-su', 'nha-tho': 'pho', 'bien-dao': 'bien', 'thien-nhien': 'nui', cau: 'pho' } as Record<string, Theme>)[site.kind] ?? (this.biome === 'city' ? 'pho' : site.kind === 'pho-lang' ? 'lang' : 'lich-su');
+    if (site && !this.theme) this.theme = ({ chua: 'den', den: 'den', 'lang-tam': 'lich-su', 'thap-cham': 'phe-tich', thanh: 'lich-su', 'chien-tranh': 'lich-su', 'nha-tho': 'pho', 'bien-dao': 'bien', 'thien-nhien': 'nui', cau: 'pho' } as Record<string, Theme>)[site.kind] ?? (this.biome === 'city' ? 'pho' : site.kind === 'pho-lang' ? 'lang' : 'lich-su');
     if (this.reu < 0) this.reu = ({ 'thap-cham': 0.75, thanh: 0.5, 'lang-tam': 0.3 } as Record<string, number>)[site?.kind ?? ''] ?? 0.12;
     if (this.xen < 0) this.xen = site && ['chua', 'den', 'lang-tam', 'nha-tho', 'thap-cham', 'chien-tranh', 'thanh'].includes(site.kind) ? 48 : 0;
     dress(this, site?.name); this.groves(); this.slopes();

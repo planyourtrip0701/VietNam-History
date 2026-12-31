@@ -13,6 +13,8 @@ const SET: Record<Theme, { gap: number; max: number; items: Item[] }> = {
   bien: { gap: 9, max: 22, items: [bench, cafe, bin, bikes(3), cart, pot, stone] },
   nui: { gap: 7, max: 34, items: [stone, stone, bench, bin, stone, [1, 0.8, 'in', (k) => D.woodpile(k)]] },
   'lich-su': { gap: 6.5, max: 30, items: [bench, pot, bin, bonsai, stoneB, pot] },
+  /** Phế tích, khu khảo cổ: chỉ có ghế nghỉ, thùng rác và đá, không bày chậu cảnh. */
+  'phe-tich': { gap: 13, max: 12, items: [bench, stone, stone, bin] },
   khong: { gap: 99, max: 0, items: [] },
 };
 /** Bày đồ vật dọc mép lối đi và sân lát, gần điểm tham quan trước; chừa lối, cửa và tầm nhìn vào công trình. */
