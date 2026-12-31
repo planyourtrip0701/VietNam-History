@@ -1,0 +1,85 @@
+import type { Tour, TourStop, TourTask } from './schema.ts';
+
+const spots = (count: number): TourTask => ({ kind: 'spots', count }), timeline: TourTask = { kind: 'timeline' }, quiz = (id: string): TourTask => ({ kind: 'quiz', quiz: id });
+const s = (site: string, story: string, task: TourTask): TourStop => ({ site, story, task });
+
+/** Hành trình có dẫn. Mỗi chặng có lời kể ngắn và một nhiệm vụ kiểm được thật. `minutes` là thời gian ước lượng khi đi thong thả. */
+export const TOURS: Tour[] = [
+  { id: 'co-do-hue', name: 'Một ngày ở Cố đô Huế', goal: 'Hiểu kinh thành, lăng tẩm và nghi lễ của triều Nguyễn qua sáu nơi.', minutes: 35,
+    intro: 'Năm 1802, Gia Long lên ngôi và chọn Huế làm kinh đô. Trong hơn một thế kỷ, thành luỹ, cung điện, chùa và lăng tẩm mọc lên hai bên bờ sông Hương. Ta bắt đầu từ cổng chính của Hoàng thành.',
+    recap: 'Bạn đã đi từ cổng Ngọ Môn, qua nơi thiết triều, tới chùa bên sông và ba lăng vua với ba phong cách khác nhau. Quần thể này là di sản thế giới đầu tiên của Việt Nam, ghi danh năm 1993.',
+    stops: [
+      s('ngo-mon', 'Ngọ Môn là cổng chính phía nam của Hoàng thành, dựng năm 1833 thời Minh Mạng. Lầu Ngũ Phụng phía trên là nơi vua dự lễ. Chiều 30 tháng 8 năm 1945, vua Bảo Đại đọc chiếu thoái vị tại đây.', timeline),
+      s('dien-thai-hoa', 'Qua cầu Trung Đạo là điện Thái Hoà, nơi đặt ngai vàng và cử hành đại lễ. Trước Thế Miếu có Cửu Đỉnh, chín đỉnh đồng đúc hình sông núi, cây cỏ, thuyền bè của cả nước.', quiz('cuu-dinh')),
+      s('chua-thien-mu', 'Chùa Thiên Mụ do chúa Nguyễn Hoàng cho dựng năm 1601, hai thế kỷ trước khi Huế thành kinh đô của cả nước. Tháp Phước Duyên bảy tầng được thêm vào thời Thiệu Trị.', spots(3)),
+      s('lang-minh-mang', 'Lăng Minh Mạng xếp các công trình trên một trục thẳng, đối xứng, giữa hồ và rừng thông. Hãy đi dọc trục này để cảm nhận trật tự mà nhà vua theo đuổi.', spots(3)),
+      s('lang-tu-duc', 'Lăng Tự Đức lại như một khu vườn. Nhà vua từng ở đây khi còn sống, làm thơ bên hồ Lưu Khiêm. Bài văn bia Khiêm Cung Ký do chính ông viết, kể cả những điều tự trách.', timeline),
+      s('lang-khai-dinh', 'Lăng Khải Định xây trong thời Pháp thuộc, dùng xi măng, sắt thép và khảm sành sứ. Hình dáng Á, Âu lẫn lộn cho thấy một triều đại đang ở cuối con đường.', quiz('khai-dinh')),
+    ] },
+  { id: 'kinh-do-viet', name: 'Theo dấu các kinh đô', goal: 'Đi qua các kinh đô từ Âu Lạc tới triều Nguyễn để thấy đất nước đổi thay.', minutes: 40,
+    intro: 'Mỗi lần dời đô là một lần đổi cách giữ nước. Hành trình này theo thứ tự thời gian, từ toà thành đất hình xoáy ốc tới hoàng cung bên sông Hương.',
+    recap: 'Từ Cổ Loa, Hoa Lư, Thăng Long, Tây Đô tới Huế, bạn đã thấy kinh đô đi từ thế thủ hiểm trở tới nơi giao thương, rồi vào miền Trung khi đất nước dài thêm.',
+    stops: [
+      s('co-loa', 'Thành Cổ Loa gắn với An Dương Vương và nước Âu Lạc. Những vòng thành đất và kho mũi tên đồng tìm thấy ở đây cho thấy một trung tâm quyền lực thật phía sau truyền thuyết nỏ thần.', timeline),
+      s('hoa-lu', 'Năm 968, Đinh Bộ Lĩnh dẹp loạn mười hai sứ quân, lên ngôi và đóng đô giữa núi đá Hoa Lư. Núi là tường thành, sông là hào. Hai triều Đinh, Tiền Lê đều ở đây.', spots(3)),
+      s('hoang-thanh', 'Năm 1010, Lý Thái Tổ dời đô ra Thăng Long, vì cho rằng nơi đây ở giữa khu vực trời đất, tiện cho muôn đời. Dưới lòng đất còn lớp lớp nền móng của nhiều triều đại.', quiz('doi-do')),
+      s('van-mieu', 'Kinh đô cần người tài. Văn Miếu dựng năm 1070, Quốc Tử Giám mở năm 1076. Các bia tiến sĩ cho biết tên họ và quê quán của những người đỗ đạt.', spots(3)),
+      s('thanh-nha-ho', 'Năm 1397, Hồ Quý Ly cho dựng Tây Đô bằng những khối đá lớn ở Thanh Hoá rồi dời đô về. Triều Hồ chỉ tồn tại bảy năm, nhưng cổng đá vẫn đứng đó.', timeline),
+      s('ngo-mon', 'Từ năm 1802, triều Nguyễn đóng đô ở Huế. Đây là kinh đô cuối cùng của chế độ quân chủ Việt Nam.', quiz('thu-tu-kinh-do')),
+    ] },
+  { id: 'ha-noi-nghin-nam', name: 'Hà Nội nghìn năm', goal: 'Đọc lịch sử Hà Nội qua kiến trúc, từ thời Lý tới năm 1945.', minutes: 35,
+    intro: 'Hà Nội giữ nhiều lớp thời gian chồng lên nhau trong một khoảng cách không xa. Ta đi từ hồ nước ở giữa phố ra tới quảng trường lịch sử.',
+    recap: 'Hồ, trường học, ngôi chùa một cột, cầu sắt, nhà hát và quảng trường: sáu nơi, gần một nghìn năm. Lần sau ghé Hà Nội, bạn có thể tự đi lại con đường này ngoài đời.',
+    stops: [
+      s('ho-guom', 'Tương truyền Lê Lợi trả gươm báu cho Rùa Vàng ở hồ này sau khi đánh đuổi quân Minh. Đền Ngọc Sơn, cầu Thê Húc và Tháp Bút là dấu ấn của thế kỷ XIX.', spots(3)),
+      s('van-mieu', 'Văn Miếu có năm lớp sân. Khuê Văn Các, xây năm 1805, nay là biểu tượng của Hà Nội. Hãy tìm vườn bia và đọc một câu chuyện khoa cử.', timeline),
+      s('chua-mot-cot', 'Chùa Một Cột dựng lần đầu năm 1049, thời Lý Thái Tông. Ngôi chùa hình bông sen trên cột đá, bản hiện nay phục dựng năm 1955 sau khi bị phá.', quiz('mot-cot')),
+      s('cau-long-bien', 'Cầu Long Biên hoàn thành năm 1902, từng là một trong những cây cầu dài nhất châu Á. Trong chiến tranh, cầu bị bom đánh gãy nhiều nhịp và được sửa lại nhiều lần.', timeline),
+      s('hoa-lo', 'Người Pháp xây nhà tù Hoả Lò năm 1896 để giam người chống đối. Nơi đây kể về tù nhân chính trị trước 1954 và cả phi công Mỹ thời chiến tranh phá hoại.', spots(3)),
+      s('lang-bac', 'Ngày 2 tháng 9 năm 1945, tại vườn hoa Ba Đình, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập. Lăng khánh thành năm 1975 ở chính quảng trường này.', quiz('tuyen-ngon')),
+    ] },
+  { id: 'di-san-mien-trung', name: 'Di sản miền Trung', goal: 'Gặp ba nền văn hoá: Champa, thương cảng Đàng Trong và triều Nguyễn.', minutes: 30,
+    intro: 'Dải đất hẹp miền Trung từng có vương quốc Champa, có thương cảng đón tàu Nhật, Hoa, Hà Lan, và có kinh đô cuối cùng của Việt Nam. Ta bắt đầu trong một thung lũng.',
+    recap: 'Bạn đã xem tháp gạch Champa, những pho tượng đá, phố cảng còn nguyên nếp nhà, rồi hang động và kinh thành. Bốn trong số đó thuộc di sản thế giới UNESCO.',
+    stops: [
+      s('my-son', 'Mỹ Sơn là trung tâm tôn giáo của Champa trong nhiều thế kỷ. Tháp xây bằng gạch nung, mạch rất khít, chạm khắc ngay trên tường. Chiến tranh đã phá huỷ nhiều tháp lớn.', spots(3)),
+      s('bao-tang-cham', 'Bảo tàng Điêu khắc Chăm ở Đà Nẵng giữ bộ sưu tập điêu khắc Champa lớn nhất. Tượng thần, vũ nữ, linh thú được đưa về từ Mỹ Sơn, Trà Kiệu, Đồng Dương.', quiz('champa-kien-truc')),
+      s('pho-co-hoi-an', 'Hội An là thương cảng sầm uất từ thế kỷ XVI đến XVIII. Khi sông bồi lấp, tàu lớn chuyển ra Đà Nẵng, và phố cũ nhờ thế còn gần như nguyên vẹn.', spots(3)),
+      s('chua-cau', 'Chùa Cầu gắn với cộng đồng người Nhật ở Hội An từ khoảng thế kỷ XVII. Cây cầu có mái này nay là biểu tượng của phố cổ.', timeline),
+      s('dien-thai-hoa', 'Ra tới Huế, ta gặp một kinh thành mang trật tự khác hẳn: trục thẳng, tường thành, và điện Thái Hoà ở trung tâm.', spots(2)),
+      s('phong-nha', 'Kết thúc bằng một di sản thiên nhiên. Động Phong Nha hình thành trong khối đá vôi hàng trăm triệu năm tuổi, bên trong có chữ Chăm khắc trên vách.', timeline),
+    ] },
+  { id: 'dau-chan-khang-chien', name: 'Dấu chân kháng chiến', goal: 'Theo con đường từ Pác Bó tới Dinh Độc Lập, 1941 – 1975.', minutes: 45,
+    intro: 'Hành trình này đi qua những nơi quyết định trong ba mươi tư năm đấu tranh. Có nơi là thắng lợi, có nơi là mất mát. Hãy đi chậm.',
+    recap: 'Từ hang Cốc Bó tới bậc thềm Dinh Độc Lập, bạn đã theo con đường dài của một thế hệ. Nhiều người đã ngã xuống ở mỗi chặng.',
+    stops: [
+      s('pac-bo', 'Đầu năm 1941, sau ba mươi năm ở nước ngoài, Nguyễn Ái Quốc về nước qua biên giới Cao Bằng và ở hang Cốc Bó. Tháng 5, Việt Minh được thành lập.', spots(2)),
+      s('tan-trao', 'Tháng 8 năm 1945, Quốc dân Đại hội họp ở đình Tân Trào, quyết định Tổng khởi nghĩa. Dưới gốc đa, đơn vị Giải phóng quân làm lễ xuất phát.', timeline),
+      s('doi-a1', 'Ở Điện Biên Phủ, đồi A1 bị giành giật suốt nhiều tuần. Đêm 6 tháng 5 năm 1954, khối bộc phá gần một tấn nổ trong lòng đồi. Chiều hôm sau, trận đánh kết thúc.', quiz('dien-bien-phu')),
+      s('thanh-co-quang-tri', 'Mùa hè năm 1972, thị xã nhỏ này hứng chịu lượng bom đạn khủng khiếp trong 81 ngày đêm. Cỏ trong thành cổ mọc trên nơi rất nhiều người nằm lại.', timeline),
+      s('dia-dao-cu-chi', 'Dưới lòng đất Củ Chi là hệ thống đường hầm dài khoảng 250 ki-lô-mét, có hầm họp, bếp, trạm cứu thương. Người dân và du kích đã sống ở đây trong nhiều năm.', spots(3)),
+      s('dinh-doc-lap', 'Trưa 30 tháng 4 năm 1975, xe tăng tiến qua cổng Dinh Độc Lập. Chiến tranh kết thúc. Toà nhà do kiến trúc sư Ngô Viết Thụ thiết kế.', quiz('dinh-doc-lap')),
+    ] },
+  { id: 'tay-nguyen', name: 'Âm vang Tây Nguyên', goal: 'Gặp cao nguyên của núi lửa, nhà rông, buôn làng và những trang sử ít được nhắc.', minutes: 30,
+    intro: 'Tây Nguyên là vùng cao nguyên đất đỏ bazan, nơi sinh sống lâu đời của người Gia Rai, Ê Đê, Ba Na, Xơ Đăng, M’Nông và nhiều dân tộc khác.',
+    recap: 'Bạn đã qua miệng núi lửa cổ, buôn làng, nhà thờ gỗ, nhà đày và chiến trường. Không gian văn hoá cồng chiêng nơi đây được UNESCO ghi danh.',
+    stops: [
+      s('bien-ho', 'Biển Hồ ở Pleiku là miệng một núi lửa đã tắt, nay là hồ nước ngọt sâu và trong. Người Gia Rai gọi là hồ Tơ Nưng.', spots(2)),
+      s('lang-stor', 'Làng Stơr của người Ba Na là quê hương anh hùng Núp. Câu chuyện làng kháng chiến chống Pháp được nhà văn Nguyên Ngọc viết thành “Đất nước đứng lên”.', timeline),
+      s('nha-tho-go-kon-tum', 'Nhà thờ gỗ Kon Tum xây đầu thế kỷ XX, pha trộn kiến trúc phương Tây với kiểu nhà sàn Ba Na.', spots(2)),
+      s('buon-ako-dhong', 'Buôn Akô Dhông của người Ê Đê vẫn giữ nhiều nhà dài. Nhà dài thêm mỗi khi một người con gái trong nhà lấy chồng.', quiz('nha-dai')),
+      s('nha-day-buon-ma-thuot', 'Nhà đày Buôn Ma Thuột giam nhiều tù chính trị thời Pháp thuộc. Họ đã bí mật học chữ, học tiếng dân tộc và lập chi bộ ngay trong tù.', timeline),
+    ] },
+  { id: 'nam-bo', name: 'Miền đất Nam Bộ', goal: 'Từ di chỉ Óc Eo tới Sài Gòn: nghìn năm giao thương trên châu thổ.', minutes: 35,
+    intro: 'Nam Bộ thường được gọi là vùng đất mới, nhưng dưới lớp phù sa còn một đô thị cổ đã giao thương với Ấn Độ và La Mã. Ta bắt đầu từ đó.',
+    recap: 'Từ con dấu, đồng tiền ở Óc Eo tới chợ nổi và nhà ga bưu điện, Nam Bộ luôn là nơi nhiều dòng người gặp nhau.',
+    stops: [
+      s('oc-eo', 'Năm 1944, nhà khảo cổ Louis Malleret khai quật Óc Eo, tìm thấy nền kiến trúc, trang sức vàng và tiền La Mã. Nơi đây từng là đô thị gắn với vương quốc Phù Nam.', timeline),
+      s('cho-noi-cai-rang', 'Chợ nổi Cái Răng họp trên sông từ sáng sớm. Người bán treo món hàng lên cây sào, gọi là cây bẹo, để khách nhìn thấy từ xa.', spots(2)),
+      s('rach-gam-xoai-mut', 'Tháng 1 năm 1785, Nguyễn Huệ mai phục trên đoạn sông Tiền này và đánh tan quân Xiêm trong thời gian rất ngắn.', quiz('rach-gam')),
+      s('dong-khoi-ben-tre', 'Tháng 1 năm 1960, phong trào Đồng Khởi bùng lên từ Mỏ Cày, Bến Tre. Bà Nguyễn Thị Định là một trong những người lãnh đạo.', timeline),
+      s('ben-nha-rong', 'Ngày 5 tháng 6 năm 1911, người thanh niên Nguyễn Tất Thành rời bến cảng này, làm phụ bếp trên một con tàu Pháp.', spots(2)),
+      s('buu-dien-thanh-pho', 'Bưu điện Trung tâm Sài Gòn hoàn thành cuối thế kỷ XIX. Bên trong còn hai tấm bản đồ cổ vẽ trên tường.', spots(2)),
+    ] },
+];
+export const tourById = (id: string) => TOURS.find((t) => t.id === id);

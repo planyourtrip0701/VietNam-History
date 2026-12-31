@@ -120,9 +120,9 @@ export class SiteWorld {
     renderer.toneMappingExposure = cave ? 1.3 : q.exp; const mist = this.kit.mist + (MUA.on ? 1.1 : 0); this.scene.fog = cave ? new THREE.Fog(0x1a1410, 15, this.kit.cave!.r * this.kit.cave!.long * 2.8) : new THREE.Fog(q.fog, 120 * this.kx / (1 + mist * 2), 1500 * this.kx ** 1.2 / (1 + mist * 1.6)); this.bongXa?.doi(); this.scene.background = cave ? new THREE.Color(0x120e0b) : null;
     this.env = envMap(p, renderer); this.scene.environment = this.env.texture; this.scene.environmentIntensity = cave ? 0.12 : q.env;
     const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); if (cave) u.skyC.value.g = -1; u.sky.value = skyTex(p); { const d = sunDir(p); u.az.value = Math.atan2(d.x, d.z); } u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } if (this.built.falls) this.built.falls.uniforms.light.value = night ? 0.09 : cave ? 0.5 : p === 'day' ? 0.95 : 0.7;
-    if (this.built.clouds) { const u = this.built.clouds.uniforms; u.light.value = night ? 0.12 : p === 'day' ? 0.95 : 0.8; u.sun.value.set(q.sunC); }
+    if (this.built.clouds) { const u = this.built.clouds.uniforms; u.light.value = night ? 0.12 : p === 'day' || p === 'morning' ? 0.95 : 0.8; u.sun.value.set(q.sunC); }
     DEM.value = night ? 0.8 : p === 'dusk' ? 0.35 : p === 'dawn' ? 0.15 : 0; this.pho?.toi(night ? 1 : p === 'dusk' ? 0.55 : 0);
-    material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' ? 0.55 : 1.8;
+    material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' || p === 'morning' ? 0.55 : 1.8;
     this.pts.forEach((l) => { l.intensity = 0; }); this.renderer = renderer; this.dark = -1; this.phong = TRONG.value = 0; if (this.kit.hang) this.sau(9);
   }
   private renderer: THREE.WebGLRenderer | null = null; /** Độ sâu trong hang, 0 ngoài trời đến 1 trong lòng núi. */ private dark = -1;
@@ -160,6 +160,24 @@ export class SiteWorld {
     this.markers.forEach((m, i) => { const k = l[i]; if (!k?.length) return; const t = k.length > 1 ? `${k[0]}  …  ${k[k.length - 1]}` : k[0], c = document.createElement('canvas'), g = c.getContext('2d')!, font = '600 44px "Be Vietnam Pro",system-ui,sans-serif'; g.font = font; c.width = Math.ceil(g.measureText(t).width) + 56; c.height = 76; g.font = font; g.fillStyle = '#7d1a13e6'; g.beginPath(); g.roundRect(2, 2, c.width - 4, 72, 16); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff3c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, c.width / 2, 40);
       const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, transparent: true, depthWrite: false, toneMapped: false, fog: false })); s.name = 'nam'; s.scale.set((c.width / 76) * 0.34, 0.34, 1); s.position.y = 2.25; m.g.add(s); });
   }
+  /** Người dẫn đường đứng gần chỗ xuất phát. Đây là nhân vật minh hoạ, không phải người có thật. */
+  guide: { x: number; y: number; z: number } | null = null; guideNear = false; onGuide: (near: boolean) => void = () => {};
+  /** Đặt người dẫn đường ở chỗ trống phía trước, lệch sang bên để không chắn lối. */
+  addGuide(outfit: string) {
+    const b = this.body, y = b.y;
+    for (const r of [3, 4.2, 2.2, 5.5]) for (const a of [0.6, -0.6, 1.1, -1.1, 1.8, -1.8]) {
+      const x = b.x + Math.sin(this.heading + a) * r, z = b.z + Math.cos(this.heading + a) * r, g = b.support(x, z, y);
+      if (Math.abs(g - y) > 0.4 || !b.free(x, z, g) || this.kit.spots.some((s) => Math.hypot(s.x - x, s.z - z) < 1.2) || this.npcs.some((n) => Math.hypot(n.hx - x, n.hz - z) < 1.2)) continue;
+      const c = new Character(outfitById(outfit)), rot = Math.atan2(b.x - x, b.z - z); c.root.position.set(x, g, z); c.root.rotation.y = rot; c.dat = (u, v) => this.body.support(u, v, c.root.position.y); this.scene.add(c.root);
+      this.npcs.push({ c, act: 'idle', walk: false, r: rot, hx: x, hz: z, tx: x, tz: z, v: 0, wait: 0, vm: 1, skip: 0, ban: null, nghi: 'idle' }); this.kit.posts.push({ x, z, r: 0.28, y0: g, y1: g + 1.7 }); this.guide = { x, y: g, z }; return true;
+    }
+    return false;
+  }
+  /** Đưa nhân vật về một chỗ đã lưu; trả về false nếu chỗ đó nay không đứng được. */
+  placeAt(x: number, y: number, z: number, yaw: number): boolean {
+    if (!this.body.free(x, z, y)) return false;
+    this.body.spawn(x, z, y + 0.2); this.yaw = yaw; this.heading = yaw + Math.PI; return true;
+  }
   /** Hiện hay ẩn hoa sen và cột sáng ở các điểm tham quan. */
   showSpots(on: boolean) { for (const m of this.markers) m.g.visible = on; }
   markSeen(s: Spot) { const m = this.markers.find((q) => q.s === s); if (m && !m.seen) { m.seen = true; m.g.traverse((o) => { if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial) o.material.color.set(0x6fe0b0); }); } }
@@ -180,6 +198,7 @@ export class SiteWorld {
     this.people(dt); this.hero.lod(this.dist); this.dong.update(dt, this.t, b, this.npcs.map((n) => n.c.root.position), this.time === 'night');
     for (const f of this.built.anim) f(this.t, dt); this.sky.mat.uniforms.t.value = this.t; this.coHoa?.update(b.x, b.z); this.bay?.update(b.x, b.z, this.time, MUA.on, this.built.height, this.built.grassMask); this.khiTroi();
     let best: Spot | null = null, bd = 2.7; for (const m of this.markers) { const f = m.g.getObjectByName('f')!; f.rotation.y = this.t * 0.8; f.position.y = 1.55 + Math.sin(this.t * 2 + m.s.x) * 0.1; const d = Math.hypot(m.s.x - b.x, m.s.z - b.z); if (d < bd && Math.abs(m.s.y - b.y) < 2.2) { bd = d; best = m.s; } } if (best !== this.near) { this.near = best; this.onNear(best); }
+    const gn = !!this.guide && Math.hypot(this.guide.x - b.x, this.guide.z - b.z) < 2.6 && Math.abs(this.guide.y - b.y) < 1.6; if (gn !== this.guideNear) { this.guideNear = gn; this.onGuide(gn); }
     if (this.kit.hang) this.sau(dt);
     if (this.pts.length) {
       const night = this.time === 'night', tk = Math.max(0, this.dark), k = this.kit.cave ? 34 : this.kit.hang ? (night ? 9 : 4) + tk * 22 : night ? 9 : 4, l = this.kit.lamps.filter((q) => night || !q.night).map((q) => ({ q, d: Math.hypot(q.x - b.x, q.z - b.z) })).sort((x, y) => x.d - y.d), n = this.pts.length, out = Math.max(l[n]?.d ?? 60, 6);

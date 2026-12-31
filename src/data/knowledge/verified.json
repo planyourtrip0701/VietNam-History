@@ -1,0 +1,1224 @@
+{
+ "accessed": {
+  "wiki:Văn hóa Hòa Bình": "2026-12-31",
+  "bt-sa-huynh": "2026-12-31",
+  "wiki:Văn hóa Sa Huỳnh": "2026-12-31",
+  "bt-dong-son": "2026-12-31",
+  "wiki:Văn hóa Đông Sơn": "2026-12-31",
+  "wiki:Văn Lang": "2026-12-31",
+  "ds-dac-biet": "2026-12-31",
+  "ht-au-lac": "2026-12-31",
+  "bt-co-loa": "2026-12-31",
+  "wiki:Âu Lạc": "2026-12-31",
+  "ht-co-loa-bac-thuoc": "2026-12-31",
+  "wiki:Bắc thuộc": "2026-12-31",
+  "bt-hai-ba-trung": "2026-12-31",
+  "wiki:Khởi nghĩa Hai Bà Trưng": "2026-12-31",
+  "bt-oc-eo": "2026-12-31",
+  "wiki:Văn hóa Óc Eo": "2026-12-31",
+  "bt-champa": "2026-12-31",
+  "wiki:Lâm Ấp": "2026-12-31",
+  "wiki:Bà Triệu": "2026-12-31",
+  "bt-van-xuan": "2026-12-31",
+  "wiki:Lý Nam Đế": "2026-12-31",
+  "wiki:Mai Hắc Đế": "2026-12-31",
+  "bt-bach-dang-938": "2026-12-31",
+  "wiki:Trận Bạch Đằng (938)": "2026-12-31",
+  "bt-nha-dinh": "2026-12-31",
+  "wiki:Đinh Tiên Hoàng": "2026-12-31",
+  "bt-981": "2026-12-31",
+  "wiki:Lê Đại Hành": "2026-12-31",
+  "bt-thang-long-ly": "2026-12-31",
+  "ht-doi-do": "2026-12-31",
+  "unesco-thang-long": "2026-12-31",
+  "bt-van-mieu": "2026-12-31",
+  "wiki:Văn Miếu – Quốc Tử Giám": "2026-12-31",
+  "bt-1077": "2026-12-31",
+  "wiki:Lý Thường Kiệt": "2026-12-31",
+  "wiki:Nhà Trần": "2026-12-31",
+  "bt-tran-hung-dao": "2026-12-31",
+  "wiki:Chiến tranh Nguyên Mông – Đại Việt": "2026-12-31",
+  "wiki:Trần Hưng Đạo": "2026-12-31",
+  "bt-coc-1288": "2026-12-31",
+  "wiki:Trận Bạch Đằng (1288)": "2026-12-31",
+  "ht-tran-nhan-tong": "2026-12-31",
+  "unesco-yen-tu": "2026-12-31",
+  "wiki:Trần Nhân Tông": "2026-12-31",
+  "bt-nha-ho": "2026-12-31",
+  "bt-ho-quy-ly": "2026-12-31",
+  "unesco-ho": "2026-12-31",
+  "bt-le-loi": "2026-12-31",
+  "wiki:Khởi nghĩa Lam Sơn": "2026-12-31",
+  "bt-chi-lang": "2026-12-31",
+  "wiki:Trận Chi Lăng – Xương Giang": "2026-12-31",
+  "bt-le-thanh-tong": "2026-12-31",
+  "vm-bia": "2026-12-31",
+  "wiki:Lê Thánh Tông": "2026-12-31",
+  "wiki:Nhà Mạc": "2026-12-31",
+  "bt-nguyen-hoang": "2026-12-31",
+  "wiki:Nguyễn Hoàng": "2026-12-31",
+  "wiki:Trịnh – Nguyễn phân tranh": "2026-12-31",
+  "wiki:Nhà Tây Sơn": "2026-12-31",
+  "wiki:Trận Rạch Gầm – Xoài Mút": "2026-12-31",
+  "bt-quang-trung": "2026-12-31",
+  "qd-quang-trung": "2026-12-31",
+  "wiki:Trận Ngọc Hồi – Đống Đa": "2026-12-31",
+  "bt-quy-mo-thang-long": "2026-12-31",
+  "unesco-hue": "2026-12-31",
+  "wiki:Gia Long": "2026-12-31",
+  "wiki:Minh Mạng": "2026-12-31",
+  "ds-bao-vat": "2026-12-31",
+  "bt-1858": "2026-12-31",
+  "wiki:Nguyễn Tri Phương": "2026-12-31",
+  "wiki:Trương Định": "2026-12-31",
+  "bt-1882": "2026-12-31",
+  "wiki:Hoàng Diệu": "2026-12-31",
+  "wiki:Khởi nghĩa Yên Thế": "2026-12-31",
+  "qd-ham-nghi": "2026-12-31",
+  "wiki:Phong trào Cần Vương": "2026-12-31",
+  "bt-dong-du": "2026-12-31",
+  "wiki:Phong trào Đông Du": "2026-12-31",
+  "bt-dknt": "2026-12-31",
+  "bt-phan-chau-trinh": "2026-12-31",
+  "wiki:Đông Kinh Nghĩa Thục": "2026-12-31",
+  "vk-tieu-su-hcm": "2026-12-31",
+  "wiki:Hồ Chí Minh": "2026-12-31",
+  "vk-1930": "2026-12-31",
+  "wiki:Đảng Cộng sản Việt Nam": "2026-12-31",
+  "bt-bac-son": "2026-12-31",
+  "wiki:Khởi nghĩa Bắc Sơn": "2026-12-31",
+  "wiki:Pác Bó": "2026-12-31",
+  "wiki:Quân đội nhân dân Việt Nam": "2026-12-31",
+  "wiki:Khởi nghĩa Ba Tơ": "2026-12-31",
+  "hcm-cmt8": "2026-12-31",
+  "wiki:Cách mạng Tháng Tám": "2026-12-31",
+  "hcm-2-9": "2026-12-31",
+  "wiki:Tuyên ngôn độc lập (Việt Nam Dân chủ Cộng hòa)": "2026-12-31",
+  "wiki:Lời kêu gọi toàn quốc kháng chiến": "2026-12-31",
+  "wiki:Toàn quốc kháng chiến": "2026-12-31",
+  "hcm-1947": "2026-12-31",
+  "wiki:Chiến dịch Việt Bắc": "2026-12-31",
+  "wiki:Chiến dịch Biên giới": "2026-12-31",
+  "bt-dbp": "2026-12-31",
+  "bt-vo-nguyen-giap": "2026-12-31",
+  "wiki:Chiến dịch Điện Biên Phủ": "2026-12-31",
+  "cp-truong-son": "2026-12-31",
+  "wiki:Đường Trường Sơn": "2026-12-31",
+  "bt-dong-khoi": "2026-12-31",
+  "wiki:Phong trào Đồng khởi": "2026-12-31",
+  "bt-ap-bac": "2026-12-31",
+  "wiki:Trận Ấp Bắc": "2026-12-31",
+  "bt-mau-than": "2026-12-31",
+  "wiki:Sự kiện Tết Mậu Thân": "2026-12-31",
+  "wiki:Thảm sát Mỹ Lai": "2026-12-31",
+  "wiki:Trận Thành cổ Quảng Trị": "2026-12-31",
+  "bt-12-ngay-dem": "2026-12-31",
+  "wiki:Chiến dịch Linebacker II": "2026-12-31",
+  "bt-paris": "2026-12-31",
+  "wiki:Hiệp định Paris 1973": "2026-12-31",
+  "bt-1975": "2026-12-31",
+  "ddl-lich-su": "2026-12-31",
+  "wiki:Chiến dịch Hồ Chí Minh": "2026-12-31",
+  "bt-1976": "2026-12-31",
+  "wiki:Quốc hội Việt Nam khóa VI": "2026-12-31",
+  "vk-dai-hoi-6": "2026-12-31",
+  "wiki:Đổi Mới": "2026-12-31",
+  "unesco-hoi-an": "2026-12-31",
+  "unesco-my-son": "2026-12-31",
+  "wiki:Quần thể di tích Cố đô Huế": "2026-12-31",
+  "wiki:Hiệp hội các quốc gia Đông Nam Á": "2026-12-31",
+  "wiki:Hùng Vương": "2026-12-31",
+  "wiki:An Dương Vương": "2026-12-31",
+  "wiki:Hai Bà Trưng": "2026-12-31",
+  "wiki:Ngô Quyền": "2026-12-31",
+  "wiki:Lý Thái Tổ": "2026-12-31",
+  "wiki:Lý Thánh Tông": "2026-12-31",
+  "wiki:Trần Khánh Dư": "2026-12-31",
+  "wiki:Chu Văn An": "2026-12-31",
+  "wiki:Hồ Quý Ly": "2026-12-31",
+  "wiki:Lê Thái Tổ": "2026-12-31",
+  "wiki:Nguyễn Trãi": "2026-12-31",
+  "wiki:Nguyễn Xí": "2026-12-31",
+  "wiki:Mạc Đăng Dung": "2026-12-31",
+  "wiki:Nguyễn Bỉnh Khiêm": "2026-12-31",
+  "wiki:Đào Duy Từ": "2026-12-31",
+  "wiki:Quang Trung": "2026-12-31",
+  "wiki:Nguyễn Du": "2026-12-31",
+  "wiki:Lê Hữu Trác": "2026-12-31",
+  "wiki:Nguyễn Đình Chiểu": "2026-12-31",
+  "wiki:Hàm Nghi": "2026-12-31",
+  "wiki:Tôn Thất Thuyết": "2026-12-31",
+  "wiki:Phan Đình Phùng": "2026-12-31",
+  "wiki:Hoàng Hoa Thám": "2026-12-31",
+  "wiki:Phan Bội Châu": "2026-12-31",
+  "wiki:Phan Châu Trinh": "2026-12-31",
+  "wiki:Bảo Đại": "2026-12-31",
+  "wiki:Võ Nguyên Giáp": "2026-12-31",
+  "wiki:Nguyễn Thị Định": "2026-12-31",
+  "wiki:Bùi Quang Thận": "2026-12-31",
+  "wiki:Alexandre Yersin": "2026-12-31",
+  "wiki:Bảo tàng Điêu khắc Chăm Đà Nẵng": "2026-12-31",
+  "wiki:Thánh địa Mỹ Sơn": "2026-12-31",
+  "wiki:Lăng Tự Đức": "2026-12-31",
+  "wiki:Cung An Định": "2026-12-31",
+  "wiki:Chùa Long Sơn (Nha Trang)": "2026-12-31",
+  "wiki:Tháp Trầm Hương": "2026-12-31",
+  "wiki:Trống đồng Ngọc Lũ": "2026-12-31",
+  "wiki:Trống đồng Hoàng Hạ": "2026-12-31",
+  "wiki:Thạp đồng Đào Thịnh": "2026-12-31",
+  "wiki:Bảo vật quốc gia (Việt Nam)": "2026-12-31",
+  "wiki:Thành Cổ Loa": "2026-12-31",
+  "wiki:Bia Võ Cạnh": "2026-12-31",
+  "wiki:Chùa Phật Tích": "2026-12-31",
+  "wiki:Bia Vĩnh Lăng": "2026-12-31",
+  "wiki:Bia tiến sĩ Văn Miếu Thăng Long": "2026-12-31",
+  "wiki:Điện Kính Thiên": "2026-12-31",
+  "wiki:Đền Quán Thánh": "2026-12-31",
+  "wiki:Chùa Tây Phương": "2026-12-31",
+  "wiki:Chùa Thiên Mụ": "2026-12-31",
+  "wiki:Cửu vị thần công": "2026-12-31",
+  "wiki:Cửu Đỉnh (nhà Nguyễn)": "2026-12-31",
+  "wiki:Bửu tỷ triều Nguyễn": "2026-12-31",
+  "wiki:Nhật ký trong tù": "2026-12-31"
+ },
+ "items": {
+  "event/van-hoa-hoa-binh": {
+   "status": "partial",
+   "ok": [
+    "wiki:Văn hóa Hòa Bình"
+   ]
+  },
+  "event/van-hoa-sa-huynh": {
+   "status": "verified",
+   "ok": [
+    "bt-sa-huynh",
+    "wiki:Văn hóa Sa Huỳnh"
+   ]
+  },
+  "event/dong-son": {
+   "status": "verified",
+   "ok": [
+    "bt-dong-son",
+    "wiki:Văn hóa Đông Sơn"
+   ]
+  },
+  "event/van-lang": {
+   "status": "verified",
+   "ok": [
+    "wiki:Văn Lang",
+    "ds-dac-biet"
+   ]
+  },
+  "event/au-lac": {
+   "status": "verified",
+   "ok": [
+    "ht-au-lac",
+    "bt-co-loa",
+    "wiki:Âu Lạc"
+   ]
+  },
+  "event/bac-thuoc-bat-dau": {
+   "status": "verified",
+   "ok": [
+    "ht-co-loa-bac-thuoc",
+    "wiki:Bắc thuộc"
+   ]
+  },
+  "event/hai-ba-trung": {
+   "status": "verified",
+   "ok": [
+    "bt-hai-ba-trung",
+    "wiki:Khởi nghĩa Hai Bà Trưng"
+   ]
+  },
+  "event/oc-eo": {
+   "status": "verified",
+   "ok": [
+    "bt-oc-eo",
+    "ds-dac-biet",
+    "wiki:Văn hóa Óc Eo"
+   ]
+  },
+  "event/champa-ra-doi": {
+   "status": "verified",
+   "ok": [
+    "bt-champa",
+    "wiki:Lâm Ấp"
+   ]
+  },
+  "event/ba-trieu": {
+   "status": "verified",
+   "ok": [
+    "wiki:Bà Triệu",
+    "ds-dac-biet"
+   ]
+  },
+  "event/van-xuan": {
+   "status": "verified",
+   "ok": [
+    "bt-van-xuan",
+    "wiki:Lý Nam Đế"
+   ]
+  },
+  "event/mai-thuc-loan": {
+   "status": "partial",
+   "ok": [
+    "wiki:Mai Hắc Đế"
+   ]
+  },
+  "event/bach-dang-938": {
+   "status": "verified",
+   "ok": [
+    "bt-bach-dang-938",
+    "wiki:Trận Bạch Đằng (938)"
+   ]
+  },
+  "event/dinh-tien-hoang": {
+   "status": "verified",
+   "ok": [
+    "bt-nha-dinh",
+    "wiki:Đinh Tiên Hoàng"
+   ]
+  },
+  "event/chong-tong-981": {
+   "status": "verified",
+   "ok": [
+    "bt-981",
+    "wiki:Lê Đại Hành"
+   ]
+  },
+  "event/doi-do": {
+   "status": "verified",
+   "ok": [
+    "bt-thang-long-ly",
+    "ht-doi-do",
+    "unesco-thang-long"
+   ]
+  },
+  "event/van-mieu": {
+   "status": "verified",
+   "ok": [
+    "bt-van-mieu",
+    "wiki:Văn Miếu – Quốc Tử Giám"
+   ]
+  },
+  "event/nhu-nguyet": {
+   "status": "verified",
+   "ok": [
+    "bt-1077",
+    "wiki:Lý Thường Kiệt"
+   ]
+  },
+  "event/nha-tran": {
+   "status": "verified",
+   "ok": [
+    "wiki:Nhà Trần",
+    "ds-dac-biet"
+   ]
+  },
+  "event/mong-co-1258": {
+   "status": "verified",
+   "ok": [
+    "bt-tran-hung-dao",
+    "wiki:Chiến tranh Nguyên Mông – Đại Việt"
+   ]
+  },
+  "event/mong-nguyen-1285": {
+   "status": "verified",
+   "ok": [
+    "bt-tran-hung-dao",
+    "wiki:Trần Hưng Đạo"
+   ]
+  },
+  "event/bach-dang-1288": {
+   "status": "verified",
+   "ok": [
+    "bt-coc-1288",
+    "ds-dac-biet",
+    "wiki:Trận Bạch Đằng (1288)"
+   ]
+  },
+  "event/truc-lam": {
+   "status": "verified",
+   "ok": [
+    "ht-tran-nhan-tong",
+    "unesco-yen-tu",
+    "wiki:Trần Nhân Tông"
+   ]
+  },
+  "event/thanh-nha-ho": {
+   "status": "verified",
+   "ok": [
+    "bt-nha-ho",
+    "bt-ho-quy-ly",
+    "unesco-ho"
+   ]
+  },
+  "event/lam-son": {
+   "status": "verified",
+   "ok": [
+    "bt-le-loi",
+    "ds-dac-biet",
+    "wiki:Khởi nghĩa Lam Sơn"
+   ]
+  },
+  "event/chi-lang": {
+   "status": "verified",
+   "ok": [
+    "bt-chi-lang",
+    "wiki:Trận Chi Lăng – Xương Giang"
+   ]
+  },
+  "event/le-thanh-tong": {
+   "status": "verified",
+   "ok": [
+    "bt-le-thanh-tong",
+    "vm-bia",
+    "wiki:Lê Thánh Tông"
+   ]
+  },
+  "event/nha-mac": {
+   "status": "verified",
+   "ok": [
+    "wiki:Nhà Mạc",
+    "ds-dac-biet"
+   ]
+  },
+  "event/nguyen-hoang": {
+   "status": "verified",
+   "ok": [
+    "bt-nguyen-hoang",
+    "wiki:Nguyễn Hoàng"
+   ]
+  },
+  "event/trinh-nguyen": {
+   "status": "partial",
+   "ok": [
+    "wiki:Trịnh – Nguyễn phân tranh"
+   ]
+  },
+  "event/tay-son": {
+   "status": "verified",
+   "ok": [
+    "wiki:Nhà Tây Sơn",
+    "ds-dac-biet"
+   ]
+  },
+  "event/rach-gam": {
+   "status": "verified",
+   "ok": [
+    "wiki:Trận Rạch Gầm – Xoài Mút",
+    "ds-dac-biet"
+   ]
+  },
+  "event/dong-da": {
+   "status": "verified",
+   "ok": [
+    "bt-quang-trung",
+    "qd-quang-trung",
+    "ds-dac-biet",
+    "wiki:Trận Ngọc Hồi – Đống Đa"
+   ]
+  },
+  "event/gia-long": {
+   "status": "verified",
+   "ok": [
+    "bt-quy-mo-thang-long",
+    "unesco-hue",
+    "wiki:Gia Long"
+   ]
+  },
+  "event/minh-mang": {
+   "status": "verified",
+   "ok": [
+    "wiki:Minh Mạng",
+    "ds-bao-vat"
+   ]
+  },
+  "event/da-nang-1858": {
+   "status": "verified",
+   "ok": [
+    "bt-1858",
+    "ds-dac-biet",
+    "wiki:Nguyễn Tri Phương"
+   ]
+  },
+  "event/truong-dinh": {
+   "status": "partial",
+   "ok": [
+    "wiki:Trương Định"
+   ]
+  },
+  "event/ha-noi-1882": {
+   "status": "verified",
+   "ok": [
+    "bt-1882",
+    "wiki:Hoàng Diệu"
+   ]
+  },
+  "event/yen-the": {
+   "status": "verified",
+   "ok": [
+    "ds-dac-biet",
+    "wiki:Khởi nghĩa Yên Thế"
+   ]
+  },
+  "event/can-vuong": {
+   "status": "partial",
+   "ok": [
+    "qd-ham-nghi",
+    "wiki:Phong trào Cần Vương"
+   ]
+  },
+  "event/dong-du": {
+   "status": "verified",
+   "ok": [
+    "bt-dong-du",
+    "wiki:Phong trào Đông Du"
+   ]
+  },
+  "event/dong-kinh-nghia-thuc": {
+   "status": "verified",
+   "ok": [
+    "bt-dknt",
+    "bt-phan-chau-trinh",
+    "wiki:Đông Kinh Nghĩa Thục"
+   ]
+  },
+  "event/ra-di-1911": {
+   "status": "verified",
+   "ok": [
+    "vk-tieu-su-hcm",
+    "wiki:Hồ Chí Minh"
+   ]
+  },
+  "event/dang-1930": {
+   "status": "verified",
+   "ok": [
+    "vk-1930",
+    "wiki:Đảng Cộng sản Việt Nam"
+   ]
+  },
+  "event/bac-son": {
+   "status": "verified",
+   "ok": [
+    "bt-bac-son",
+    "ds-dac-biet",
+    "wiki:Khởi nghĩa Bắc Sơn"
+   ]
+  },
+  "event/pac-bo": {
+   "status": "verified",
+   "ok": [
+    "vk-tieu-su-hcm",
+    "ds-dac-biet",
+    "wiki:Pác Bó"
+   ]
+  },
+  "event/vntuyen-truyen": {
+   "status": "verified",
+   "ok": [
+    "ds-dac-biet",
+    "wiki:Quân đội nhân dân Việt Nam"
+   ]
+  },
+  "event/ba-to": {
+   "status": "verified",
+   "ok": [
+    "ds-dac-biet",
+    "wiki:Khởi nghĩa Ba Tơ"
+   ]
+  },
+  "event/cach-mang-thang-tam": {
+   "status": "verified",
+   "ok": [
+    "hcm-cmt8",
+    "ds-dac-biet",
+    "wiki:Cách mạng Tháng Tám"
+   ]
+  },
+  "event/tuyen-ngon-doc-lap": {
+   "status": "verified",
+   "ok": [
+    "hcm-2-9",
+    "wiki:Tuyên ngôn độc lập (Việt Nam Dân chủ Cộng hòa)"
+   ]
+  },
+  "event/toan-quoc-khang-chien": {
+   "status": "partial",
+   "ok": [
+    "wiki:Lời kêu gọi toàn quốc kháng chiến",
+    "wiki:Toàn quốc kháng chiến"
+   ]
+  },
+  "event/viet-bac-1947": {
+   "status": "verified",
+   "ok": [
+    "hcm-1947",
+    "ds-dac-biet",
+    "wiki:Chiến dịch Việt Bắc"
+   ]
+  },
+  "event/bien-gioi-1950": {
+   "status": "verified",
+   "ok": [
+    "ds-dac-biet",
+    "wiki:Chiến dịch Biên giới"
+   ]
+  },
+  "event/dien-bien-phu": {
+   "status": "verified",
+   "ok": [
+    "bt-dbp",
+    "bt-vo-nguyen-giap",
+    "ds-dac-biet",
+    "wiki:Chiến dịch Điện Biên Phủ"
+   ]
+  },
+  "event/duong-truong-son": {
+   "status": "verified",
+   "ok": [
+    "cp-truong-son",
+    "ds-dac-biet",
+    "wiki:Đường Trường Sơn"
+   ]
+  },
+  "event/dong-khoi": {
+   "status": "verified",
+   "ok": [
+    "bt-dong-khoi",
+    "ds-dac-biet",
+    "wiki:Phong trào Đồng khởi"
+   ]
+  },
+  "event/ap-bac": {
+   "status": "verified",
+   "ok": [
+    "bt-ap-bac",
+    "wiki:Trận Ấp Bắc"
+   ]
+  },
+  "event/mau-than": {
+   "status": "verified",
+   "ok": [
+    "bt-mau-than",
+    "wiki:Sự kiện Tết Mậu Thân"
+   ]
+  },
+  "event/son-my": {
+   "status": "partial",
+   "ok": [
+    "wiki:Thảm sát Mỹ Lai"
+   ]
+  },
+  "event/quang-tri-1972": {
+   "status": "verified",
+   "ok": [
+    "ds-dac-biet",
+    "wiki:Trận Thành cổ Quảng Trị"
+   ]
+  },
+  "event/dien-bien-phu-tren-khong": {
+   "status": "verified",
+   "ok": [
+    "bt-12-ngay-dem",
+    "wiki:Chiến dịch Linebacker II"
+   ]
+  },
+  "event/hiep-dinh-paris": {
+   "status": "verified",
+   "ok": [
+    "bt-paris",
+    "wiki:Hiệp định Paris 1973"
+   ]
+  },
+  "event/thong-nhat-1975": {
+   "status": "verified",
+   "ok": [
+    "bt-1975",
+    "ddl-lich-su",
+    "wiki:Chiến dịch Hồ Chí Minh"
+   ]
+  },
+  "event/quoc-hoi-1976": {
+   "status": "verified",
+   "ok": [
+    "bt-1976",
+    "wiki:Quốc hội Việt Nam khóa VI"
+   ]
+  },
+  "event/doi-moi": {
+   "status": "verified",
+   "ok": [
+    "vk-dai-hoi-6",
+    "wiki:Đổi Mới"
+   ]
+  },
+  "event/hue-di-san": {
+   "status": "verified",
+   "ok": [
+    "unesco-hue",
+    "unesco-hoi-an",
+    "unesco-my-son",
+    "wiki:Quần thể di tích Cố đô Huế"
+   ]
+  },
+  "event/asean": {
+   "status": "partial",
+   "ok": [
+    "wiki:Hiệp hội các quốc gia Đông Nam Á"
+   ]
+  },
+  "figure/hung-vuong": {
+   "status": "verified",
+   "ok": [
+    "wiki:Hùng Vương",
+    "ds-dac-biet"
+   ]
+  },
+  "figure/an-duong-vuong": {
+   "status": "verified",
+   "ok": [
+    "ht-au-lac",
+    "wiki:An Dương Vương"
+   ]
+  },
+  "figure/trung-trac": {
+   "status": "verified",
+   "ok": [
+    "bt-hai-ba-trung",
+    "wiki:Hai Bà Trưng"
+   ]
+  },
+  "figure/ba-trieu": {
+   "status": "partial",
+   "ok": [
+    "wiki:Bà Triệu"
+   ]
+  },
+  "figure/ly-bi": {
+   "status": "verified",
+   "ok": [
+    "bt-van-xuan",
+    "wiki:Lý Nam Đế"
+   ]
+  },
+  "figure/mai-thuc-loan": {
+   "status": "partial",
+   "ok": [
+    "wiki:Mai Hắc Đế"
+   ]
+  },
+  "figure/ngo-quyen": {
+   "status": "verified",
+   "ok": [
+    "bt-bach-dang-938",
+    "wiki:Ngô Quyền"
+   ]
+  },
+  "figure/dinh-bo-linh": {
+   "status": "verified",
+   "ok": [
+    "bt-nha-dinh",
+    "wiki:Đinh Tiên Hoàng"
+   ]
+  },
+  "figure/le-hoan": {
+   "status": "verified",
+   "ok": [
+    "bt-981",
+    "wiki:Lê Đại Hành"
+   ]
+  },
+  "figure/ly-thai-to": {
+   "status": "verified",
+   "ok": [
+    "bt-thang-long-ly",
+    "wiki:Lý Thái Tổ"
+   ]
+  },
+  "figure/ly-thanh-tong": {
+   "status": "partial",
+   "ok": [
+    "wiki:Lý Thánh Tông"
+   ]
+  },
+  "figure/ly-thuong-kiet": {
+   "status": "verified",
+   "ok": [
+    "bt-1077",
+    "wiki:Lý Thường Kiệt"
+   ]
+  },
+  "figure/tran-hung-dao": {
+   "status": "verified",
+   "ok": [
+    "bt-tran-hung-dao",
+    "wiki:Trần Hưng Đạo"
+   ]
+  },
+  "figure/tran-nhan-tong": {
+   "status": "verified",
+   "ok": [
+    "ht-tran-nhan-tong",
+    "wiki:Trần Nhân Tông"
+   ]
+  },
+  "figure/tran-khanh-du": {
+   "status": "partial",
+   "ok": [
+    "wiki:Trần Khánh Dư"
+   ]
+  },
+  "figure/chu-van-an": {
+   "status": "partial",
+   "ok": [
+    "wiki:Chu Văn An"
+   ]
+  },
+  "figure/ho-quy-ly": {
+   "status": "verified",
+   "ok": [
+    "bt-ho-quy-ly",
+    "wiki:Hồ Quý Ly"
+   ]
+  },
+  "figure/le-loi": {
+   "status": "verified",
+   "ok": [
+    "bt-le-loi",
+    "wiki:Lê Thái Tổ"
+   ]
+  },
+  "figure/nguyen-trai": {
+   "status": "partial",
+   "ok": [
+    "wiki:Nguyễn Trãi"
+   ]
+  },
+  "figure/nguyen-xi": {
+   "status": "partial",
+   "ok": [
+    "wiki:Nguyễn Xí"
+   ]
+  },
+  "figure/le-thanh-tong": {
+   "status": "verified",
+   "ok": [
+    "bt-le-thanh-tong",
+    "wiki:Lê Thánh Tông"
+   ]
+  },
+  "figure/mac-dang-dung": {
+   "status": "partial",
+   "ok": [
+    "wiki:Mạc Đăng Dung"
+   ]
+  },
+  "figure/nguyen-binh-khiem": {
+   "status": "partial",
+   "ok": [
+    "wiki:Nguyễn Bỉnh Khiêm"
+   ]
+  },
+  "figure/nguyen-hoang": {
+   "status": "verified",
+   "ok": [
+    "bt-nguyen-hoang",
+    "wiki:Nguyễn Hoàng"
+   ]
+  },
+  "figure/dao-duy-tu": {
+   "status": "partial",
+   "ok": [
+    "wiki:Đào Duy Từ"
+   ]
+  },
+  "figure/nguyen-hue": {
+   "status": "verified",
+   "ok": [
+    "bt-quang-trung",
+    "wiki:Quang Trung"
+   ]
+  },
+  "figure/gia-long": {
+   "status": "verified",
+   "ok": [
+    "wiki:Gia Long",
+    "bt-quy-mo-thang-long"
+   ]
+  },
+  "figure/minh-mang": {
+   "status": "partial",
+   "ok": [
+    "wiki:Minh Mạng"
+   ]
+  },
+  "figure/nguyen-du": {
+   "status": "verified",
+   "ok": [
+    "wiki:Nguyễn Du",
+    "ds-dac-biet"
+   ]
+  },
+  "figure/hai-thuong": {
+   "status": "verified",
+   "ok": [
+    "wiki:Lê Hữu Trác",
+    "ds-bao-vat"
+   ]
+  },
+  "figure/nguyen-tri-phuong": {
+   "status": "partial",
+   "ok": [
+    "wiki:Nguyễn Tri Phương"
+   ]
+  },
+  "figure/truong-dinh": {
+   "status": "partial",
+   "ok": [
+    "wiki:Trương Định"
+   ]
+  },
+  "figure/nguyen-dinh-chieu": {
+   "status": "verified",
+   "ok": [
+    "wiki:Nguyễn Đình Chiểu",
+    "ds-dac-biet"
+   ]
+  },
+  "figure/hoang-dieu": {
+   "status": "verified",
+   "ok": [
+    "bt-1882",
+    "wiki:Hoàng Diệu"
+   ]
+  },
+  "figure/ham-nghi": {
+   "status": "partial",
+   "ok": [
+    "qd-ham-nghi",
+    "wiki:Hàm Nghi"
+   ]
+  },
+  "figure/ton-that-thuyet": {
+   "status": "partial",
+   "ok": [
+    "wiki:Tôn Thất Thuyết"
+   ]
+  },
+  "figure/phan-dinh-phung": {
+   "status": "partial",
+   "ok": [
+    "wiki:Phan Đình Phùng"
+   ]
+  },
+  "figure/hoang-hoa-tham": {
+   "status": "partial",
+   "ok": [
+    "wiki:Hoàng Hoa Thám"
+   ]
+  },
+  "figure/phan-boi-chau": {
+   "status": "verified",
+   "ok": [
+    "bt-dong-du",
+    "wiki:Phan Bội Châu",
+    "ds-dac-biet"
+   ]
+  },
+  "figure/phan-chau-trinh": {
+   "status": "verified",
+   "ok": [
+    "bt-phan-chau-trinh",
+    "wiki:Phan Châu Trinh"
+   ]
+  },
+  "figure/ho-chi-minh": {
+   "status": "verified",
+   "ok": [
+    "vk-tieu-su-hcm",
+    "wiki:Hồ Chí Minh"
+   ]
+  },
+  "figure/bao-dai": {
+   "status": "partial",
+   "ok": [
+    "wiki:Bảo Đại"
+   ]
+  },
+  "figure/vo-nguyen-giap": {
+   "status": "verified",
+   "ok": [
+    "bt-vo-nguyen-giap",
+    "wiki:Võ Nguyên Giáp"
+   ]
+  },
+  "figure/nguyen-thi-dinh": {
+   "status": "partial",
+   "ok": [
+    "wiki:Nguyễn Thị Định"
+   ]
+  },
+  "figure/bui-quang-than": {
+   "status": "verified",
+   "ok": [
+    "ddl-lich-su",
+    "wiki:Bùi Quang Thận"
+   ]
+  },
+  "figure/alexandre-yersin": {
+   "status": "partial",
+   "ok": [
+    "wiki:Alexandre Yersin"
+   ]
+  },
+  "artifact/tuong-siva": {
+   "status": "partial",
+   "ok": [
+    "wiki:Bảo tàng Điêu khắc Chăm Đà Nẵng"
+   ]
+  },
+  "artifact/tuong-my-son": {
+   "status": "partial",
+   "ok": [
+    "unesco-my-son"
+   ]
+  },
+  "artifact/thap-g4": {
+   "status": "partial",
+   "ok": [
+    "wiki:Thánh địa Mỹ Sơn"
+   ]
+  },
+  "artifact/bia-khiem-cung-ky": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Lăng Tự Đức"
+   ]
+  },
+  "artifact/cung-an-dinh": {
+   "status": "partial",
+   "ok": [
+    "wiki:Cung An Định"
+   ]
+  },
+  "artifact/phat-long-son": {
+   "status": "partial",
+   "ok": [
+    "wiki:Chùa Long Sơn (Nha Trang)"
+   ]
+  },
+  "artifact/thap-tram-huong": {
+   "status": "partial",
+   "ok": [
+    "wiki:Tháp Trầm Hương"
+   ]
+  },
+  "artifact/trong-ngoc-lu": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Trống đồng Ngọc Lũ"
+   ]
+  },
+  "artifact/trong-hoang-ha": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Trống đồng Hoàng Hạ"
+   ]
+  },
+  "artifact/thap-dao-thinh": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Thạp đồng Đào Thịnh"
+   ]
+  },
+  "artifact/den-nguoi-quy": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo vật quốc gia (Việt Nam)"
+   ]
+  },
+  "artifact/mo-viet-khe": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo vật quốc gia (Việt Nam)"
+   ]
+  },
+  "artifact/trong-co-loa": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo vật quốc gia (Việt Nam)"
+   ]
+  },
+  "artifact/khuon-co-loa": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Thành Cổ Loa"
+   ]
+  },
+  "artifact/bia-vo-canh": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bia Võ Cạnh"
+   ]
+  },
+  "artifact/phat-dong-duong": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo vật quốc gia (Việt Nam)"
+   ]
+  },
+  "artifact/bo-tat-tara": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo vật quốc gia (Việt Nam)"
+   ]
+  },
+  "artifact/dai-tho-tra-kieu": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo tàng Điêu khắc Chăm Đà Nẵng"
+   ]
+  },
+  "artifact/dai-tho-a10": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Thánh địa Mỹ Sơn"
+   ]
+  },
+  "artifact/linh-thu-phat-tich": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Chùa Phật Tích"
+   ]
+  },
+  "artifact/hop-vang-ngoa-van": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo vật quốc gia (Việt Nam)"
+   ]
+  },
+  "artifact/bia-vinh-lang": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bia Vĩnh Lăng"
+   ]
+  },
+  "artifact/bia-tien-si": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bia tiến sĩ Văn Miếu Thăng Long"
+   ]
+  },
+  "artifact/thanh-bac-kinh-thien": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Điện Kính Thiên"
+   ]
+  },
+  "artifact/tran-vu": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Đền Quán Thánh"
+   ]
+  },
+  "artifact/tuong-tay-phuong": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Chùa Tây Phương"
+   ]
+  },
+  "artifact/trong-canh-thinh": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo vật quốc gia (Việt Nam)"
+   ]
+  },
+  "artifact/chuong-thien-mu": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Chùa Thiên Mụ"
+   ]
+  },
+  "artifact/cuu-vi-than-cong": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Cửu vị thần công"
+   ]
+  },
+  "artifact/cuu-dinh": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Cửu Đỉnh (nhà Nguyễn)"
+   ]
+  },
+  "artifact/ngai-vua": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bảo vật quốc gia (Việt Nam)"
+   ]
+  },
+  "artifact/sac-menh-chi-bao": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Bửu tỷ triều Nguyễn"
+   ]
+  },
+  "artifact/nhat-ky-trong-tu": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Nhật ký trong tù"
+   ]
+  },
+  "artifact/loi-keu-goi-1946": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "wiki:Lời kêu gọi toàn quốc kháng chiến"
+   ]
+  },
+  "artifact/xe-tang-843": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "ddl-lich-su",
+    "wiki:Bùi Quang Thận"
+   ]
+  },
+  "artifact/xe-tang-390": {
+   "status": "verified",
+   "ok": [
+    "ds-bao-vat",
+    "ddl-lich-su"
+   ]
+  }
+ }
+}

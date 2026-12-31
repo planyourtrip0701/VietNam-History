@@ -8,16 +8,17 @@ export const skyTex = (p: TimeOfDay) => skies.get(p) ?? null;
 const SKY = /* glsl */ `
 vec3 skyAt(sampler2D s,vec3 v,float az){float a=atan(v.x,v.z)-az;float e=asin(clamp(v.y,-1.,1.));return texture2D(s,vec2(.5-a/6.2831853,1.-clamp((1.5707963-e)/3.1415927/.52,0.,.995))).rgb;}`;
 
-export type TimeOfDay = 'dawn' | 'day' | 'dusk' | 'night';
+export type TimeOfDay = 'dawn' | 'morning' | 'day' | 'dusk' | 'night';
 interface Preset { sun: [number, number]; sunC: number; sunI: number; top: number; mid: number; low: number; fog: number; hemiS: number; hemiG: number; hemi: number; exp: number; cloud: number; env: number }
 export const PRESET: Record<TimeOfDay, Preset> = {
   dawn: { sun: [13, 105], sunC: 0xffc595, sunI: 3.4, top: 0x5a8fc4, mid: 0xc9cfd6, low: 0xe6dccf, fog: 0xd3cfcb, hemiS: 0xbfcfe6, hemiG: 0x6f6250, hemi: 0.35, exp: 0.95, cloud: 0xffe4cf, env: 0.75 },
+  morning: { sun: [22, 82], sunC: 0xffe4c0, sunI: 4.1, top: 0x4a7fbd, mid: 0xb9c6d6, low: 0xd8dcdc, fog: 0xc3cad0, hemiS: 0xc8d8ee, hemiG: 0x6f6951, hemi: 0.38, exp: 0.9, cloud: 0xfff4e4, env: 0.82 },
   day: { sun: [48, 38], sunC: 0xfff3e2, sunI: 4.6, top: 0x2f7fd0, mid: 0xa8b7d2, low: 0xc4c9d3, fog: 0xbcc6d2, hemiS: 0xcfe0f6, hemiG: 0x6f6b52, hemi: 0.4, exp: 0.86, cloud: 0xffffff, env: 0.85 },
   dusk: { sun: [10, -68], sunC: 0xffa468, sunI: 3.4, top: 0x39497f, mid: 0xc9b8bc, low: 0xe0c0a8, fog: 0xbdb2b6, hemiS: 0xb7b0cc, hemiG: 0x6a5648, hemi: 0.35, exp: 0.95, cloud: 0xffb48c, env: 0.7 },
   night: { sun: [34, 150], sunC: 0xa9c0ff, sunI: 0.85, top: 0x060b1f, mid: 0x1c2c44, low: 0x2a3d53, fog: 0x1c2733, hemiS: 0x5670a0, hemiG: 0x3a3a42, hemi: 1.15, exp: 1.5, cloud: 0x2c3a5e, env: 0.8 },
 };
 /** Thông số theo giờ; trời mưa thì nắng tắt, mây xám toả sáng đều và sương kéo gần. */
-export const preset = (p: TimeOfDay): Preset => { const q = PRESET[p]; if (!MUA.on) return q; const n = p === 'night'; return { ...q, sun: [82, q.sun[1]], sunC: n ? 0x8fa0c0 : 0xdfe6ee, sunI: n ? 0.3 : 0.75, mid: n ? 0x141c26 : 0x8f9aa4, low: n ? 0x1a222c : 0x9aa4ac, fog: n ? 0x161d26 : p === 'day' ? 0x98a2aa : 0x868c94, hemiS: n ? 0x4a5a78 : 0xc4ced8, hemi: n ? 1 : 0.95, exp: q.exp * 1.3, env: n ? 0.6 : 0.8 }; };
+export const preset = (p: TimeOfDay): Preset => { const q = PRESET[p]; if (!MUA.on) return q; const n = p === 'night'; return { ...q, sun: [82, q.sun[1]], sunC: n ? 0x8fa0c0 : 0xdfe6ee, sunI: n ? 0.3 : 0.75, mid: n ? 0x141c26 : 0x8f9aa4, low: n ? 0x1a222c : 0x9aa4ac, fog: n ? 0x161d26 : p === 'day' || p === 'morning' ? 0x98a2aa : 0x868c94, hemiS: n ? 0x4a5a78 : 0xc4ced8, hemi: n ? 1 : 0.95, exp: q.exp * 1.3, env: n ? 0.6 : 0.8 }; };
 const NOISE = /* glsl */ `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}

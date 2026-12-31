@@ -1,5 +1,7 @@
 /** Mô hình của người khác dùng trong cảnh: [dùng cho, tên gốc, tác giả, giấy phép, địa chỉ]. */
 export type Credit = [use: string, title: string, author: string, licence: string, url: string];
+/** Mã tệp trong `public/data/scan`, cùng thứ tự với `SCANS`. */
+export const SCAN_IDS = ['bia-tu-duc', 'an-dinh', 'my-son-g4', 'tuong-my-son', 'phat-long-son', 'tram-huong', 'siva'];
 export const SCANS: Credit[] = [
  [
   "Nhà bia lăng Tự Đức",

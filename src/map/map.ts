@@ -88,13 +88,22 @@ c+=vec3(.75,.95,.85)*rings*.09*(.5+.5*n(p*.04+uT*.05));c+=.05*n(p*.8+uT*.3);gl_F
     const isle = new THREE.CylinderGeometry(0.34, 0.5, 0.5, 9), reef = new THREE.CylinderGeometry(1.05, 1.2, 0.12, 18), im = new THREE.MeshStandardMaterial({ color: 0xf1d795, roughness: 0.9 }), rm = new THREE.MeshStandardMaterial({ color: 0x7fe0cf, transparent: true, opacity: 0.65 }), gm = new THREE.MeshStandardMaterial({ color: 0x5f9a48 }); for (const a of ARCHIPELAGOS) for (const [lo, la] of a.isles) { const [x, z] = project(lo, la); const r = new THREE.Mesh(reef, rm); r.position.set(x, 0.05, z); const i = new THREE.Mesh(isle, im); i.position.set(x, 0.2, z); const t = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), gm); t.position.set(x, 0.48, z); this.scene.add(r, i, t); }
   }
   heightAt(lon: number, lat: number) { const { west, north, step, cols, rows } = this.grid, i = Math.round((lon - west) / step), j = Math.round((north - lat) / step); if (i < 0 || j < 0 || i >= cols || j >= rows || this.owner[j * cols + i] === 255) return 0.4; return 0.3 + Math.max(0, this.dem[j * cols + i]) * EXAG; }
-  setDots(list: { lon: number; lat: number }[]) { if (this.dots) this.scene.remove(this.dots); const g = new THREE.SphereGeometry(0.42, 10, 8), m = new THREE.MeshStandardMaterial({ color: 0xc8281e, emissive: 0x7a0f08, roughness: 0.5 }), d = new THREE.InstancedMesh(g, m, list.length), q = new THREE.Matrix4(); list.forEach((s, i) => { const [x, z] = project(s.lon, s.lat); d.setMatrixAt(i, q.makeTranslation(x, this.heightAt(s.lon, s.lat) + 0.25, z)); }); this.dots = d; this.scene.add(d); }
+  setDots(list: { lon: number; lat: number }[]) { if (this.dots) { this.scene.remove(this.dots); this.dots.geometry.dispose(); (this.dots.material as THREE.Material).dispose(); this.dots.dispose(); } const g = new THREE.SphereGeometry(0.42, 10, 8), m = new THREE.MeshStandardMaterial({ color: 0xc8281e, emissive: 0x7a0f08, roughness: 0.5 }), d = new THREE.InstancedMesh(g, m, list.length), q = new THREE.Matrix4(); list.forEach((s, i) => { const [x, z] = project(s.lon, s.lat); d.setMatrixAt(i, q.makeTranslation(x, this.heightAt(s.lon, s.lat) + 0.25, z)); }); this.dots = d; this.scene.add(d); }
   private ray = new THREE.Raycaster();
   private pick(cx: number, cy: number) {
     if (!this.grid) return -1; const r = this.dom.getBoundingClientRect(); this.ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2), this.camera); const o = this.ray.ray.origin, d = this.ray.ray.direction, { west, north, step, cols, rows } = this.grid;
     for (let t = (6 - o.y) / d.y, e = -o.y / d.y; t <= e + 0.5; t += 0.35) { const y = o.y + d.y * t, [lon, lat] = unproject(o.x + d.x * t, o.z + d.z * t), i = Math.round((lon - west) / step), j = Math.round((north - lat) / step); if (i < 0 || j < 0 || i >= cols || j >= rows) continue; const w = this.owner[j * cols + i]; if (w < 250 && y <= 0.6 + Math.max(0, this.dem[j * cols + i]) * EXAG) return this.provIndex(this.order()[w]); }
     const [lon, lat] = unproject(o.x - (d.x * o.y) / d.y, o.z - (d.z * o.y) / d.y); for (const a of ARCHIPELAGOS) if (a.isles.some(([x, y]) => Math.hypot(x - lon, y - lat) < 0.35)) return this.provIndex(a.prov); return -1;
   }
+  /** Đường nối các chặng của một hành trình; danh sách rỗng thì bỏ đường. */
+  setRoute(list: { lon: number; lat: number }[]) {
+    if (this.routeLine) { this.scene.remove(this.routeLine); this.routeLine.geometry.dispose(); (this.routeLine.material as THREE.Material).dispose(); this.routeLine = null; }
+    if (list.length < 2) return;
+    const pts = list.map((s) => { const [x, z] = project(s.lon, s.lat); return new THREE.Vector3(x, this.heightAt(s.lon, s.lat) + 1.6, z); });
+    const path = new THREE.CurvePath<THREE.Vector3>(); for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], m = a.clone().add(b).multiplyScalar(0.5); m.y += Math.min(9, a.distanceTo(b) * 0.22); path.add(new THREE.QuadraticBezierCurve3(a, m, b)); }
+    this.routeLine = new THREE.Mesh(new THREE.TubeGeometry(path as unknown as THREE.Curve<THREE.Vector3>, pts.length * 18, 0.22, 6), new THREE.MeshBasicMaterial({ color: 0xffd23f, toneMapped: false })); this.scene.add(this.routeLine);
+  }
+  private routeLine: THREE.Mesh | null = null;
   select(i: number) {
     this.selected = i; this.u.uS.value = i; if (this.outline) { this.scene.remove(this.outline); this.outline.geometry.dispose(); this.outline = null; }
     if (i < 0) { this.home(); return; }
