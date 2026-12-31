@@ -9,7 +9,7 @@ import { dress } from './dress.ts';
  * nên chạy được trong Node để kiểm thử; `realize.ts` mới biến nó thành mesh.
  * Đơn vị: mét. Trục +x = đông, +z = nam. Mặt trước công trình quay về +z.
  */
-export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | 'nha1' | 'nha2' | 'nha3' | /** căn phòng vẽ bằng shader sau ô cửa */ 'phong' | /** bảng hiệu dùng chung một ảnh chữ */ 'bien';
+export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | /** mặt ruộng lúa dày bông */ 'ruong' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | 'nha1' | 'nha2' | 'nha3' | /** căn phòng vẽ bằng shader sau ô cửa */ 'phong' | /** bảng hiệu dùng chung một ảnh chữ */ 'bien';
 export type Pave = 'brick' | 'stone' | 'dirt' | 'sand' | 'asphalt' | 'grass' | 'rice' | 'riceripe' | 'concrete' | 'tea' | 'flower' | 'salt' | 'wood';
 export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 'banana' | 'mangrove' | 'melaleuca' | 'frangipani' | 'flame' | 'peach' | 'bush' | 'hedge' | 'tea' | 'rice' | 'lotus' | 'reed' | 'cactus' | 'buckwheat';
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
@@ -88,7 +88,7 @@ export class Kit {
   /** Độ cao và vật chắn lấy từ bản quét, có sau khi tải xong dữ liệu. */
   field: { h(x: number, z: number): number | null; wall(x: number, z: number): boolean } | null = null;
   /** Độ hạ lưới nền chỉ để vẽ, ở nơi mặt đất đã có hình khối riêng phủ lên (ruộng bậc thang). */
-  chim: ((x: number, z: number) => number) | null = null;
+  chim: ((x: number, z: number) => number) | null = null; /** Thửa ruộng tại một điểm đang xanh hay chín, khi bậc ruộng tự quyết định thay cho nền lát. */ thua: ((x: number, z: number) => 'rice' | 'riceripe' | null) | null = null;
   /** Hang động khoét trong khối núi của cảnh. */
   hang: import('./hang.ts').Hang | null = null;
   biome: Biome = 'grass';
@@ -372,6 +372,8 @@ export class Kit {
   scan(id: string, x: number, z: number, w: number, d: number, o: { r?: number; s?: number; y?: number; solid?: boolean } = {}) { const p = this.world(x, 0, z); this.scans.push({ id, x: p[0], y: o.y ?? this.ground(p[0], p[2]), z: p[2], r: o.r ?? 0, s: o.s ?? 1, w, d, solid: o.solid ?? true }); }
   private onScan(x: number, z: number, pad: number) { return this.scans.some((s) => { const a = s.r * D, dx = x - s.x, dz = z - s.z; return Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < s.w / 2 + pad && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < s.d / 2 + pad; }); }
   /** Có tường, cột hay thân cây chắn hay không (không tính mặt sàn đi lên được). */
+  /** Có nằm trong một căn phòng dựng sẵn không. */
+  trongNha(x: number, z: number) { return this.rooms.some((r) => { const dx = x - r.x, dz = z - r.z; return Math.abs(dx * r.c - dz * r.s) < r.hw && Math.abs(dx * r.s + dz * r.c) < r.hd; }); }
   wall(x: number, z: number, pad = 0.5) { if (this.hang?.dac(x, z, pad * 0.4) || this.field?.wall(x, z) || (!this.field && this.onScan(x, z, pad))) return true; for (const b of this.boxes) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hw + pad && Math.abs(dx * b.s + dz * b.c) < b.hd + pad) return true; } for (const p of this.posts) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true; return false; }
   /** Độ cao mặt đứng được: mặt đất hoặc sàn, thềm trên đó. */
   stand(x: number, z: number) { let h = this.ground(x, z); const q = this.field?.h(x, z); if (q != null) h = q; for (const f of this.floors) { const dx = x - f.x, dz = z - f.z, lz = dx * f.s + dz * f.c; if (Math.abs(dx * f.c - dz * f.s) > f.hw || Math.abs(lz) > f.hd) continue; h = Math.max(h, f.y0 + ((f.y1 - f.y0) * (lz / f.hd + 1)) / 2); } return h; }

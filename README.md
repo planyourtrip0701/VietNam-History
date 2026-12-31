@@ -60,10 +60,11 @@ src/
            detail.ts (gờ chỉ, chạm khắc, đồ vật) · dress.ts (bày đồ vật theo loại địa điểm)
   world/   biến Kit thành cảnh three.js: realize, plants, env, character, player, path, site
            figures.ts (tạc tượng đá, đồng từ cơ thể người và thú)
+           character.ts, people.ts, cu-dong.ts, do-cam.ts (người, xương, đồ cầm) · thoi-tiet.ts, tham.ts, bay.ts (mưa, cỏ hoa, chim)
   map/     bản đồ địa hình cả nước
   ui/      giao diện
 scripts/   tạo dữ liệu bản đồ và địa hình
-tests/     dữ liệu, va chạm, và đi bộ thử ở mọi địa điểm
+tests/     dữ liệu, va chạm, người và việc, thời tiết, và đi bộ thử ở mọi địa điểm
 ```
 
 Một địa điểm là một hàm nhận `Kit` rồi đặt khối, địa hình, cây, người. `Kit` không phụ thuộc WebGL nên test dựng được cả 371 cảnh trong Node, dùng đúng mô hình va chạm của game để tìm đường từ điểm xuất phát tới từng điểm tham quan.
@@ -156,6 +157,19 @@ Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
 - **Khác**: khói lư hương, đèn lồng đung đưa, đom đóm ban đêm.
 - **Con vật** (`src/world/animals.ts`): nhịp chân tính từ quãng đường thật nên bàn chân bám đất. Ngựa, hươu, chó, dê, bò, trâu, lợn biết phi. Dữ liệu gốc chỉ có dáng đi; dáng phi được dựng lại bằng cách đo pha từng chân rồi xếp theo thứ tự phi, là gần đúng chứ không phải ghi hình thật.
 - Lông, lông vũ, nếp da và đốm hươu sao vẽ bằng shader, không phải ảnh chụp.
+
+### Người và sinh hoạt
+
+- **Cơ thể** (`src/world/character.ts`, dữ liệu dựng bằng `scripts/build_people.py`): bộ xương có ngón tay, mặt chớp mắt, mấp máy, cười, nhai; hai người nói chuyện nhìn nhau, khách liếc theo khi nhân vật đi ngang. Bàn chân bám dốc và bậc thang bằng IK hai đoạn, tà áo và tóc trễ theo quán tính (`src/world/cu-dong.ts`).
+- **Việc đang làm** (`nhomViec` trong `src/kit/crowd.ts`): thắp hương trước lư hương, chụp ảnh và tạo dáng, trà đá và ăn phở vỉa hè, tập thái cực quyền, câu cá, cuốc đất, cào cỏ, gánh hàng rong, nghe điện thoại, chỉ đường. Chuyển động toàn thân lấy từ bản ghi CMU; tư thế tay cầm đồ (máy ảnh, nén nhang, cán cuốc, đòn gánh, ô) là tính bằng IK, không phải ghi hình.
+- Những cảnh này minh hoạ đời sống thường ngày, không khẳng định nơi đó đúng là có hàng nước hay người câu cá ở vị trí ấy. Nơi thờ tự, lăng mộ và di tích chiến tranh không đặt người câu cá.
+
+### Quang cảnh và thời tiết
+
+- **Trời mưa** bật trong bảng "Giờ và thời tiết". Mặt đường ướt, đọng vũng có gợn, chỗ có mái che vẫn khô; người đi đường che ô, hàng quán vỉa hè nghỉ (`src/world/thoi-tiet.ts`).
+- **Khí trời**: sương dày ở thung lũng và loãng dần lên cao, ấm lên về phía mặt trời; bóng mây trôi trên mặt đất.
+- **Cỏ, lúa, hoa dại** (`src/world/tham.ts`): lớp gần dày từng ngọn, lớp xa trải tới khoảng 88 m. Cò bay hình chữ V, én trong phố, bướm quanh bụi hoa (`src/world/bay.ts`).
+- **Ruộng bậc thang** (`bac` trong `src/kit/rung-dong.ts`): bờ ruộng uốn theo đường đồng mức, mỗi bậc một độ chín. Thác nước và bọt sóng vẽ bằng shader.
 
 ### Mức hình ảnh
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { sunDir, type TimeOfDay } from './env.ts';
+import './thoi-tiet.ts';
 
 // Đèn thứ hai chỉ mang bản đồ bóng tầm xa, không chiếu sáng: ngoài vùng bóng nét quanh nhân vật, bóng của mặt trời lấy từ đó.
 const L = THREE.ShaderChunk.lights_fragment_begin, A = '#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )', B = '#pragma unroll_loop_end', i0 = L.indexOf(A), i1 = L.indexOf('#endif', i0) + 6;
@@ -8,8 +9,9 @@ const VAY = `#if NUM_DIR_LIGHT_SHADOWS > 1 && defined( USE_SHADOWMAP )
 		{ vec3 q0 = vDirectionalShadowCoord[ 0 ].xyz; vec2 e0 = abs( q0.xy - .5 ); float w0 = smoothstep( .44, .495, max( e0.x, e0.y ) ), s0 = 1., s1 = 1.;
 		if ( directLight.visible && receiveShadow ) {
 		if ( w0 < 1. ) s0 = getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowIntensity, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] );
-		if ( w0 > 0. ) { vec2 e1 = abs( vDirectionalShadowCoord[ 1 ].xy - .5 ); s1 = mix( getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ), 1., smoothstep( .44, .5, max( e1.x, e1.y ) ) ); }
-		directLight.color *= mix( s0, s1, w0 ); } }
+		if ( w0 > 0. ) { vec2 e1 = abs( vDirectionalShadowCoord[ 1 ].xy - .5 ); s1 = mix( getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, 1.4, vDirectionalShadowCoord[ 1 ] ), 1., smoothstep( .44, .5, max( e1.x, e1.y ) ) ); }
+		directLight.color *= mix( s0, s1, w0 ); }
+		directLight.color *= bongMay( vViewPosition, directionalLightShadows[ 1 ].shadowIntensity ); }
 		#endif
 		#else
 `;

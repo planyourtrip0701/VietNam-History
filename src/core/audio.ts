@@ -1,13 +1,13 @@
 /** Nhạc nền tự sinh: tiếng gảy kiểu đàn tranh (Karplus-Strong) trên thang ngũ cung, kèm tiếng nước/gió. */
 export class Music {
-  private ctx: AudioContext | null = null; private out: GainNode | null = null; private timer = 0; private cache = new Map<number, AudioBuffer>(); private step = 0; private at = 0; on = false; water = 0; private noise: GainNode | null = null;
+  private ctx: AudioContext | null = null; private out: GainNode | null = null; private timer = 0; private cache = new Map<number, AudioBuffer>(); private step = 0; private at = 0; on = false; water = 0; /** Tiếng mưa rơi. */ mua = 0; private noise: GainNode | null = null;
   toggle(on: boolean) {
     this.on = on;
     if (!on) { clearInterval(this.timer); this.out?.gain.setTargetAtTime(0, this.ctx!.currentTime, 0.3); return; }
     if (!this.ctx) { const A = window.AudioContext; if (!A) return; this.ctx = new A(); this.out = this.ctx.createGain(); this.out.gain.value = 0; const d = this.ctx.createDelay(1), f = this.ctx.createGain(); d.delayTime.value = 0.34; f.gain.value = 0.32; this.out.connect(this.ctx.destination); this.out.connect(d); d.connect(f); f.connect(d); f.connect(this.ctx.destination); const n = this.ctx.createBufferSource(), b = this.ctx.createBuffer(1, this.ctx.sampleRate * 4, this.ctx.sampleRate), c = b.getChannelData(0); let q = 0; for (let i = 0; i < c.length; i++) { q = q * 0.97 + (Math.random() * 2 - 1) * 0.03; c[i] = q * 2.2; } n.buffer = b; n.loop = true; this.noise = this.ctx.createGain(); this.noise.gain.value = 0; n.connect(this.noise); this.noise.connect(this.out); n.start(); }
     void this.ctx.resume(); this.out!.gain.setTargetAtTime(0.5, this.ctx.currentTime, 0.6); this.at = this.ctx.currentTime + 0.1; clearInterval(this.timer); this.timer = window.setInterval(() => this.tick(), 250); this.setWater(this.water);
   }
-  setWater(v: number) { this.water = v; if (this.noise && this.ctx) this.noise.gain.setTargetAtTime(v, this.ctx.currentTime, 1); }
+  setWater(v: number) { this.water = v; if (this.noise && this.ctx) this.noise.gain.setTargetAtTime(Math.max(v, this.mua), this.ctx.currentTime, 1); }
   /** Tiếng cửa gỗ cọt kẹt: chuỗi xung ma sát thưa dần qua bộ lọc cộng hưởng. */
   cua() {
     if (!this.on || !this.ctx) return; const c = this.ctx, sr = c.sampleRate, n = Math.floor(sr * 0.9), b = c.createBuffer(1, n, sr), d = b.getChannelData(0); let e = 0, next = 0; for (let i = 0; i < n; i++) { const u = i / n; if (i >= next) { e = 1; next = i + sr / (70 + 90 * Math.sin(u * 3.1) + Math.random() * 25); } e *= 0.985; d[i] = (Math.random() * 2 - 1) * e * Math.sin(u * Math.PI) ** 0.7; }

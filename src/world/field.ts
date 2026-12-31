@@ -12,9 +12,9 @@ const windy = (m: THREE.MeshStandardMaterial, amt: number, leaf: boolean) => {
  vec4 wp=instanceMatrix*vec4(position,1.);float ph=wp.x*.35+wp.z*.27;float q=max(position.y,0.)*${amt.toFixed(3)};transformed.x+=(sin(uW*1.5+ph)+.45*sin(uW*3.7+ph*2.3+position.y))*q;transformed.z+=cos(uW*1.25+ph)*q*.7;
  #endif`);
     // Pháp tuyến tán lá không lật theo mặt thẻ; ánh sáng xuyên qua lá khi nhìn ngược nắng.
-    if (leaf) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    if (leaf) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;{float tY=(vec4(normal,0.)*viewMatrix).y,lum=dot(diffuseColor.rgb,vec3(.33));/* đáy và lòng tán tối, ngọn sáng ngả vàng; mỗi lá nghiêng một chút theo vân ảnh */diffuseColor.rgb*=mix(vec3(.52,.6,.62),vec3(1.12,1.1,.92),smoothstep(-.7,.8,tY));vec2 gd=vec2(dFdx(lum),dFdy(lum));normal=normalize(normal+vec3(clamp(gd*14.,-.45,.45),0.));}').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
  #if NUM_DIR_LIGHTS > 0
- {float bk=max(0.,dot(-directionalLights[0].direction,geometryViewDir));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.5)*directionalLights[0].color*(pow(bk,3.)*.16+.035);}
+ {float bk=max(0.,dot(-directionalLights[0].direction,geometryViewDir));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.5)*directionalLights[0].color*(pow(bk,2.5)*.26+.04);}
  #endif`);
   }; m.customProgramCacheKey = () => `gio${amt}${leaf}`; return m;
 };
