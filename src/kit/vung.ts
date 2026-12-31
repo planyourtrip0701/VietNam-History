@@ -83,7 +83,7 @@ export class Vung {
   vatCan(cao: Cao): Box[] { return this.nha.map((h) => { const y = cao(h.x, h.z); return { x: h.x, z: h.z, hw: h.hw, hd: h.hd, c: Math.cos(h.a), s: -Math.sin(h.a), y0: y - 3, y1: y + h.lv * 3.4 }; }); }
   /** Đường, sân nhà để vẽ lên ảnh mặt đất, nằm dưới các mảng lát của cảnh dựng tay. */
   lat(): PaveOp[] {
-    const o: PaveOp[] = []; if (this.pho) for (const h of this.nha) o.push({ t: 'rect', x: h.x, z: h.z, w: h.hw * 2 + 4.4, d: h.hd * 2 + 4.4, r: (-h.a * 180) / Math.PI, s: 'concrete' }); else for (const h of this.nha) o.push({ t: 'rect', x: h.x, z: h.z, w: h.hw * 2 + 5, d: h.hd * 2 + 6, r: (-h.a * 180) / Math.PI, s: 'dirt' });
+    const o: PaveOp[] = []; if (this.pho) for (const h of this.nha) o.push({ t: 'rect', x: h.x, z: h.z, w: h.hw * 2 + 4.4, d: h.hd * 2 + 4.4, r: (-h.a * 180) / Math.PI, s: 'stone' }); else for (const h of this.nha) o.push({ t: 'rect', x: h.x, z: h.z, w: h.hw * 2 + 5, d: h.hd * 2 + 6, r: (-h.a * 180) / Math.PI, s: 'dirt' });
     if (this.pho) for (const d of this.duong) if (d.k === 0 && d.w >= 8) o.push({ t: 'path', p: d.p, w: d.w + 5, s: 'brick' });
     for (const d of [...this.duong].sort((a, b) => Number(b.k) - Number(a.k) || a.w - b.w)) o.push({ t: 'path', p: d.p, w: d.w, s: (['asphalt', this.pho ? 'brick' : 'concrete', 'dirt', 'dirt'] as const)[d.k] }); return o;
   }

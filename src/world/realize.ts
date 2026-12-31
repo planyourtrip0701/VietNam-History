@@ -5,7 +5,7 @@ import type { Biome, Bucket, Kit, Mat, Pave, PaveOp } from '../kit/kit.ts';
 import { XA } from '../kit/kit.ts';
 import { canvasTex, flagTex, signTex } from './textures.ts';
 import { isHd, LAYER, LGAIN, LSIZE, NOISE2, ground as GR, packedNormal, tex } from './pbr.ts';
-import { facade } from './facade.ts';
+import { anhBien, DEM, facade, vatPhong } from './facade.ts';
 import { fallMaterial, waterMaterial } from './env.ts';
 import { PlantField } from './field.ts';
 import { BIEN, matDatThat, VI_TU, type Vung } from '../kit/vung.ts';
@@ -60,7 +60,7 @@ function paveIds(paves: PaveOp[], INNER: number, vung: Vung | null) {
     else for (let q = 0; q < o.p.length - 1; q++) { const [ax, az] = o.p[q], [bx, bz] = o.p[q + 1], w = o.w / 2, ux = bx - ax, uz = bz - az, l = ux * ux + uz * uz || 1; put(Math.min(ax, bx) - w - 1, Math.min(az, bz) - w - 1, Math.max(ax, bx) + w + 1, Math.max(az, bz) + w + 1, (x, z) => { const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / l)); return Math.hypot(x - ax - ux * t, z - az - uz * t) - w; }, id); }
   }
   if (vung) { // loại đất chỉ cần dò theo ô 1 m
-    const S = BIEN * 2, v = vung.nen, ma = [0, 15, LAYER.sand + 1, LAYER.concrete + 1], D0 = BIEN - INNER;
+    const S = BIEN * 2, v = vung.nen, ma = [0, 15, LAYER.sand + 1, LAYER.stone + 1], D0 = BIEN - INNER;
     for (let j = 0; j < n; j++) { const o = (Math.floor((j + 0.5) / k) + D0) * S + D0; for (let i = 0; i < n; i++) if (!a[j * n + i]) a[j * n + i] = ma[v[o + Math.floor((i + 0.5) / k)]]; }
   }
   const t = new THREE.DataTexture(a, n, n, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
@@ -120,8 +120,7 @@ const BONG = () => { const t = canvasTex('gachbong', 1024, (c, s, r) => {
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 /** 1 khi người xem đứng trong phòng: tường, trần trong nhà không dính vệt mưa nắng. */
 export const TRONG = { value: 0 };
-/** Độ sáng cửa sổ nhà phố: 0 ban ngày, lên dần khi chạng vạng và đêm. */
-export const DEM = { value: 0 };
+export { DEM };
 /** Bán kính bo mép (m), độ sứt và độ đổi màu ở mép theo vật liệu. */
 const VAT: Partial<Record<Mat, [number, number, number]>> = { stone: [0.022, 1, 1.28], plaster: [0.014, 0.8, 0.9], brick: [0.014, 1, 1.12], cham: [0.016, 1.2, 1.15], wood: [0.009, 0.35, 1.3], tile: [0.01, 0.5, 1.12], smooth: [0.008, 0, 1.06], gold: [0.006, 0, 1.12], metal: [0.005, 0, 1.2], glass: [0.004, 0, 1.1] };
 /** Bo tròn, sứt mòn mép khối ngay trong shader: bẻ pháp tuyến ở dải sát cạnh gãy, không thêm tam giác. Ở xa, dải được nới tới một điểm ảnh rồi giảm lực nên không nhấp nháy. */
@@ -142,6 +141,8 @@ export function material(m: Mat): THREE.MeshStandardMaterial {
   let q = mats.get(m); if (q) return q;
   if (m === 'glow') q = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.6 });
   else if (m === 'glass') q = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.35, envMapIntensity: 1.6 });
+  else if (m === 'phong') q = vatPhong();
+  else if (m === 'bien') { q = new THREE.MeshStandardMaterial({ map: anhBien(), roughness: 0.42 }); q.onBeforeCompile = (s) => { s.uniforms.uDem = DEM; s.fragmentShader = 'uniform float uDem;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*uDem*.75;'); }; }
   else if (m === 'gold' || m === 'metal') q = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: m === 'gold' ? 0.34 : 0.45, metalness: m === 'gold' ? 0.72 : 0.6, envMapIntensity: 1.5 });
   else if (m === 'kinh') { // vách kính cao tầng: từng tấm lệch nhau rất nhẹ nên trời phản chiếu bị gãy khúc như thật
     q = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.07, metalness: 0.85, envMapIntensity: 1.25 }); q.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vWp;varying vec3 vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=(modelMatrix*vec4(position,1.)).xyz;vWn=normalize(mat3(modelMatrix)*normal);');

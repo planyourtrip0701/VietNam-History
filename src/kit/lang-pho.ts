@@ -41,7 +41,7 @@ const cuiRom = (k: Kit) => { D.hay(k, 1.1); k.post(0, 0, 1.4, 2); };
 
 // ------------------------------------------------------------------ Hội An
 export function hoiAn(k: Kit, s: S) {
-  k.biome = 'city'; k.theme = 'pho'; k.waterColor = 0x5a7a62; k.radius = 122; k.river([[-190, 56], [0, 54], [190, 56]], 25); k.start = { x: 24, z: 36, r: 270 }; const V = [0xf0c050, 0xf4cc68, 0xe8b444, 0xecc05a];
+  k.biome = 'city'; k.phoVang = true; k.theme = 'pho'; k.waterColor = 0x5a7a62; k.radius = 122; k.river([[-190, 56], [0, 54], [190, 56]], 25); k.start = { x: 24, z: 36, r: 270 }; const V = [0xf0c050, 0xf4cc68, 0xe8b444, 0xecc05a];
   // Ba phố song song với sông: Bạch Đằng, Nguyễn Thái Học, Trần Phú; kiệt nhỏ cắt ngang.
   k.pave(0, 35, 190, 10, 'stone'); k.pave(0, 6.5, 170, 8, 'stone'); k.pave(0, -20.5, 170, 8, 'stone'); for (const x of [-31, 31]) k.pave(x, 8, 4.4, 66, 'stone');
   const bien = ['LỤA TƠ TẰM', 'CAO LẦU', 'ĐÈN LỒNG', 'TRÀ', 'GỐM', 'MAY ĐO', 'CÀ PHÊ', 'BÁNH MÌ']; for (const [z, r] of [[25.4, 0], [15.6, 180], [-2.4, 0], [-11.8, 180], [-30.4, 0]] as const) for (const [x, n] of [[0, 10], [-46, 4], [46, 4]] as const) { if (z === -30.4 && !x) continue; k.at(x, 0, z, r, () => dayPho(k, n, { style: 'hoian', colors: V, signs: bien.slice(n % 3), roofC: 0x8a5a40 })); }

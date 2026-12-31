@@ -1,3 +1,4 @@
+import type { NhaPho } from './mat-tien.ts';
 import * as THREE from 'three';
 import { fbm, hash, rng, smooth, type Rng } from '../core/random.ts';
 import { dress } from './dress.ts';
@@ -8,7 +9,7 @@ import { dress } from './dress.ts';
  * nên chạy được trong Node để kiểm thử; `realize.ts` mới biến nó thành mesh.
  * Đơn vị: mét. Trục +x = đông, +z = nam. Mặt trước công trình quay về +z.
  */
-export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | 'nha1' | 'nha2' | 'nha3';
+export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | 'nha1' | 'nha2' | 'nha3' | /** căn phòng vẽ bằng shader sau ô cửa */ 'phong' | /** bảng hiệu dùng chung một ảnh chữ */ 'bien';
 export type Pave = 'brick' | 'stone' | 'dirt' | 'sand' | 'asphalt' | 'grass' | 'rice' | 'riceripe' | 'concrete' | 'tea' | 'flower' | 'salt' | 'wood';
 export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 'banana' | 'mangrove' | 'melaleuca' | 'frangipani' | 'flame' | 'peach' | 'bush' | 'hedge' | 'tea' | 'rice' | 'lotus' | 'reed' | 'cactus' | 'buckwheat';
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
@@ -40,7 +41,7 @@ export type PaveOp =
   | { t: 'circle'; x: number; z: number; rad: number; s: Pave }
   | { t: 'path'; p: [number, number][]; w: number; s: Pave };
 type HeightOp = (x: number, z: number, h: number) => number;
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 export interface PartOpt { rx?: number; ry?: number; rz?: number; solid?: boolean }
 
 const D = Math.PI / 180;
@@ -107,6 +108,12 @@ export class Kit {
   skyline = 0;
   /** Phố cổ thấp tầng: nhà quanh khu dựng theo tường vàng, mái ngói. */
   oldTown = false;
+  /** Phố cổ thấp tầng tường vàng mái ngói như Hội An: vành ngoài cũng giữ dáng đó. */
+  phoVang = false;
+  /** Khu dân cư, không mở cửa hàng ở tầng trệt. */
+  dan = false;
+  /** Nhà dân quanh di tích, mặt tiền dựng khi nhân vật tới gần. */
+  nhaPho: NhaPho[] = [];
   /** Góc bắc thật so với trục cảnh (độ) và đã có mặt bằng thật quanh cảnh hay chưa. */
   north = 0; real = false;
   /** Cao độ mặt dưới của biển mây, `null` là không có. */

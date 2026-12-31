@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { hash, rng } from '../core/random.ts';
 import * as D from '../kit/detail.ts';
 import { xe } from '../kit/do-thi.ts';
-import { Kit } from '../kit/kit.ts';
-import { house, street } from '../kit/osm.ts';
+import { Kit, type Mat } from '../kit/kit.ts';
+import { matTien, type NhaPho } from '../kit/mat-tien.ts';
+import { house } from '../kit/osm.ts';
 import type { NhaThat, Vung } from '../kit/vung.ts';
 import { figureGeo } from './figures.ts';
 import { buckets, puffTex, type HeightFn } from './realize.ts';
@@ -15,7 +16,7 @@ function tach(h: NhaThat, r: () => number): { h: NhaThat; kin: number[] }[] {
   for (let i = 0; i < n; i++) { const u = (i * 2 + 1 - n) * w, q = r(), lui = r() < 0.3 ? 0.5 : 0; o.push({ h: { x: h.x + u * c, z: h.z + u * s, hw: w, hd: h.hd - lui, a: h.a, lv: Math.max(1, h.lv + (q < 0.22 ? -1 : q > 0.74 ? 1 : 0)), mai: r() < 0.3 ? 1 : 0 }, kin: [...(i < n - 1 ? [1] : []), ...(i ? [3] : [])] }); } return o;
 }
 const goc = (h: NhaThat) => { const c = Math.cos(h.a), s = Math.sin(h.a); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [h.x + u * h.hw * c - v * h.hd * s, h.z + u * h.hw * s + v * h.hd * c]); };
-interface OChi { x: number; z: number; l: { ps: number[][]; top: number; lv: number; col: number; seed: number }[]; g: THREE.Group | null }
+interface OChi { x: number; z: number; l: NhaPho[]; g: THREE.Group | null; /** Xe máy dựng trước cửa: x, y, z, góc, màu. */ xe: number[][] }
 
 /** Nhà cửa ở vành ngoài: khối nhà gộp theo ô lớn, còn biển hiệu, mái hiên, cục nóng, xe dựng của từng nhà chỉ dựng khi tới gần rồi bỏ khi đi xa. */
 export class PhoNgoai {
@@ -24,14 +25,15 @@ export class PhoNgoai {
     this.kit = kit; this.vung = kit.vung!; this.ban = ban; this.height = height; const to = new Map<string, Kit>(), chi = new Map<string, OChi>();
     this.vung.nha.forEach((h, i) => {
       const id = `${Math.floor(h.x / O)}|${Math.floor(h.z / O)}`; let k = to.get(id); if (!k) { to.set(id, (k = this.con('vung' + id))); }
-      const seed = hash(kit.id + i), ds = tach(h, rng(seed + 3)).map((e, j) => ({ ...house(k!, goc(e.h), e.h.lv, e.h.mai, rng(seed + j * 31), false, e.kin), seed: seed + j })), ic = Math.floor(h.x / OC), jc = Math.floor(h.z / OC), key = ic + '|' + jc; let c = chi.get(key); if (!c) chi.set(key, (c = { x: (ic + 0.5) * OC, z: (jc + 0.5) * OC, l: [], g: null })); c.l.push(...ds);
+      const seed = hash(kit.id + i), ds = tach(h, rng(seed + 3)).map((e, j) => ({ ...house(k!, goc(e.h), e.h.lv, e.h.mai, rng(seed + j * 31), false, e.kin), seed: seed + j })), ic = Math.floor(h.x / OC), jc = Math.floor(h.z / OC), key = ic + '|' + jc; let c = chi.get(key); if (!c) chi.set(key, (c = { x: (ic + 0.5) * OC, z: (jc + 0.5) * OC, l: [], g: null, xe: [] })); c.l.push(...ds);
     });
-    for (const k of to.values()) this.them(buckets(k.buckets)); this.o = [...chi.values()]; this.cau(); if (this.vung.pho || this.vung.nha.length > 60) this.cotDien();
+    for (const h of kit.nhaPho) { const x = h.ps.reduce((a, p) => a + p[0], 0) / h.ps.length, z = h.ps.reduce((a, p) => a + p[1], 0) / h.ps.length, ic = Math.floor(x / OC), jc = Math.floor(z / OC), key = ic + '|' + jc; let c = chi.get(key); if (!c) chi.set(key, (c = { x: (ic + 0.5) * OC, z: (jc + 0.5) * OC, l: [], g: null, xe: [] })); c.l.push(h); }
+    this.boVia(); for (const k of to.values()) this.them(buckets(k.buckets)); this.o = [...chi.values()]; this.cau(); if (this.vung.pho || this.vung.nha.length > 60) this.cotDien();
   }
   private quang: THREE.InstancedMesh | null = null;
   /** Vầng sáng đèn đường trên mặt phố, chỉ hiện lúc tối. */
   toi(k: number) { if (this.quang) { this.quang.visible = k > 0; (this.quang.material as THREE.MeshBasicMaterial).opacity = 0.17 * k; } }
-  private con(id: string) { const k = new Kit(id); k.ground = this.height; k.oldTown = this.kit.oldTown; k.paved = (x, z) => (this.vung.tren(x, z) ? 'asphalt' : null); return k; }
+  private con(id: string) { const k = new Kit(id); k.ground = this.height; k.oldTown = this.kit.oldTown; k.phoVang = this.kit.phoVang; k.paved = (x, z) => (this.vung.tren(x, z) ? 'asphalt' : null); return k; }
   private them(g: THREE.Group) { g.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.computeBoundingSphere(); this.own.push(m.geometry); } }); this.group.add(g); }
   /** Cầu bê tông trên các đường cắt qua sông, kênh. */
   private cau() {
@@ -51,19 +53,43 @@ export class PhoNgoai {
       const g = new THREE.PlaneGeometry(17, 17).rotateX(-Math.PI / 2), m = new THREE.MeshBasicMaterial({ map: puffTex(), color: 0xffb468, transparent: true, opacity: 0.17, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), o = new THREE.InstancedMesh(g, m, den.length); den.forEach(([x, y, z], i) => o.setMatrixAt(i, M4.makeTranslation(x, y + 0.09, z))); o.computeBoundingSphere(); o.renderOrder = 1; o.visible = false; this.own.push(g, m, o); this.quang = o; this.group.add(o);
     } if (d.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d, 3)); const m = new THREE.LineBasicMaterial({ color: 0x15171a, transparent: true, opacity: 0.7 }); this.own.push(g, m); this.group.add(new THREE.LineSegments(g, m)); }
   }
-  private dung(c: OChi) {
-    const k = this.con('chi'); for (const h of c.l) { const r = rng(h.seed + 7); street(k, h.ps, h.top, h.lv, h.col, r); this.truoc(k, h, r); } c.g = buckets(k.buckets); c.g.traverse((m) => { m.castShadow = false; }); this.group.add(c.g);
+  private raPho = (x: number, z: number) => this.vung.tren(x, z) === 1 || !!this.kit.paved(x, z, 0);
+  private dang: { c: OChi; k: Kit; i: number; viec: (() => void)[]; xong: [Mat, THREE.Group][] | null } | null = null; private xeDung: { m: THREE.InstancedMesh; mau: number }[] | null = null;
+  /** Dựng dở một ô rồi làm tiếp ở khung hình sau, để phố đông nhà cũng không khựng. */
+  private dung(c: OChi, han: number) {
+    if (this.dang?.c !== c) { this.dang = { c, k: this.con('chi'), i: 0, viec: [], xong: null }; c.xe = []; } const q = this.dang, t0 = performance.now();
+    for (;;) {
+      if (q.viec.length) q.viec.shift()!(); else if (q.i < c.l.length) { const h = c.l[q.i++], r = rng(h.seed + 7); q.viec = matTien(q.k, h, r, this.raPho); q.viec.push(() => this.truoc(q.k, h, r, c.xe)); }
+      else { q.xong ??= []; const [m] = q.k.buckets.keys(); if (!m) break; q.xong.push([m, buckets(new Map([[m, q.k.buckets.get(m)!]]))]); q.k.buckets.delete(m); }
+      if (performance.now() - t0 > han) return;
+    }
+    this.dang = null; c.g = new THREE.Group(); for (const [m, g] of q.xong!) for (const o of [...g.children] as THREE.Mesh[]) { o.castShadow = this.ban > 60 && m === 'plaster'; o.geometry.computeBoundingSphere(); c.g.add(o); } this.group.add(c.g); this.datXe();
   }
-  /** Trước cửa: xe máy dựng, chậu cây, ghế nhựa, cửa cuốn. */
-  private truoc(k: Kit, h: OChi['l'][number], r: () => number) {
+  /** Mọi xe dựng quanh nhân vật vẽ chung bằng instancing. */
+  private datXe() {
+    const MAX = 160; if (!this.xeDung) { this.xeDung = []; for (let mau = 0; mau < 5; mau++) { const k = new Kit('dung' + mau); D.motorbike(k, mau); for (const o of [...buckets(k.buckets).children] as THREE.Mesh[]) { const m = new THREE.InstancedMesh(o.geometry, o.material, MAX); m.castShadow = this.ban > 60; m.receiveShadow = true; m.frustumCulled = false; this.own.push(o.geometry, m); this.xeDung.push({ m, mau }); this.group.add(m); } } }
+    for (const { m, mau } of this.xeDung) { let n = 0; for (const c of this.o) if (c.g) for (const [x, y, z, g, v] of c.xe) if (v === mau && n < MAX) m.setMatrixAt(n++, M4.compose(V.set(x, y, z), Q4.setFromAxisAngle(UP, g), S1)); m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
+  }
+  /** Trước cửa: xe máy dựng, ghế nhựa. */
+  private truoc(k: Kit, h: NhaPho, r: () => number, xe: number[][]) {
     for (let i = 0; i < h.ps.length; i++) { const a = h.ps[i], b = h.ps[(i + 1) % h.ps.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 3) continue; const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (![4, 7].some((e) => this.vung.tren(mx + nx * e, mz + nz * e))) continue;
       const trong = (e: number, d: number) => { const x = mx + ((b[0] - a[0]) / l) * e + nx * d, z = mz + ((b[1] - a[1]) / l) * e + nz * d; return this.vung.tren(x, z) === 1 || this.kit.wall(x, z, 0.25) ? null : [x, z] as const; }, g = (Math.atan2(nx, nz) * 180) / Math.PI;
-      k.at(mx, h.top, mz, g, () => { const n = Math.max(1, Math.round(l / 4.5)), w = l / n; for (let j = 0; j < n; j++) if (r() < 0.62) { const x = (j + 0.5) * w - l / 2, W = Math.min(3, w * 0.72), m = r() < 0.4 ? 0.9 : 0; k.box('smooth', [0x8fa0a8, 0x5f7a8a, 0xb4b8b8, 0x6d5a48][Math.floor(r() * 4)], W, 2.6 - m, 0.07, x, 0.06 + m, 0.03); for (let e = 0; e < 7; e++) k.box('smooth', 0x3c464c, W, 0.02, 0.02, x, 0.35 + m + e * (2.3 - m) / 7, 0.07); if (m) k.box('smooth', 0x17191c, W * 0.94, m, 0.04, x, 0.06, 0.02); } });
-      for (let j = 0; j < Math.min(4, l / 3.5); j++) { const e = (r() - 0.5) * (l - 1.2), d = 1.1 + r() * 0.5, q = trong(e, d), u = r(); if (!q) continue; k.at(q[0], this.height(q[0], q[1]), q[1], u < 0.5 ? g + 90 * (r() < 0.5 ? 1 : 0) : g, () => { if (u < 0.5) D.motorbike(k, Math.floor(r() * 5)); else if (u < 0.75) { k.cyl('plaster', 0x9a5a3a, 0.24, 0.17, 0.36, 0, 0, 0, 12); k.ball('tile', 0x3f6a34, 0.34, 0, 0.62, 0, 1.15, 9); k.ball('tile', 0x5a8038, 0.22, 0.14, 0.78, 0.08, 1, 8); } else { const c = [0xc23a2c, 0x2a5fa4, 0x2f8a56][Math.floor(r() * 3)]; for (const v of [-0.45, 0.45]) { k.box('smooth', c, 0.28, 0.04, 0.28, v, 0.27, 0); for (const s of [-1, 1]) for (const t of [-1, 1]) k.box('smooth', c, 0.035, 0.27, 0.035, v + s * 0.11, 0, t * 0.11); } k.box('smooth', c, 0.5, 0.04, 0.5, 0, 0.45, 0); k.box('smooth', c, 0.08, 0.45, 0.08, 0, 0, 0); } }); } }
+      for (let j = 0; j < Math.min(4, l / 3.5); j++) { const e = (r() - 0.5) * (l - 1.2), d = 1.75 + r() * 0.4, q = trong(e, d), u = r(); if (!q) continue; if (u < 0.55) { xe.push([q[0], this.height(q[0], q[1]), q[1], ((g + 90 * (r() < 0.5 ? 1 : 0)) * Math.PI) / 180, Math.floor(r() * 5)]); continue; } k.at(q[0], this.height(q[0], q[1]), q[1], g, () => { if (u < 0.85) { const c = [0xc23a2c, 0x2a5fa4, 0x2f8a56][Math.floor(r() * 3)]; for (const v of [-0.45, 0.45]) { k.box('smooth', c, 0.28, 0.04, 0.28, v, 0.27, 0); for (const s of [-1, 1]) for (const t of [-1, 1]) k.box('smooth', c, 0.035, 0.27, 0.035, v + s * 0.11, 0, t * 0.11); } k.box('smooth', c, 0.5, 0.04, 0.5, 0, 0.45, 0); k.box('smooth', c, 0.08, 0.45, 0.08, 0, 0, 0); } }); } }
   }
-  /** Mỗi khung hình dựng tối đa một ô để không khựng. */
+  /** Bó vỉa đá dọc lòng đường, che mép răng cưa của ảnh nền; hở ở ngã ba. */
+  private boVia() {
+    if (!this.vung.pho) return; const P: number[] = [], N: number[] = [], K = new Map<string, Kit>();
+    for (const d of this.vung.duong) { if (d.k || d.w < 5) continue; for (let i = 0; i + 1 < d.p.length; i++) { const [ax, az] = d.p[i], [bx, bz] = d.p[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, n = Math.max(1, Math.round(L / 2)); for (const s of [-1, 1]) { const nx = uz * s, nz = -ux * s; for (let e = 0; e < n; e++) {
+      const t0 = (e * L) / n - 0.04, t1 = ((e + 1) * L) / n + 0.04, tm = (t0 + t1) / 2, q = d.w / 2 - 0.12, mx = ax + ux * tm, mz = az + uz * tm; if (this.vung.tren(mx + nx * (d.w / 2 + 1.2), mz + nz * (d.w / 2 + 1.2)) === 1 || this.vung.uot(mx, mz) > 0.02 || Math.hypot(mx, mz) < this.vung.r0) continue;
+      const V = (t: number, o: number, y: number) => { const x = ax + ux * t + nx * o, z = az + uz * t + nz * o; return [x, this.height(x, z) + y, z]; }, a = V(t0, q, -0.06), b = V(t1, q, -0.06), c = V(t1, q + 0.03, 0.12), f = V(t0, q + 0.03, 0.12), g = V(t1, q + 0.34, 0.12), h = V(t0, q + 0.34, 0.12), g2 = V(t1, q + 0.34, -0.06), h2 = V(t0, q + 0.34, -0.06); P.length = N.length = 0;
+      for (const [w, v] of [[[a, b, c, f], [-nx, 0, -nz]], [[f, c, g, h], [0, 1, 0]], [[h, g, g2, h2], [nx, 0, nz]]] as [number[][], number[]][]) { const [p, q2, r2] = w, e1 = [q2[0] - p[0], q2[1] - p[1], q2[2] - p[2]], e2 = [r2[0] - p[0], r2[1] - p[1], r2[2] - p[2]], thuan = (e1[1] * e2[2] - e1[2] * e2[1]) * v[0] + (e1[2] * e2[0] - e1[0] * e2[2]) * v[1] + (e1[0] * e2[1] - e1[1] * e2[0]) * v[2] > 0; for (const k of thuan ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { P.push(...w[k]); N.push(...v); } }
+      const id = `${Math.floor(mx / O)}|${Math.floor(mz / O)}`; let k = K.get(id); if (!k) K.set(id, (k = this.con('via' + id))); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); k.add('smooth', e % 2 ? 0xb0ada5 : 0xa29f97, G); } } } }
+    for (const k of K.values()) this.them(buckets(k.buckets));
+  }
+  /** Ưu tiên ô gần nhất; `het` dựng hết ngay lúc vào cảnh. */
   update(x: number, z: number, het = false) {
-    let gan: OChi | null = null, bd = this.ban; for (const c of this.o) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - OC / 2; if (c.g) { if (d > this.ban + 24) { this.group.remove(c.g); c.g.traverse((m) => m instanceof THREE.Mesh && m.geometry.dispose()); c.g = null; } } else if (d < bd) { if (het) this.dung(c); else { bd = d; gan = c; } } } if (gan) this.dung(gan);
+    let gan: OChi | null = null, bd = this.ban; for (const c of this.o) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - OC / 2; if (c.g) { if (d > this.ban + 24) { this.group.remove(c.g); c.g.traverse((m) => m instanceof THREE.Mesh && m.geometry.dispose()); c.g = null; } } else if (d < bd && c.l.length) { if (het) this.dung(c, Infinity); else { bd = d; gan = c; } } }
+    if (this.dang && gan && gan !== this.dang.c && Math.max(Math.abs(this.dang.c.x - x), Math.abs(this.dang.c.z - z)) - OC / 2 < this.ban) gan = this.dang.c; if (gan) this.dung(gan, 3);
   }
   dispose() { this.own.forEach((o) => o.dispose()); for (const c of this.o) c.g?.traverse((m) => m instanceof THREE.Mesh && m.geometry.dispose()); }
 }

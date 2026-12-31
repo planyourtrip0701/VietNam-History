@@ -56,6 +56,7 @@ src/
            den-dinh.ts, thap-cham.ts, nha-tho.ts, phap.ts, do-thi.ts, do-thi-nam.ts, lang-pho.ts, bien-dao.ts,
            nui-rung.ts, rung-dong.ts, song-ho.ts, chien-tranh.ts, tuong-niem.ts (từng địa điểm theo nhóm)
            landmarks.ts (công trình riêng) · khi-tai.ts (xe tăng, pháo, máy bay) · presets.ts (người, cây, tiện ích)
+           mat-tien.ts (mặt tiền nhà phố) · osm.ts, vung.ts (nhà, đường theo bản đồ thật)
            detail.ts (gờ chỉ, chạm khắc, đồ vật) · dress.ts (bày đồ vật theo loại địa điểm)
   world/   biến Kit thành cảnh three.js: realize, plants, env, character, player, path, site
            figures.ts (tạc tượng đá, đồng từ cơ thể người và thú)
@@ -164,7 +165,10 @@ Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
 
 349 nơi đi tiếp được ra vành ngoài, bán kính 436 m thay cho khoảng 130 m trước đây (`src/kit/vung.ts`, `src/world/pho.ts`): 114.670 nhà và 25.549 đoạn đường đặt đúng vị trí, đúng hình chân nhà theo bản đồ. Mặt tiền, màu sơn và phần lớn số tầng là ước lượng vì dữ liệu nguồn không có. Khối nhà dài được tách thành các nhà ống 4–5,5 m. 22 nơi không có vành ngoài (hang động, đảo xa, nơi thiếu dữ liệu).
 
-- Chi tiết mặt phố (cột điện, dây, biển hiệu, xe dựng, chậu cây) chỉ dựng quanh nhân vật theo ô 44 m.
+- **Mặt tiền** (`src/kit/mat-tien.ts`): năm kiểu nhà (hiện đại, tân cổ điển, nhà cũ có lồng sắt, phố cũ cửa chớp, hộp đơn giản) dựng khối thật: tường dày có hốc cửa, ban công, lan can, cục nóng, mái hiên, cửa cuốn, hàng bày trước tiệm. Mỗi nhà một tổ hợp theo hạt giống, không phải mặt tiền thật của căn nhà ở vị trí đó.
+- **Bên trong tiệm** là căn phòng ảo vẽ bằng shader (interior mapping, `vatPhong` trong `src/world/facade.ts`): nhìn được chiều sâu, kệ hàng, bàn, rèm nhưng không bước vào được.
+- **Biển hiệu** dùng chung một ảnh 2048 px, tên đặt theo mặt hàng chung ("PHỞ BÒ", "TẠP HÓA"), không phải cửa hàng có thật.
+- Các phần trên chỉ dựng quanh nhân vật (66 m ở mức Cao, 44 m ở mức Vừa, 22 m ở mức Thấp) theo ô 44 m, chia từng gian qua nhiều khung hình; xe dựng vẽ bằng instancing.
 - Xe máy, ô tô chạy bên phải trên đường thật và nhường nhân vật.
 - Bóng đổ xa ±250 m là một bản đồ bóng thứ hai, chỉ vẽ lại khi đi được 55 m hoặc đổi buổi. Mặt nước phản chiếu cảnh thật bằng một lượt vẽ gương (`src/world/xa.ts`).
 - Ban đêm cửa sổ và đèn đường sáng; ánh nắng có luồng qua không khí (`KhongKhiPass`, `src/world/post.ts`).
