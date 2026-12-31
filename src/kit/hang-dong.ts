@@ -48,17 +48,19 @@ export function phongNha(k: Kit, s: S) {
 }
 /** Sơn Đoòng: cửa nhỏ, dốc xuống lòng hang khổng lồ, Bàn tay chó, hai hố sụt có rừng, Bức tường Việt Nam. */
 export function sonDoong(k: Kit, s: S) {
-  k.biome = 'forest'; k.mist = 0.5; k.heights.push((x, z, h) => h + 24 * smooth(78, 108, z)); k.start = { x: 56, z: 128, r: 185 };
+  k.biome = 'forest'; k.mist = 0.5; k.nhuom = 0xa39c92; k.heights.push((x, z, h) => h + 24 * smooth(78, 108, z)); k.start = { x: 56, z: 128, r: 185 };
   const lo = [{ x: -8, z: -8, r: 25 }, { x: 6, z: -78, r: 21 }], n = khoet(k, [{ p: [[56, 112, 5, 6, 24], [50, 92, 9, 12, 17], [34, 66, 20, 36, 6], [12, 34, 36, 76, 0.4], [-8, -6, 43, 92, 0.4], [-8, -46, 36, 78, 2], [6, -80, 35, 80, 0.4], [16, -112, 26, 64, 0], [12, -138, 8, 30, 0]], mo: [true, false] }], { g: 20, lo, mau: 0xb8a588, nui: 0xa8a494, cao: 1, cay: 420, go: 1, xa: 110 });
-  n.loi([[56, 114], [50, 92], [34, 66], [20, 40], [6, 18], [-8, -6], [-12, -44], [2, -78], [12, -108]], 2.6, { lan: null }); k.path([[56, 136], [56, 122], [56, 112]], 3, 'dirt');
+  for (const l of lo) k.disc(l.x, l.z, l.r + 3, 'grass'); // rừng trong hố sụt: cây gỗ, dương xỉ, cỏ và rêu phủ nền
+  n.loi([[56, 114], [50, 92], [34, 66], [20, 40], [6, 18], [-8, -6], [-12, -44], [2, -78], [12, -108]], 2.6, { lan: null, mat: 'dirt' /* hang giữ nguyên trạng, chỉ có lối mòn */ }); k.path([[56, 136], [56, 122], [56, 112]], 3, 'dirt');
   // Bàn tay chó: măng đá cao khoảng 70 m.
   n.mang(30, 30, 62, 7.5, { tang: true, c: 0xc8b490 }); n.mang(22, 37, 18, 4, { tang: true }); n.mang(35, 40, 24, 4.6, { tang: true });
   n.rai(110, { len: [4, 24], r: [0.8, 3], gan: 14, mang: 0.4 }); n.thac(-49, -20, 90, 34, 40, { day: 6 }); n.thac(-42, -56, 90, 26, 34, { day: 5 }); n.thac(39, -92, -90, 30, 38, { day: 6 }); n.ruong(-22, 44, 200, 8, 5, { nuoc: 0x6fa89a, cao: 0.4 });
   // Bức tường Việt Nam chắn cuối hang.
   n.thac(14, -128, 0, 44, 54, { day: 7, c: 0xd0bc94 });
-  for (const l of lo) { for (let i = 0; i < 46; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / 46) * (l.r + 5), x = l.x + Math.sin(a) * r, z = l.z + Math.cos(a) * r; if (Math.abs(x - l.x + (z - l.z) * 0.16) < 2.8 && i % 3) continue; const big = i % 3 === 0; n.cay(big ? (i % 2 ? 'round' : 'palm') : i % 5 === 1 ? 'banana' : 'bush', x, z, big ? 1.6 + (i % 5) * 0.3 : 1.3 + (i % 4) * 0.3); } for (let i = 0; i < 16; i++) { const a = i * 1.7; N.boulder(k, l.x + Math.sin(a) * (l.r - 3), l.z + Math.cos(a) * (l.r - 3), 1.4 + (i % 4) * 0.8, { color: 0xa8a48c }); } }
+  for (const l of lo) { for (let i = 0; i < 46; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / 46) * (l.r + 5), x = l.x + Math.sin(a) * r, z = l.z + Math.cos(a) * r; if (Math.abs(x - l.x + (z - l.z) * 0.16) < 2.8 && i % 3) continue; const big = i % 3 === 0; n.cay(big ? 'round' : 'bush', x, z, big ? 1.5 + (i % 5) * 0.32 : 0.9 + (i % 4) * 0.3); } for (let i = 0; i < 16; i++) { const a = i * 1.7; N.boulder(k, l.x + Math.sin(a) * (l.r - 3), l.z + Math.cos(a) * (l.r - 3), 1.4 + (i % 4) * 0.8, { color: 0xa8a48c }); } }
+  for (const l of lo) k.lamp(l.x, 88, l.z, 0xcfe2ff, 130); // trời hắt xuống qua giếng
   for (let i = 0; i < 9; i++) k.on(-24 + (i % 3) * 5, 22 + Math.floor(i / 3) * 5, 60, () => { k.slab('smooth', [0xe07a30, 0x3a8ab0, 0xd8b030][i % 3], [[-1.3, 0], [1.3, 0], [0, 1.6]], 2.8); k.solid(2.4, 2.8, 1.4); });
-  den(n, [[26, 58, TRANG, 40], [14, 36, VANG, 60], [-28, 30, VANG, 40], [-30, -34, TRANG, 50], [20, -52, VANG, 40], [30, -104, VANG, 60], [0, -112, TRANG, 60]]); P.trees(k, [['round', 160], ['bush', 90], ['palm', 24], ['banana', 20]], 100, 142); P.people(k, 'trung', [[-16, 14], [-18, 30], [8, -70], [10, -104]]);
+  for (const [x, z, p, y] of [[26, 58, 17, 16], [14, 36, 20, 20], [-24, 34, 14, 14], [-30, -34, 14, 18], [20, -52, 14, 18], [28, -100, 18, 20], [0, -108, 18, 20]]) n.den(x, z, 0xffe2bd, p, y); /* đèn pha của đoàn đặt cao, rọi vách */ P.trees(k, [['round', 160], ['bush', 90], ['palm', 24], ['banana', 20]], 100, 142); P.people(k, 'trung', [[-16, 14], [-18, 30], [8, -70], [10, -104]]);
   diem(k, s, [[-15.5, 19], [-8, -10], [3, -75], [11.8, -114]]); k.spot(21, 26, 'Bàn tay chó', 'Măng đá cao khoảng 70 m, thuộc hàng cao nhất từng được biết, đứng canh đoạn đầu hang.'); k.spot(56, 110, 'Cửa hang', 'Cửa hang nhỏ, đoàn thám hiểm thật phải đu dây khoảng 80 m. Mô hình thay bằng dốc đi bộ.');
 }
 /** Động Thiên Đường: leo dốc tới cửa nhỏ, cầu thang gỗ xuống lòng động rộng, đường gỗ chạy giữa rừng nhũ. */

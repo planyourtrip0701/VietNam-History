@@ -2,7 +2,7 @@
 
 Sinh bởi `scripts/check_assets.ts`. Đừng sửa tay. Dấu vết từng tệp ở `docs/asset-manifest.json`.
 
-1023 tệp, 168,4 MB. Không dùng ảnh hay dữ liệu Google Maps vì điều khoản không cho phép. Ảnh chụp thật dùng để đối chiếu khi dựng cảnh không nằm trong kho mã.
+1024 tệp, 168,4 MB. Không dùng ảnh hay dữ liệu Google Maps vì điều khoản không cho phép. Ảnh chụp thật dùng để đối chiếu khi dựng cảnh không nằm trong kho mã.
 
 | Nhóm | Số tệp | MB | Nguồn | Giấy phép | Thay đổi | Dựng bằng |
 | --- | ---: | ---: | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ Sinh bởi `scripts/check_assets.ts`. Đừng sửa tay. Dấu vết từng tệ
 | Người | 18 | 9,9 | MakeHuman; chuyển động từ mocap.cs.cmu.edu (NSF EIA-0196217) | CC0; CMU cho dùng tự do | giảm lưới, ghép trang phục, chuyển xương | `scripts/build_people.py` |
 | Ảnh cành lá vẽ bằng mã | 1 | 0,7 | Dự án | của dự án | không | `scripts/build_la.py` |
 | Ảnh vật liệu, cây | 49 | 35,6 | Poly Haven | CC0 | đổi cỡ, nén | `scripts/build_textures.py` |
-| Bầu trời | 5 | 0,6 | Poly Haven | CC0 | chuyển HDR sang JPEG | `scripts/build_sky.py` |
+| Bầu trời | 6 | 0,6 | Poly Haven | CC0 | chuyển HDR sang JPEG | `scripts/build_sky.py` |
 | Ảnh vệ tinh | 35 | 20,0 | Sentinel-2 cloudless, EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) | CC BY 4.0 | cắt, thu nhỏ | `scripts/build_sat.py` |
 | Mặt bằng quanh di tích | 35 | 1,3 | © OpenStreetMap contributors | ODbL (dữ liệu phái sinh cùng giấy phép) | lọc, đơn giản hoá | `scripts/build_osm.ts` |
 | Vành ngoài | 35 | 4,3 | Overture Maps 2026-12-16.0 (OpenStreetMap, Microsoft, Google Open Buildings, TomTom) | ODbL (dữ liệu phái sinh cùng giấy phép) | lọc, đơn giản hoá | `scripts/build_vung.py` |

@@ -12,7 +12,7 @@ import type { TimeOfDay } from '../world/env.ts';
 import { MUA } from '../world/thoi-tiet.ts';
 import { button, dialog, el, ico, iconButton, toast } from './dom.ts';
 
-export const TIMES: [TimeOfDay, string][] = [['dawn', 'Bình minh'], ['morning', 'Buổi sáng'], ['day', 'Buổi trưa'], ['dusk', 'Hoàng hôn'], ['night', 'Ban đêm']];
+export const TIMES: [TimeOfDay, string][] = [['dawn', 'Bình minh'], ['morning', 'Buổi sáng'], ['day', 'Buổi trưa'], ['chieu', 'Nắng chiều'], ['dusk', 'Hoàng hôn'], ['night', 'Ban đêm']];
 const GRAPHICS = [['auto', 'Tự động'], ['low', 'Nhẹ'], ['medium', 'Vừa'], ['high', 'Đẹp'], ['ultra', 'Siêu nét 4K']] as const;
 const narrow = () => innerWidth <= 760;
 
@@ -54,7 +54,7 @@ export class Hud {
     this.eye = iconButton('eye', 'Nhìn bằng mắt nhân vật (V)', () => w.eye(), 'eye'); press(this.eye, false);
     const sound = iconButton('music', 'Nhạc và tiếng động', (b) => { save.sound = !save.sound; persist(); app.music.toggle(save.sound); press(b, save.sound); }); press(sound, save.sound && app.music.on);
     const voice = iconButton('speak', 'Tự đọc thuyết minh khi tới điểm dừng', (b) => { save.narrate = !save.narrate; persist(); press(b, save.narrate); if (save.narrate) app.narrateHere(); else app.narrator.stop(); }, 'voice'); press(voice, save.narrate);
-    const time = iconButton('sun', 'Giờ và thời tiết', (b) => this.menu(b, [...TIMES.map(([k, n]): MenuItem => [n, app.time === k, () => void app.setTime(k)]), ...(w.kit.cave ? [] : [[MUA.on ? 'Tạnh mưa' : 'Trời mưa', MUA.on, () => void app.setRain(!MUA.on)] as MenuItem])]));
+    const time = iconButton('sun', 'Giờ và thời tiết', (b) => this.menu(b, [['Hợp với nơi này', !app.tuChon, () => void app.chonGio(null)] as MenuItem, ...TIMES.map(([k, n]): MenuItem => [n, app.tuChon && app.time === k, () => void app.chonGio(k)]), ...(w.kit.cave ? [] : [[MUA.on ? 'Tạnh mưa' : 'Trời mưa', MUA.on, () => void app.setRain(!MUA.on)] as MenuItem])]));
     const more = iconButton('gear', 'Cài đặt', (b) => this.menu(b, [...GRAPHICS.map(([k, n]): MenuItem => [`Hình ảnh: ${n}`, save.quality === k, () => app.setQuality(k)])]));
     const out = [this.auto, voice, this.pin, this.eye];
     if (app.history) out.push(iconButton('history', 'Dòng thời gian lịch sử (H)', () => app.openTimeline(), 'time'));

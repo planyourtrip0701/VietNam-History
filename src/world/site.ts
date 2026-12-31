@@ -5,7 +5,7 @@ import type { Kit, Room, Spot } from '../kit/kit.ts';
 import { rng } from '../core/random.ts';
 import { Character, laViecNgoi, outfitById, type Act } from './character.ts';
 import { MAU_GHE, banNhua } from './do-cam.ts';
-import { Sky, loadSky, preset, skyTex, sunDir, type TimeOfDay } from './env.ts';
+import { Sky, loadSky, preset, skyTex, sunDir, GIENG, type TimeOfDay } from './env.ts';
 import { scanField, scanMesh, scanTrees, type ScanData } from './scan.ts';
 import type { ScanRef } from '../kit/kit.ts';
 import { Animals } from './animals.ts';
@@ -78,7 +78,9 @@ export class SiteWorld {
   /** Các lượt vẽ phụ trước khung chính: bóng tầm xa và ảnh soi mặt nước. */
   truocVe(r: THREE.WebGLRenderer) { const b = this.body; this.bongXa?.update(r, this.scene, this.sun, this.time, b.x, b.y, b.z); if (this.soi) this.soi.update(r, this.scene, this.camera, this.q === 'ultra' ? 0.4 : 0.5, this.built.water!.uniforms); }
   /** Bản đồ bóng và nắng cho lớp tia nắng trong không khí. */
-  get nang() { return this.bongXa && { den: this.bongXa.den, sun: this.sun, time: this.time, suong: this.kit.mist, tam: this.body }; }
+  get nang() { return this.bongXa && { den: this.bongXa.den, sun: this.sun, time: this.time, suong: this.kit.mist, tam: this.body, gieng: this.gieng }; }
+  /** Hang có giếng trời: nắng luôn bật, bản đồ bóng lo việc che, nên đứng trong tối vẫn thấy cột nắng ở hố sụt. */
+  private get gieng() { return !!this.kit.hang?.lo.length; }
   /** Người qua lại: đi dạo giữa các điểm thoáng, tránh vật cản và nhường người chơi; ở xa cập nhật thưa hơn. */
   private people(dt: number) {
     const b = this.body, cam = this.camera.position; FM.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse); FR.setFromProjectionMatrix(FM); this.frame++;
@@ -115,14 +117,14 @@ export class SiteWorld {
     if (this.mua) { this.mua.mesh.visible = on && !this.room && this.dark < 0.35; this.mua.update(this.t, this.time === 'night' ? 0.35 : 1); } if (this.built.water) this.built.water.uniforms.mua.value = on ? 1 : 0;
   }
   async setTime(p: TimeOfDay, renderer: THREE.WebGLRenderer) {
-    await loadSky(p).catch(() => undefined);
+    await loadSky(p).catch(() => undefined); GIENG.on = this.gieng;
     this.time = p; const q = preset(p), cave = !!this.kit.cave; this.sky.set(p); this.sun.color.set(q.sunC); this.sun.intensity = cave ? 0 : q.sunI; this.hemi.color.set(cave ? 0xffe2ba : q.hemiS); this.hemi.groundColor.set(cave ? 0x53443a : q.hemiG); this.hemi.intensity = cave ? 1.15 : q.hemi;
     renderer.toneMappingExposure = cave ? 1.3 : q.exp; const mist = this.kit.mist + (MUA.on ? 1.1 : 0); this.scene.fog = cave ? new THREE.Fog(0x1a1410, 15, this.kit.cave!.r * this.kit.cave!.long * 2.8) : new THREE.Fog(q.fog, 120 * this.kx / (1 + mist * 2), 1500 * this.kx ** 1.2 / (1 + mist * 1.6)); this.bongXa?.doi(); this.scene.background = cave ? new THREE.Color(0x120e0b) : null;
     this.env = envMap(p, renderer); this.scene.environment = this.env.texture; this.scene.environmentIntensity = cave ? 0.12 : q.env;
-    const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); if (cave) u.skyC.value.g = -1; u.sky.value = skyTex(p); { const d = sunDir(p); u.az.value = Math.atan2(d.x, d.z); } u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } if (this.built.falls) this.built.falls.uniforms.light.value = night ? 0.09 : cave ? 0.5 : p === 'day' ? 0.95 : 0.7;
-    if (this.built.clouds) { const u = this.built.clouds.uniforms; u.light.value = night ? 0.12 : p === 'day' || p === 'morning' ? 0.95 : 0.8; u.sun.value.set(q.sunC); }
+    const w = this.built.water, night = p === 'night'; if (w) { const u = w.uniforms; u.skyC.value.set(cave ? 0x2a2620 : q.mid); if (cave) u.skyC.value.g = -1; u.sky.value = skyTex(p); { const d = sunDir(p); u.az.value = Math.atan2(d.x, d.z); } u.sun.value.copy(sunDir(p)); u.sunC.value.set(q.sunC).multiplyScalar(cave ? 0 : night ? 0.5 : 1); u.light.value = cave ? 0.35 : night ? 0.16 : p === 'day' ? 1 : 0.78; } for (const f of this.built.falls ?? []) { f.uniforms.light.value = night ? 0.09 : cave ? 0.5 : p === 'day' ? 0.95 : p === 'morning' || p === 'chieu' ? 0.88 : 0.62; f.uniforms.nang.value.set(MUA.on || cave ? 0xe6ecf0 : q.sunC); }
+    if (this.built.clouds) { const u = this.built.clouds.uniforms; u.light.value = night ? 0.12 : p === 'day' || p === 'morning' || p === 'chieu' ? 0.95 : 0.8; u.sun.value.set(q.sunC); }
     REU.value = this.kit.reu; DEM.value = night ? 0.8 : p === 'dusk' ? 0.35 : p === 'dawn' ? 0.15 : 0; this.pho?.toi(night ? 1 : p === 'dusk' ? 0.55 : 0);
-    material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' || p === 'morning' ? 0.55 : 1.8;
+    material('glow').emissiveIntensity = night ? 3.4 : cave ? 3 : p === 'day' || p === 'morning' || p === 'chieu' ? 0.55 : 1.8;
     this.pts.forEach((l) => { l.intensity = 0; }); this.renderer = renderer; this.dark = -1; this.phong = TRONG.value = 0; if (this.kit.hang) this.sau(9);
   }
   private renderer: THREE.WebGLRenderer | null = null; /** Độ sâu trong hang, 0 ngoài trời đến 1 trong lòng núi. */ private dark = -1;
@@ -139,8 +141,8 @@ export class SiteWorld {
   /** Chuyển dần ánh sáng, sương và phơi sáng khi đi từ ngoài trời vào lòng hang. */
   private sau(dt: number) {
     const q = preset(this.time), want = this.kit.hang!.toi(this.body.x, this.body.z); if (Math.abs(want - this.dark) < 0.002) return; const t = this.dark < 0 ? want : this.dark + (want - this.dark) * Math.min(1, dt * 1.8); this.dark = t; const mix = (a: number, b: number) => a + (b - a) * t, c = SAU;
-    this.sun.intensity = q.sunI * (1 - t); this.hemi.color.set(q.hemiS).lerp(c.set(0xffe2ba), t); this.hemi.groundColor.set(q.hemiG).lerp(c.set(0x53443a), t); this.hemi.intensity = mix(q.hemi, 1); this.scene.environmentIntensity = mix(q.env, 0.1); if (this.renderer) this.renderer.toneMappingExposure = mix(q.exp, 1.4);
-    const f = this.scene.fog as THREE.Fog, m = this.kit.mist + (MUA.on ? 1.1 : 0); f.color.set(q.fog).lerp(c.set(0x17120f), t); f.near = mix(120 * this.kx / (1 + m * 2), 24); f.far = mix(1500 * this.kx ** 1.2 / (1 + m * 1.6), 260); material('glow').emissiveIntensity = mix(this.time === 'night' ? 3.4 : this.time === 'day' ? 0.55 : 1.8, 2.8);
+    const g = this.gieng; this.sun.intensity = q.sunI * (g ? 1 : 1 - t); this.hemi.color.set(q.hemiS).lerp(c.set(0xffe2ba), t); this.hemi.groundColor.set(q.hemiG).lerp(c.set(0x53443a), t); this.hemi.intensity = mix(q.hemi, g ? 0.62 : 1); this.scene.environmentIntensity = mix(q.env, 0.1); if (this.renderer) this.renderer.toneMappingExposure = mix(q.exp, 1.4);
+    const f = this.scene.fog as THREE.Fog, m = this.kit.mist + (MUA.on ? 1.1 : 0); f.color.set(q.fog).lerp(c.set(g ? 0x23282a : 0x17120f), t); f.near = mix(120 * this.kx / (1 + m * 2), 24); f.far = mix(1500 * this.kx ** 1.2 / (1 + m * 1.6), 260); material('glow').emissiveIntensity = mix(this.time === 'night' ? 3.4 : this.time === 'day' ? 0.55 : 1.8, 2.8);
     const w = this.built.water; if (w) { const u = w.uniforms, night = this.time === 'night'; u.skyC.value.set(q.mid).lerp(c.set(0x2a2620), t); if (t > 0.6) u.skyC.value.g = -1; u.sunC.value.set(q.sunC).multiplyScalar((1 - t) * (night ? 0.5 : 1)); u.light.value = mix(night ? 0.16 : this.time === 'day' ? 1 : 0.78, 0.35); }
   }
   private marker(s: Spot) {

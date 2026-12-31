@@ -28,7 +28,7 @@ const geos = new Map<string, PlantGeo>(); const geo = (key: string) => { let g =
 /** Dáng của từng cây trong môi trường của cảnh: cố định theo số ngẫu nhiên của cây, cây trong khuôn viên theo dáng cây được chăm. */
 const khoa = (kit: Kit, p: PlantI): string => {
   if (p.kind !== 'round' && p.kind !== 'bush') return p.kind; const u = (p.tint * 97.31) % 1, h = Math.floor(((p.tint * 41.7) % 1) * 2), c = CANH[kit.moiTruong], trong = kit.xen > 0 && c !== CANH['do-thi'] && Math.hypot(p.x, p.z) < kit.xen;
-  if (p.kind === 'bush') return `bush:${chonDang(trong ? CANH['khuon-vien'].bui : c.bui, u)}:0`;
+  if (p.kind === 'bush') { let b = chonDang(trong ? CANH['khuon-vien'].bui : c.bui, u); if (b === 'quyet' && p.s > 1.25) b = 'vom'; /* dương xỉ không cao quá đầu người */ return `bush:${b}:0`; }
   const d = p.dang ?? chonDang(trong ? CANH['khuon-vien'].dang : c.dang, u); return d === 'cothu' ? 'round:cothu' : `round:${d}:${h}:${c.reu}`;
 };
 
@@ -53,6 +53,8 @@ export class PlantField {
   group = new THREE.Group(); private gs: Group[] = []; private f = new THREE.Frustum(); private pm = new THREE.Matrix4(); private s = new THREE.Sphere(); private last = new THREE.Matrix4(); private fresh = true;
   constructor(kit: Kit, density: number, height: HeightFn, bd: Backdrop | null) {
     const by = new Map<string, PlantI[]>(), mt = CANH[kit.moiTruong], all = density < 1 ? kit.plants.filter((p, i) => !THIN.has(p.kind) || i % 10 < density * 10) : [...kit.plants]; if (kit.vung) all.push(...kit.vung.cay(height, density)); if (kit.backdrop && !kit.cave) all.push(...this.forest(kit, density, height, bd));
+    // Bụi lớn bám vách núi ở gần thật ra là cây gỗ nhỏ: dựng bằng cây có thân cành thu nhỏ, không phóng to lá của bụi thấp.
+    for (const [i, p] of all.entries()) if (p.kind === 'bush' && p.s > 1.5 && p.s < 3 && Math.hypot(p.x, p.z) < 260 && (p.tint * 61.7) % 1 < 0.62) all[i] = { ...p, kind: 'round', dang: 'nui', s: p.s * 0.3, y: p.y - p.s * 0.35 };
     for (const p of all) { const k = khoa(kit, p), l = by.get(k); if (l) l.push(p); else by.set(k, [p]); }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
     for (const [key, list] of by) {

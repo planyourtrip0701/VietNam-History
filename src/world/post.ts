@@ -57,7 +57,7 @@ void main(){vec3 e=texture2D(tC,u).rgb,b=texture2D(tC,u-vec2(0.,px.y)).rgb,d=tex
 }
 
 /** Nguồn sáng cho lớp không khí: đèn mang bản đồ bóng tầm xa và mặt trời. */
-export interface Nang { den: THREE.DirectionalLight; sun: THREE.DirectionalLight; time: string; suong: number; tam: { x: number; y: number; z: number } }
+export interface Nang { den: THREE.DirectionalLight; sun: THREE.DirectionalLight; time: string; suong: number; tam: { x: number; y: number; z: number }; /** Hang có giếng trời: cột nắng hiện rõ trong hơi ẩm trên nền tối. */ gieng?: boolean }
 /**
  * Tia nắng và hơi ẩm trong không khí: đi dọc tia nhìn ở nửa độ phân giải, mỗi bước hỏi bản đồ bóng tầm xa xem chỗ đó có nắng không,
  * nên nắng xuyên tán cây, khe nhà thành vệt thật chứ không phải hiệu ứng dán trên màn hình.
@@ -78,7 +78,7 @@ void main(){vec4 c=texture2D(tC,u);float z=lz(u);vec2 g=u/ha-.5,f=fract(g),o=(fl
   override setSize(w: number, h: number) { const x = Math.max(2, Math.ceil(w / 2)), y = Math.max(2, Math.ceil(h / 2)); this.a.setSize(x, y); this.b.setSize(x, y); this.tron.uniforms.ha.value.set(1 / x, 1 / y); }
   override render(r: THREE.WebGLRenderer, write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget) {
     const n = this.lay(), map = n?.den.shadow.map?.depthTexture; if (!n || !map) { this.needsSwap = false; return; } this.needsSwap = true; const e = this.cam.projectionMatrix.elements, T = this.tia.uniforms; for (const m of [this.tia, this.tron]) { m.uniforms.tD.value = this.truoc.sau; m.uniforms.nf.value.set(this.cam.near, this.cam.far); m.uniforms.pj.value.set(1 / e[0], 1 / e[5], e[8] / e[0], e[9] / e[5]); }
-    T.tS.value = map; T.mS.value.copy(n.den.shadow.matrix); T.mC.value.copy(this.cam.matrixWorld); T.cam.value.setFromMatrixPosition(this.cam.matrixWorld); T.huong.value.copy(n.sun.position).sub(n.sun.target.position).normalize(); T.mau.value.copy(n.sun.color); T.day.value = n.tam.y; T.k.value = Math.min(3, n.sun.intensity) * (n.time === 'day' ? 0.00042 : n.time === 'night' ? 0.0005 : 0.0014) * (1 + n.suong * 1.5);
+    T.tS.value = map; T.mS.value.copy(n.den.shadow.matrix); T.mC.value.copy(this.cam.matrixWorld); T.cam.value.setFromMatrixPosition(this.cam.matrixWorld); T.huong.value.copy(n.sun.position).sub(n.sun.target.position).normalize(); T.mau.value.copy(n.sun.color); T.day.value = n.gieng ? 1e4 : n.tam.y; T.k.value = Math.min(3, n.sun.intensity) * (n.time === 'day' ? 0.00042 : n.time === 'night' ? 0.0005 : n.time === 'morning' ? 0.00075 : 0.001) * (n.gieng ? 13 : 1 + n.suong * 1.5);
     const go = (m: THREE.ShaderMaterial, t: THREE.WebGLRenderTarget | null) => { this.fs.material = m; r.setRenderTarget(t); this.fs.render(r); }, ac = r.autoClear; r.autoClear = false; go(this.tia, this.a); this.mo.uniforms.tA.value = this.a.texture; this.mo.uniforms.dir.value.set(1 / this.a.width, 0); go(this.mo, this.b); this.mo.uniforms.tA.value = this.b.texture; this.mo.uniforms.dir.value.set(0, 1 / this.a.height); go(this.mo, this.a);
     this.tron.uniforms.tC.value = read.texture; this.tron.uniforms.tA.value = this.a.texture; go(this.tron, this.renderToScreen ? null : write); r.autoClear = ac;
   }

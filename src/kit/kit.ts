@@ -33,7 +33,7 @@ export interface PlantI { kind: Plant; x: number; y: number; z: number; s: numbe
 /** Bản quét thật đặt trong cảnh; w, d là kích thước chiếm chỗ (m) để cây và nhà không mọc đè lên. */
 export interface ScanRef { id: string; x: number; y: number; z: number; r: number; s: number; w: number; d: number; solid: boolean }
 export interface Npc { x: number; y: number; z: number; r: number; outfit: string; act: 'idle' | 'wave' | 'sit'; auto?: 0 | 1 | 2 }
-export interface Fall { m: THREE.Matrix4; w: number; h: number }
+export interface Fall { m: THREE.Matrix4; w: number; h: number; tam?: (u: number, t: number) => V3 }
 /** Tượng người hoặc linh thú, tạc từ mẫu cơ thể thật; `realize.ts` nướng dáng rồi phủ đá, đồng, gỗ sơn. */
 export interface Figure { m: THREE.Matrix4; kind: 'person' | 'animal'; id: string; pose: string; mat: Mat; color: number; h: number; /** Đặt trong `fine`: chỉ vẽ khi lại gần. */ near?: boolean }
 export interface Lamp { x: number; y: number; z: number; color: number; power: number; /** Chỉ thắp ban đêm. */ night?: boolean }
@@ -489,6 +489,8 @@ export class Kit {
   }
   flag(x: number, y: number, z: number, w = 2.4, kind: Flag['kind'] = 'vn') { this.flags.push({ m: this.m.clone().multiply(this.local(x, y, z)), w, kind }); }
   lamp(x: number, y: number, z: number, color = 0xffb054, power = 1, night = false) { const p = this.world(x, y, z); this.lamps.push({ x: p[0], y: p[1], z: p[2], color, power, night }); }
+  /** Tấm nước đổ theo đúng hình mép đá: `f(u, t)` cho toạ độ, u từ trái sang phải, t từ mép trên (0) xuống chân (1). */
+  fallTam(w: number, h: number, f: (u: number, t: number) => V3) { this.falls.push({ m: this.m.clone(), w, h, tam: f }); }
   fall(w: number, h: number, x = 0, y = 0, z = 0, ry = 0) { this.falls.push({ m: this.m.clone().multiply(this.local(x, y, z, { ry })), w, h }); }
   /** Cửa hai cánh lấp ô trống rộng `w`, cao `h`, tâm chân cửa ở (x, y, z), mở vào phía -z. */
   cua(kieu: Cua['kieu'], mau: number, w: number, h: number, x = 0, z = 0, y = 0) { const p = this.world(x, y, z); if (this.cuas.some((c) => Math.abs(c.x - p[0]) + Math.abs(c.y - p[1]) + Math.abs(c.z - p[2]) < 0.5)) return; this.cuas.push({ kieu, w, h, mau, m: this.m.clone().multiply(this.local(x, y, z)), x: p[0], y: p[1], z: p[2] }); }

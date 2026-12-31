@@ -24,6 +24,7 @@ import { renderPage } from '../ui/pages/index.ts';
 import { makePlayer } from '../ui/player.ts';
 import { openQuizDialog } from '../ui/quiz-card.ts';
 import { siteStory } from '../ui/story.ts';
+import { gioDep } from '../world/anh-sang.ts';
 import { openTimeline } from '../ui/timeline.ts';
 import { openWardrobe } from '../ui/wardrobe.ts';
 import { loadSky, type TimeOfDay } from '../world/env.ts';
@@ -50,7 +51,7 @@ export class App {
   readonly controls = new Controls(); readonly music = new Music(); readonly narrator = new Narrator();
   stage: Stage | null = null; map: VietnamMap | null = null; mapView: MapView | null = null;
   world: SiteWorld | null = null; site: Site | null = null; history: DiaSu | null = null;
-  time: TimeOfDay = 'day'; busy = false;
+  time: TimeOfDay = 'day'; /** Người chơi đã tự chọn giờ; chưa chọn thì mỗi nơi có giờ đẹp riêng. */ tuChon = false; busy = false;
   private readonly canvas = document.getElementById('gl') as HTMLCanvasElement;
   private readonly packs = new Packs(); private readonly hud = new Hud(this); readonly player = makePlayer(this); private readonly nav = makeNav(); private readonly page = el('main', 'page');
   private view: Route = { view: 'home' }; private chia: Moc[][] = []; private last = 0; private beat = 0; private stride = 0; private resumed = false; private checking = false;
@@ -170,7 +171,7 @@ export class App {
     // Tự dẫn tham quan đứng lại đủ lâu để đọc, hoặc tới khi lời thuyết minh dứt.
     w.stay = (q) => (this.narrator.active ? Infinity : Math.min(20, 6.5 + this.milestonesAt(q).reduce((a, [, b]) => a + 1.2 + b.length / 26, 0)));
     w.addGuide(w.hero.outfit.id === 'aodai' ? 'aodaido' : 'aodai'); if (pose) w.placeAt(pose.x, pose.y, pose.z, pose.yaw);
-    await loadSky(this.time); await w.setTime(this.time, stage.renderer); this.resize();
+    if (!this.tuChon) this.time = gioDep(kit, s.kind); await loadSky(this.time); await w.setTime(this.time, stage.renderer); this.resize();
     w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.setAuto(false); }; w.onCua = () => this.music.cua(); w.onGuide = () => this.prompt();
     this.music.setPlace(nenAm(kit, s.kind, this.time === 'night'), this.time); this.music.mua = MUA.on && !kit.cave ? 0.16 : 0;
     await step(80); await stage.renderer.compileAsync(w.scene, w.camera).catch(() => undefined); old?.dispose(); // huỷ sau khi biên dịch để dùng lại shader
@@ -209,6 +210,8 @@ export class App {
     const w = this.world!, b = w.body; b.spawn(r.tx, r.tz, r.y0 + 0.2);
     w.heading = w.openView(Math.hypot(r.x - b.x, r.z - b.z) > 0.4 ? Math.atan2(r.x - b.x, r.z - b.z) : Math.atan2(-r.s, -r.c)); w.yaw = w.heading + Math.PI; w.pitch = w.fp ? 0.02 : 0.16;
   }
+  /** Người chơi chọn giờ; null là trả về giờ hợp với từng nơi. */
+  async chonGio(t: TimeOfDay | null) { this.tuChon = t !== null; await this.setTime(t ?? (this.world ? gioDep(this.world.kit, this.site!.kind) : 'day')); }
   async setTime(t: TimeOfDay) { const w = this.world; this.time = t; if (!w) return; this.music.setPlace(nenAm(w.kit, this.site!.kind, t === 'night'), t); await loadSky(t).catch(() => undefined); await w.setTime(t, this.renderer); this.resize(); }
   async setRain(on: boolean) { MUA.on = on; const w = this.world; this.music.mua = on && !w?.kit.cave ? 0.16 : 0; this.music.setWater(this.music.water); if (w) await this.setTime(this.time); }
   setQuality(q: Save['quality']) { save.quality = q; persist(); const st = this.stage!; st.quality = q === 'auto' ? st.guess() : q; const p = this.pose(); if (p) void this.enter(p.site, p); }

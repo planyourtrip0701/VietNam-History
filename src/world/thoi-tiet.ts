@@ -50,6 +50,8 @@ S.fog_vertex = `#ifdef USE_FOG
 S.fog_pars_fragment = S.fog_pars_fragment.replace('varying float vFogDepth;', 'varying vec3 vFogV; varying float vFogY;');
 S.fog_fragment = `#ifdef USE_FOG
  { float fD = length( vFogV ), fF = smoothstep( fogNear, fogFar, fD ) * mix( 1., .66, smoothstep( 18., 260., vFogY ) );
+ // Phối cảnh không khí: ngoài 35 m vật đã nhạt màu rất nhẹ, nhờ vậy cảnh có lớp gần, giữa, xa thay vì trong veo tới chân trời.
+ fF = max( fF, 1. - exp( - 1.7 * max( 0., fD - 35. ) / fogFar ) );
  // Hơi ẩm đọng ở thung lũng, mặt ruộng: lớp mỏng sát đất nhìn từ xa.
  fF = max( fF, .3 * smoothstep( fogNear * .8, fogNear * 5., fD ) * smoothstep( 30., - 2., vFogY ) ); vec3 fC = fogColor;
  #if defined( STANDARD ) && NUM_DIR_LIGHTS > 0
