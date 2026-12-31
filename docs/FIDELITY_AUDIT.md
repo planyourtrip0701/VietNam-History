@@ -186,6 +186,14 @@ Trung bình 15 góc máy (năm nơi, ba khoảng cách), 1280×720.
 
 Mức Cao và Rất cao nặng hơn khoảng 15 đến 17% tam giác, chủ yếu do cành lá cong và cây trên vách đá. Mức Thấp không nặng thêm. Nặng nhất vẫn là cổng Văn Miếu: 6,68 triệu ở mức Cao.
 
+### Kiểm chứng đợt này
+
+- Vitest: 25 tệp, 839 bài đạt, chạy ở commit `431a857`. Sau đó chỉ sửa một nhãn nút trong `src/ui/hud.ts`, không bài Vitest nào kiểm phần đó.
+- E2E ở `86b5990`: máy tính 12 bước, iPhone 13 giả lập 12 bước, 13 trang, các tình huống mất WebGL và mất mạng đều đạt. Lượt đầu nhóm điện thoại hỏng vì một nút bị đổi tên; đã trả lại tên cũ trong ứng dụng, không sửa bài thử.
+- Mở lần lượt 371 cảnh ở mức Vừa trên `86b5990`: không lỗi JS, shader, WebGL. Trung bình 720 → 739 lệnh vẽ, 2,97 → 3,19 triệu tam giác. Tăng nhiều nhất: đền Bạch Mã (+1,34 triệu), mũi Cà Mau (+1,16 triệu).
+- Đổi qua lại Ngọ Môn và Văn Miếu tám lần ở mức Thấp: bộ nhớ đứng yên ở khoảng 235 và 307 MB.
+- Chưa đo: FPS và bộ nhớ trên card đồ hoạ thật, điện thoại thật.
+
 ## Lộ trình ưu tiên
 
 1. Tìm ảnh được phép dùng và số đo cho Hòa Lai, Po Rome, Nhạn, Đồng Dương, Cát Tiên.
