@@ -2,3 +2,5 @@ node_modules
 dist
 .cache
 __pycache__/
+public/data/loi/.phan
+e2e/ket-qua

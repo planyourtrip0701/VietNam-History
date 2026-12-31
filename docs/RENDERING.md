@@ -1,0 +1,73 @@
+# Hình ảnh, chuyển động và hiệu năng
+
+## Vật liệu và đối chiếu
+
+Vật liệu gốc là ảnh chụp Poly Haven (CC0). Ở mức chất lượng cao, `public/data/tex/hd/` nạp thêm mặt đất độ phân giải cao, vật liệu có thêm lớp vân li ti khi nhìn gần, kèm đổ bóng khe (SSAO) và làm nét ảnh cuối. Vân gỗ tự chạy theo chiều dài nhất của cấu kiện (`Kit.add`), nên cột có thớ đứng và xà có thớ ngang.
+
+Cạnh của các khối được vát và sờn ngay trong shader (`boCanh`, `src/world/realize.ts`), không thêm tam giác: `src/kit/kit.ts` ghi sẵn khoảng cách từ mỗi đỉnh tới cạnh gãy lồi.
+
+Đã tìm ảnh chụp thật cho cả 371 nơi rồi so cạnh nhau với cảnh dựng; chỗ lệch rõ thì dựng lại. Trên một trăm nơi không tìm được ảnh dùng được (không có ảnh, hoặc ảnh chụp thứ khác), nên các nơi đó vẫn chỉ dựa vào tư liệu chữ. Ảnh chỉ dùng để đối chiếu, không nằm trong kho mã.
+
+Một phần nhóm không có ảnh đã được chỉnh theo mô tả kiến trúc trong báo và trang di tích: đền Cuông, Trần Thương, Đền Đô, Lam Kinh, Mê Linh, Hát Môn, đình Chèm, Mao Điền, Nguyễn Du, Phù Đổng, Mai Hắc Đế, Nguyễn Xí, đình So, mũi Sa Vĩ, Bạch Đằng Giang, thành Vinh, thành Xương Giang, nhà tù Sơn La, chùa Cổ Lễ. Tư liệu cho biết có hạng mục gì, số tầng, chất liệu và đôi khi kích thước; vị trí chính xác, tỉ lệ và màu vôi vẫn là ước lượng. Ruộng lúa thêm quanh các đền ở đồng bằng cũng là ước lượng.
+
+Đợt tư liệu thứ hai có số đo rõ hơn nên dựng lại được thêm:
+
+- Theo số đo hoặc bố cục trong tư liệu: tháp Vĩnh Hưng, bảo tàng Văn hóa các dân tộc (Thái Nguyên), phù điêu Him Lam, khu tưởng niệm Vương triều Mạc, Truông Bồn, bến K15, cầu Hàm Rồng, đền Bà Triệu, đền Đa Hòa, cây dã hương Tiên Lục.
+- Chỉ biết có hạng mục, hình dáng là ước lượng: đài hoa hữu nghị Việt – Lào, hình khắc trên sáu trụ và hai nhóm tượng Truông Bồn, từng nhân vật trên phù điêu Him Lam, mô hình tàu ở bến K15, mái và màu sơn bảo tàng Thái Nguyên.
+
+Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
+
+## Chuyển động
+
+- **Cửa** (`k.cua` trong `src/kit/kit.ts`, vẽ ở `src/world/dong.ts`): cửa bức bàn, cửa ván, cửa kính pa-nô tự mở khi nhân vật hoặc khách tới gần, khép lại khi đi xa. Nhân vật đưa tay đẩy; bật nhạc thì có tiếng gỗ kêu. Cánh cửa chỉ là hình vẽ, không cản đường, nên không ai bị kẹt. Cửa cuốn, cửa đặc vốn khóa ngoài đời vẫn để đóng.
+- **Lá**: lá và cánh hoa rụng từ đúng những cây quanh nhân vật, màu theo loài (phượng đỏ, đào hồng, đại trắng, tre vàng), chạm đúng mặt đất, không rơi vào trong nhà.
+- **Khác**: khói lư hương, đèn lồng đung đưa, đom đóm ban đêm.
+- **Con vật** (`src/world/animals.ts`): nhịp chân tính từ quãng đường thật nên bàn chân bám đất. Ngựa, hươu, chó, dê, bò, trâu, lợn biết phi. Dữ liệu gốc chỉ có dáng đi; dáng phi được dựng lại bằng cách đo pha từng chân rồi xếp theo thứ tự phi, là gần đúng chứ không phải ghi hình thật.
+- Lông, lông vũ, nếp da và đốm hươu sao vẽ bằng shader, không phải ảnh chụp.
+
+## Người và sinh hoạt
+
+- **Cơ thể** (`src/world/character.ts`, dữ liệu dựng bằng `scripts/build_people.py`): bộ xương có ngón tay, mặt chớp mắt, mấp máy, cười, nhai; hai người nói chuyện nhìn nhau, khách liếc theo khi nhân vật đi ngang. Bàn chân bám dốc và bậc thang bằng IK hai đoạn, tà áo và tóc trễ theo quán tính (`src/world/cu-dong.ts`).
+- **Việc đang làm** (`nhomViec` trong `src/kit/crowd.ts`): thắp hương trước lư hương, chụp ảnh và tạo dáng, trà đá và ăn phở vỉa hè, tập thái cực quyền, câu cá, cuốc đất, cào cỏ, gánh hàng rong, nghe điện thoại, chỉ đường. Chuyển động toàn thân lấy từ bản ghi CMU; tư thế tay cầm đồ (máy ảnh, nén nhang, cán cuốc, đòn gánh, ô) là tính bằng IK, không phải ghi hình.
+- Những cảnh này minh hoạ đời sống thường ngày, không khẳng định nơi đó đúng là có hàng nước hay người câu cá ở vị trí ấy. Nơi thờ tự, lăng mộ và di tích chiến tranh không đặt người câu cá.
+
+## Quang cảnh và thời tiết
+
+- **Trời mưa** bật trong bảng "Giờ và thời tiết". Mặt đường ướt, đọng vũng có gợn, chỗ có mái che vẫn khô; người đi đường che ô, hàng quán vỉa hè nghỉ (`src/world/thoi-tiet.ts`).
+- **Khí trời**: sương dày ở thung lũng và loãng dần lên cao, ấm lên về phía mặt trời; bóng mây trôi trên mặt đất.
+- **Cỏ, lúa, hoa dại** (`src/world/tham.ts`): lớp gần dày từng ngọn, lớp xa trải tới khoảng 88 m. Cò bay hình chữ V, én trong phố, bướm quanh bụi hoa (`src/world/bay.ts`).
+- **Ruộng bậc thang** (`bac` trong `src/kit/rung-dong.ts`): bờ ruộng uốn theo đường đồng mức, mỗi bậc một độ chín. Thác nước và bọt sóng vẽ bằng shader.
+
+## Mức hình ảnh
+
+`Siêu nét 4K` vẽ mỗi khung với số điểm ảnh của 3840×2160 rồi thu về màn hình (tối đa gấp đôi mỗi chiều), bóng đổ 6144 px. Chế độ Tự động chỉ chọn mức này với card đồ họa mạnh, và tự hạ khi khung hình chậm.
+
+## Vành ngoài
+
+349 nơi đi tiếp được ra vành ngoài, bán kính 436 m thay cho khoảng 130 m trước đây (`src/kit/vung.ts`, `src/world/pho.ts`): 114.670 nhà và 25.549 đoạn đường đặt đúng vị trí, đúng hình chân nhà theo bản đồ. Mặt tiền, màu sơn và phần lớn số tầng là ước lượng vì dữ liệu nguồn không có. Khối nhà dài được tách thành các nhà ống 4–5,5 m. 22 nơi không có vành ngoài (hang động, đảo xa, nơi thiếu dữ liệu).
+
+- **Mặt tiền** (`src/kit/mat-tien.ts`): năm kiểu nhà (hiện đại, tân cổ điển, nhà cũ có lồng sắt, phố cũ cửa chớp, hộp đơn giản) dựng khối thật: tường dày có hốc cửa, ban công, lan can, cục nóng, mái hiên, cửa cuốn, hàng bày trước tiệm. Mỗi nhà một tổ hợp theo hạt giống, không phải mặt tiền thật của căn nhà ở vị trí đó.
+- **Bên trong tiệm** là căn phòng ảo vẽ bằng shader (interior mapping, `vatPhong` trong `src/world/facade.ts`): nhìn được chiều sâu, kệ hàng, bàn, rèm nhưng không bước vào được.
+- **Biển hiệu** dùng chung một ảnh 2048 px, tên đặt theo mặt hàng chung ("PHỞ BÒ", "TẠP HÓA"), không phải cửa hàng có thật.
+- Các phần trên chỉ dựng quanh nhân vật (66 m ở mức Cao, 44 m ở mức Vừa, 22 m ở mức Thấp) theo ô 44 m, chia từng gian qua nhiều khung hình; xe dựng vẽ bằng instancing.
+- Xe máy, ô tô chạy bên phải trên đường thật và nhường nhân vật.
+- Bóng đổ xa ±250 m là một bản đồ bóng thứ hai, chỉ vẽ lại khi đi được 55 m hoặc đổi buổi. Mặt nước phản chiếu cảnh thật bằng một lượt vẽ gương (`src/world/xa.ts`).
+- Ban đêm cửa sổ và đèn đường sáng; ánh nắng có luồng qua không khí (`KhongKhiPass`, `src/world/post.ts`).
+
+Tạo lại dữ liệu:
+
+```bash
+python3 scripts/fetch_overture.py sites.json ov
+```
+
+```bash
+node --no-warnings scripts/export_cho.ts 0 1 > cho.json
+```
+
+```bash
+python3 scripts/build_vung.py ov cho.json
+```
+
+## Hiệu năng
+
+Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình (`src/world/path.ts`) nên không khựng ở cảnh lớn. `src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.

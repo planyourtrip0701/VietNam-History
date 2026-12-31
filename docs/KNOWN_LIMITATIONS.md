@@ -1,0 +1,25 @@
+# Giới hạn đã biết
+
+## Nội dung và mô hình
+
+- Đây là bộ chọn lọc 371 nơi tiêu biểu, không phải toàn bộ di tích đã xếp hạng của cả nước.
+- Chỉ bảy hiện vật kể trên là bản quét. Các nơi khác dựng bằng code theo hình dáng đặc trưng, có giản lược và thay đổi tỉ lệ; mỗi nơi có bố cục riêng theo tư liệu công khai, nhưng chỉ một phần kích thước tìm được nguồn xác nhận, phần còn lại ước lượng; nội thất và khoảng cách giữa các toà có chỗ phục x bản đo vẽ.
+- Đường mòn, cầu dài, đập, thác và núi được thu ngắn cho vừa vùng dựng tay bán kính khoảng 130 m, ví dụ cầu Hiền Lương 178 m dựng 96 m, cầu kính Bạch Long 632 m dựng khoảng 108 m.
+- Hang động rút ngắn chiều dài, nhũ đá đặt theo mô tả chứ không theo bản đo. Sơn Đoòng thay đoạn đu dây bằng dốc đi bộ và hạ thấp trần.
+- Tháp chuông nhà thờ, tháp mộ, tượng và đài đặc ngoài đời thì trong mô hình cũng không vào được. Đồ đạc trong nhà là phục dựng.
+- Không dùng ảnh hay dữ liệu của Google Maps vì điều khoản sử dụng không cho phép.
+- Năm và số liệu được so tự động với bài Wikipedia ở những nơi có bài, phần lệch đã xem lại bằng tay. Các câu không chứa số và những nơi chưa có bài thì chưa kiểm. Một số nơi mới thêm chỉ biết tọa độ tới cấp xã, có ghi rõ trên thẻ. Cần rà soát trước khi dùng cho giảng dạy hoặc xuất bản.
+- Đường ranh giới tỉnh là gần đúng, không có giá trị pháp lý.
+- 31 địa điểm chưa có mốc lịch sử vì không tìm được nguồn đủ tin cậy.
+- Dòng thời gian của địa điểm không đổi hình 3D theo thời kỳ. Chỉ Văn Miếu có ảnh xưa trong ứng dụng; vài nơi khác dẫn liên kết tới trang gốc.
+
+## Âm thanh
+
+- Lời thuyết minh là giọng máy Piper, có chỗ đọc chưa chuẩn tên riêng, tên tiếng dân tộc và tiếng nước ngoài. Đây không phải giọng phát thanh viên.
+
+## Kỹ thuật
+
+- FPS trên card đồ hoạ thật và trên điện thoại thật chưa được đo. Môi trường phát triển chỉ có WebGL bằng phần mềm.
+- Safari trên iPhone chưa được thử trên máy thật; phần tương thích dựa vào Chromium giả lập và tránh API riêng.
+- Tiến độ chỉ ở trong trình duyệt. Xoá dữ liệu trình duyệt là mất; không đồng bộ giữa các máy.
+- Không có chế độ ngoại tuyến (PWA): dữ liệu quá lớn để lưu trước, và người xem thường chỉ mở vài nơi.

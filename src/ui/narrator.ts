@@ -35,7 +35,7 @@ export class Narrator {
   /** Tệp `key`, đoạn thứ `part`; `text` là lời gốc, phải giống lúc dựng lời đọc thì mốc câu mới khớp. */
   async play(key: string, part: number, title: string, text: string) {
     const job = ++this.job; this.halt(); this.title = title; this.lines = sentences(text); this.clock = 0; this.spoken = -1;
-    this.cues ??= fetch(`${DATA}loi/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    this.cues ??= fetch(`${DATA}loi/index.json`).then((r) => (r.ok ? (r.json() as Promise<{ cues: Cues }>) : null)).then((j) => j?.cues ?? {}).catch(() => ({}));
     const cue = (await this.cues)[key]?.[part];
     if (cue && cue.length === this.lines.length + 1) {
       try {

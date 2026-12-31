@@ -26,7 +26,7 @@ export class BodyData {
   }
   /** Gộp nhiều mảnh thành một lưới để mỗi người chỉ tốn vài lệnh vẽ. */
   geo(names: string[], lod: 0 | 1) {
-    const key = names.join() + lod; let g = this.geos.get(key); if (g) return g; const P = names.map((n) => this.parts.get(n)!), n = P.reduce((a, p) => a + p.n, 0), pos = new Float32Array(n * 3), nr = new Int8Array(n * 4), uv = new Float32Array(n * 2), j = new Uint8Array(n * 4), w = new Uint8Array(n * 4), ix: number[] = [], A = new Int16Array(n * 4), B = new Int16Array(n * 4), yc = this.joints[5].x[1] + 0.055 * (this.meta.h / 1.6); let o = 0, ip = 0;
+    const key = names.join() + lod; let g = this.geos.get(key); if (g) return g; names = names.filter((n) => this.parts.has(n)); const P = names.map((n) => this.parts.get(n)!), n = P.reduce((a, p) => a + p.n, 0), pos = new Float32Array(n * 3), nr = new Int8Array(n * 4), uv = new Float32Array(n * 2), j = new Uint8Array(n * 4), w = new Uint8Array(n * 4), ix: number[] = [], A = new Int16Array(n * 4), B = new Int16Array(n * 4), yc = this.joints[5].x[1] + 0.055 * (this.meta.h / 1.6); let o = 0, ip = 0;
     for (const p of P) { const ten = names[ip++]; let lo = 9; for (let i = 0; i < p.n; i++) lo = Math.min(lo, p.p[i * 3 + 1] / 10000); for (let i = 0; i < p.n; i++) { const e = (o + i) * 4, y = p.p[i * 3 + 1] / 10000; if (p.m) { const mat = y > yc ? 0 : 3; for (let q = 0; q < 3; q++) { A[e + q] = p.m[i * 9 + mat + q] * 10; B[e + q] = p.m[i * 9 + 6 + q] * 10; } A[e + 3] = mat ? 32767 : 0; } B[e + 3] = Math.round(this.dua(ten, y, lo) * 32767); }
       for (let i = 0; i < p.n * 3; i++) pos[o * 3 + i] = p.p[i] / 10000; nr.set(p.nr, o * 4); for (let i = 0; i < p.n; i++) { uv[(o + i) * 2] = p.uv[i * 2] / 4096; uv[(o + i) * 2 + 1] = p.uv[i * 2 + 1] / 4096; } j.set(p.j, o * 4); w.set(p.w, o * 4); for (const i of lod ? p.l : p.i) ix.push(i + o); o += p.n; }
     g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(j, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4, true)); g.setAttribute('bdA', new THREE.BufferAttribute(A, 4, true)); g.setAttribute('bdB', new THREE.BufferAttribute(B, 4, true)); g.setIndex(ix); this.geos.set(key, g); return g;
@@ -34,13 +34,14 @@ export class BodyData {
   tex(f: string) { let t = texs.get(f); if (!t) { t = loader.load(base + f); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; texs.set(f, t); } return t; }
 }
 const bodies = new Map<BodyId, BodyData>();
-/** Vóc dáng chưa tải xong thì dùng tạm vóc dáng cùng giới. */
+/** Vóc dáng không tải được thì dùng tạm vóc dáng cùng giới. */
 export const body = (id: BodyId) => bodies.get(id) ?? bodies.get(id === 'ong' ? 'nam' : 'nu') ?? bodies.get('nu')!;
 export async function loadPeople(url: string) {
   base = url; const get = async (f: string) => { const r = await fetch(url + f); if (!r.ok) throw new Error(f); return r.json(); };
-  const [m, a, b] = await Promise.all([get('motion.json'), get('nu.json'), get('nam.json')]); bodies.set('nu', new BodyData(a)); bodies.set('nam', new BodyData(b));
-  nap(m.clips);
-  void Promise.all((['ong', 'ba', 'be'] as const).map(async (k) => bodies.set(k, new BodyData(await get(k + '.json'))))).catch(() => undefined); void get('motion2.json').then((d) => nap(d.clips)).catch(() => undefined);
+  // Người già, trẻ em phải có trước khi dựng cảnh: cơ thể thay thế không có đủ mảnh tóc, trang phục của họ. Tải hỏng thì vẫn dùng tạm được.
+  const more = Promise.all((['ong', 'ba', 'be'] as const).map((k) => get(`${k}.json`).then((d) => bodies.set(k, new BodyData(d))).catch(() => undefined)));
+  const [m, a, b] = await Promise.all([get('motion.json'), get('nu.json'), get('nam.json'), more]); bodies.set('nu', new BodyData(a)); bodies.set('nam', new BodyData(b));
+  nap(m.clips); void get('motion2.json').then((d) => nap(d.clips)).catch(() => undefined);
 }
 function nap(l: Record<string, { n: number; v: number; q: string; p: string; fps: number }>) {
   for (const [k, c] of Object.entries(l)) { const q = new Int16Array(raw(c.q)), p = new Int16Array(raw(c.p)), clip: Clip = { n: c.n, f: c.fps, v: c.v, q, p, o: 0 }; MOTION.clips[k as 'walk'] = clip;

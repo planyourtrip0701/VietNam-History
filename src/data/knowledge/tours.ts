@@ -40,7 +40,7 @@ export const TOURS: Tour[] = [
     ] },
   { id: 'di-san-mien-trung', name: 'Di sản miền Trung', goal: 'Gặp ba nền văn hoá: Champa, thương cảng Đàng Trong và triều Nguyễn.', minutes: 30,
     intro: 'Dải đất hẹp miền Trung từng có vương quốc Champa, có thương cảng đón tàu Nhật, Hoa, Hà Lan, và có kinh đô cuối cùng của Việt Nam. Ta bắt đầu trong một thung lũng.',
-    recap: 'Bạn đã xem tháp gạch Champa, những pho tượng đá, phố cảng còn nguyên nếp nhà, rồi hang động và kinh thành. Bốn trong số đó thuộc di sản thế giới UNESCO.',
+    recap: 'Bạn đã xem tháp gạch Champa, những pho tượng đá, phố cảng còn nguyên nếp nhà, rồi hang động và kinh thành. Trên đường đi có bốn khu di sản thế giới của UNESCO.',
     stops: [
       s('my-son', 'Mỹ Sơn là trung tâm tôn giáo của Champa trong nhiều thế kỷ. Tháp xây bằng gạch nung, mạch rất khít, chạm khắc ngay trên tường. Chiến tranh đã phá huỷ nhiều tháp lớn.', spots(3)),
       s('bao-tang-cham', 'Bảo tàng Điêu khắc Chăm ở Đà Nẵng giữ bộ sưu tập điêu khắc Champa lớn nhất. Tượng thần, vũ nữ, linh thú được đưa về từ Mỹ Sơn, Trà Kiệu, Đồng Dương.', quiz('champa-kien-truc')),

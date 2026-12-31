@@ -12,8 +12,8 @@ Sinh tự động bởi `scripts/build_inventory.ts`. Đừng sửa tay.
 | Thuộc di sản thế giới UNESCO | 30 |
 | Đã đối chiếu một phần (từ 60% mốc có năm khớp với nguồn) | 335 |
 | Cần xem xét thêm | 36 |
-| Có ảnh đại diện (ảnh chụp cảnh 3D) | 0 |
-| Có lời thuyết minh | 0 |
+| Có ảnh đại diện (ảnh chụp cảnh 3D) | 371 |
+| Có lời thuyết minh | 371 |
 | Mô hình loại 1: có phần quét từ hiện vật thật | 6 |
 | Mô hình loại 2: dựng theo bản vẽ, tư liệu đo đạc | 0 |
 | Mô hình loại 3: dựng theo ảnh chụp và mô tả | 278 |

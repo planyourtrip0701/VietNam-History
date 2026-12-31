@@ -56,7 +56,7 @@ const ROWS: Row[] = [
     ['ly-thai-to'], ['hoang-thanh', 'hoa-lu', 'den-do', 'ho-guom'], [c('bt-thang-long-ly', '1010', 'Thăng Long'), c('ht-doi-do', 'Đại La', 'Hoa Lư'), c('unesco-thang-long', '11th')]],
   ['van-mieu', '1070 và 1076', 1070, 'Lập Văn Miếu và Quốc Tử Giám', ['van-hoa'],
     'Nơi thờ Khổng Tử và trường học cao cấp đầu tiên của Đại Việt.', 'Nhà Lý cần đào tạo quan lại và đề cao học vấn.', 'Lý Thánh Tông dựng Văn Miếu năm 1070; Lý Nhân Tông lập Quốc Tử Giám năm 1076.', 'Từ 1484, Lê Thánh Tông cho dựng bia ghi tên người đỗ tiến sĩ.', '82 bia tiến sĩ được UNESCO ghi vào chương trình Ký ức thế giới.',
-    ['ly-thanh-tong', 'chu-van-an', 'le-thanh-tong'], ['van-mieu'], [c('bt-van-mieu', '1070', '1076'), c('wiki:Văn Miếu – Quốc Tử Giám', '1070', '1076')]],
+    ['ly-thanh-tong'], ['van-mieu'], [c('bt-van-mieu', '1070', '1076'), c('wiki:Văn Miếu – Quốc Tử Giám', '1070', '1076')]],
   ['nhu-nguyet', 'Đầu năm 1077', 1077, 'Chiến thắng trên sông Như Nguyệt', ['chong-ngoai-xam'],
     'Lý Thường Kiệt chặn đứng quân Tống bên sông Cầu.', 'Năm 1075 – 1076, quân Lý chủ động đánh sang Ung Châu để phá nơi tập kết của quân Tống.', 'Quân Tống do Quách Quỳ chỉ huy bị chặn ở phòng tuyến nam sông Như Nguyệt, vượt sông thất bại rồi bị phản công.', 'Hai bên giảng hoà, quân Tống rút về.', 'Gắn với bài thơ “Nam quốc sơn hà”.',
     ['ly-thuong-kiet'], ['den-do', 'thanh-xuong-giang'], [c('bt-1077', '1077', 'Như Nguyệt', 'Quách Quỳ'), c('wiki:Lý Thường Kiệt', '1077', 'Như Nguyệt')], 'Tác giả bài “Nam quốc sơn hà” chưa xác định chắc; sách cũ chép là thơ thần.'],

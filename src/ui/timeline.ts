@@ -24,10 +24,11 @@ export function openTimeline(s: Site, d: DiaSu) {
   };
   slider.oninput = () => show(+slider.value); if (l.length > 1) body.append(slider, ends); body.append(view); show(0);
   const past = pastOf(s.id), now = el('figure', '', shot(s.id, s.name), el('figcaption', '', `Cảnh 3D trong ứng dụng. ${RECON_LABEL[metaOf(s.id).recon.class]}.`));
-  if (past.length) {
-    const cmp = el('div', 'compare'); for (const q of past) { const im = el('img', ''); im.src = `./data/xua/${q.file}`; im.alt = q.caption; im.loading = 'lazy'; cmp.append(el('figure', '', im, el('figcaption', '', `${q.caption} (${q.date}). `, link(q.url, `${q.author}, ${q.licence}`)))); }
-    cmp.append(now); body.append(el('h3', '', 'Xưa và nay'), cmp);
-  } else body.append(el('p', 'src', 'Chưa có ảnh tư liệu nào của nơi này đủ rõ bản quyền để so sánh, nên cảnh 3D chỉ dựng dáng vẻ hiện nay và không đổi theo mốc.'));
+  const files = past.filter((q) => q.file), links = past.filter((q) => !q.file), credit = (q: (typeof past)[number]) => link(q.url, `${q.author}, ${q.licence}`);
+  if (past.length) body.append(el('h3', '', 'Xưa và nay'));
+  if (files.length) body.append(el('div', 'compare', ...files.map((q) => { const im = el('img', ''); im.src = `./data/xua/${q.file}`; im.alt = q.caption; im.loading = 'lazy'; return el('figure', '', im, el('figcaption', '', `${q.caption} (${q.date}). `, credit(q))); }), now));
+  if (links.length) body.append(el('ul', 'refs', ...links.map((q) => el('li', '', `Ảnh xưa ở trang gốc: ${q.caption} (${q.date}). `, credit(q)))));
+  body.append(el('p', 'src', past.length ? 'Cảnh 3D dựng dáng vẻ hiện nay và không đổi theo mốc.' : 'Chưa có ảnh tư liệu nào của nơi này đủ rõ bản quyền để so sánh, nên cảnh 3D chỉ dựng dáng vẻ hiện nay và không đổi theo mốc.'));
   const src = el('p', 'src', 'Nguồn đối chiếu: '); nguonCua(d, NGUON[s.id]).forEach(([n, u], i) => src.append(i ? ', ' : '', link(u, n)));
   body.append(el('h3', '', `Toàn bộ ${l.length} mốc`), mocList(l), src);
 }
