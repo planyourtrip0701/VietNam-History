@@ -17,6 +17,7 @@ const GROUPS: Group[] = [
   { match: /^scan\//, name: 'Bản quét hiện vật thật', origin: 'Sketchfab, qua Objaverse (danh sách bên dưới)', licence: 'CC BY 4.0', changes: 'giảm lưới, trải lại ảnh, cắt bớt cây', build: '`scripts/build_scans.py`', max: 6000 * KB },
   { match: /^animals\//, name: 'Thú vật', origin: 'Sketchfab, qua Objaverse (danh sách bên dưới)', licence: 'CC BY 4.0', changes: 'giảm lưới, nướng chuyển động', build: '`scripts/bake_animals.mjs`', max: 3000 * KB },
   { match: /^people\//, name: 'Người', origin: 'MakeHuman; chuyển động từ mocap.cs.cmu.edu (NSF EIA-0196217)', licence: 'CC0; CMU cho dùng tự do', changes: 'giảm lưới, ghép trang phục, chuyển xương', build: '`scripts/build_people.py`', max: 4000 * KB },
+  { match: /^tex\/leaf_spray/, name: 'Ảnh cành lá vẽ bằng mã', origin: 'Dự án', licence: 'của dự án', changes: 'không', build: '`scripts/build_la.py`', max: 1500 * KB },
   { match: /^tex\//, name: 'Ảnh vật liệu, cây', origin: 'Poly Haven', licence: 'CC0', changes: 'đổi cỡ, nén', build: '`scripts/build_textures.py`', max: 5500 * KB },
   { match: /^sky\//, name: 'Bầu trời', origin: 'Poly Haven', licence: 'CC0', changes: 'chuyển HDR sang JPEG', build: '`scripts/build_sky.py`', max: 600 * KB },
   { match: /^sat\//, name: 'Ảnh vệ tinh', origin: 'Sentinel-2 cloudless, EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)', licence: 'CC BY 4.0', changes: 'cắt, thu nhỏ', build: '`scripts/build_sat.py`', max: 2200 * KB },

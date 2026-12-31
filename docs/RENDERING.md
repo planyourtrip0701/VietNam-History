@@ -24,6 +24,8 @@ Các trường của `Kit` để chỉnh từng nơi; giá trị -1 nghĩa là l
 - `reu`: độ phong hoá 0–1 của vôi cổ, gạch, gạch Chăm (`PHONG_HOA` trong `src/world/realize.ts`).
 - `xen`: bán kính thảm cỏ cắt ngắn, ngoài đó mới có cỏ dại.
 - `batTrang`: lát gạch vuông 30 cm. `rung`: từ bán kính này sườn đồi là rừng.
+- `thapGach`, `thapYen`, `manhTuong` (`src/kit/thap-gach.ts`): tháp gạch theo hồ sơ hình dáng riêng của từng tháp trong `src/kit/ho-so-thap.ts`.
+- `moiTruong` (`src/kit/moi-truong.ts`): chín môi trường thực vật, quyết định dáng tán, mật độ, màu, cỏ, dương xỉ. `cay`, `bui` (`src/world/cay.ts`): cây, bụi sinh từ cấu trúc cành; ảnh cành lá `leaf_spray.webp` vẽ bằng `scripts/build_la.py`.
 - `kalanMon`, `tuongSut` (`src/kit/thap-mon.ts`): tháp và tường gạch Chăm xây theo từng hàng, mòn và sụt.
 
 ## Chuyển động

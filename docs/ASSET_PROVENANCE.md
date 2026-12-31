@@ -2,13 +2,14 @@
 
 Sinh bởi `scripts/check_assets.ts`. Đừng sửa tay. Dấu vết từng tệp ở `docs/asset-manifest.json`.
 
-1022 tệp, 167,7 MB. Không dùng ảnh hay dữ liệu Google Maps vì điều khoản không cho phép. Ảnh chụp thật dùng để đối chiếu khi dựng cảnh không nằm trong kho mã.
+1023 tệp, 168,4 MB. Không dùng ảnh hay dữ liệu Google Maps vì điều khoản không cho phép. Ảnh chụp thật dùng để đối chiếu khi dựng cảnh không nằm trong kho mã.
 
 | Nhóm | Số tệp | MB | Nguồn | Giấy phép | Thay đổi | Dựng bằng |
 | --- | ---: | ---: | --- | --- | --- | --- |
 | Bản quét hiện vật thật | 21 | 23,1 | Sketchfab, qua Objaverse (danh sách bên dưới) | CC BY 4.0 | giảm lưới, trải lại ảnh, cắt bớt cây | `scripts/build_scans.py` |
 | Thú vật | 34 | 9,6 | Sketchfab, qua Objaverse (danh sách bên dưới) | CC BY 4.0 | giảm lưới, nướng chuyển động | `scripts/bake_animals.mjs` |
 | Người | 18 | 9,9 | MakeHuman; chuyển động từ mocap.cs.cmu.edu (NSF EIA-0196217) | CC0; CMU cho dùng tự do | giảm lưới, ghép trang phục, chuyển xương | `scripts/build_people.py` |
+| Ảnh cành lá vẽ bằng mã | 1 | 0,7 | Dự án | của dự án | không | `scripts/build_la.py` |
 | Ảnh vật liệu, cây | 49 | 35,6 | Poly Haven | CC0 | đổi cỡ, nén | `scripts/build_textures.py` |
 | Bầu trời | 5 | 0,6 | Poly Haven | CC0 | chuyển HDR sang JPEG | `scripts/build_sky.py` |
 | Ảnh vệ tinh | 35 | 20,0 | Sentinel-2 cloudless, EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) | CC BY 4.0 | cắt, thu nhỏ | `scripts/build_sat.py` |

@@ -18,14 +18,17 @@ Ngày 31/12/2026, nhánh `feat/vietnam-history-experience`. Số đo hình ảnh
 | Tán lá quá tươi; cây trên đồi to như cây gần | Màu và cỡ cây không đổi theo khoảng cách | Đã sửa chung |
 | Nhà phố từ bản đồ thật mọc trên đồi dựng tay | Lớp nhà không biết tới đồi | Đã sửa chung |
 | Khuê Văn Các sai tỉ lệ | Dựng theo trí nhớ hình dáng | Đã dựng lại theo số đo |
-| Tháp Chăm đỏ, thẳng, mới | Dùng khối hộp trơn | Mỹ Sơn đã dựng lại; 13 nơi tháp Chăm khác **chưa** |
+| Tháp Chăm đỏ, thẳng, mới | Dùng khối hộp trơn, chung một khuôn | Đã dựng lại: Mỹ Sơn, 10 nơi tháp Chăm và 3 nơi thuộc nền văn hoá khác (xem mục Tháp gạch) |
 | Vào Bản Giốc không thấy thác | Tre, quán nằm giữa tầm nhìn | Đã sửa; các thác khác **chưa soát** |
 | Trong hang vẫn nghe chim | Chỉ xét `k.cave`, trong khi hang dựng bằng `k.hang` | Đã sửa |
-| Tán cây nhìn gần vẫn vón cục | Lá là tấm phẳng xếp cụm | **Chưa sửa** |
+| Tán cây nhìn gần vón cục | Mỗi cụm lá chỉ có hai tấm phẳng lớn, không có nhánh; mọi nơi dùng chung một dáng cây | Đã thay bằng cây sinh từ cấu trúc cành (`src/world/cay.ts`) |
+| Bãi đất trơ giữa rừng | Vùng trũng hơn 2 cm bị coi là mép nước | Đã sửa: chỉ mép ao, sông mới lộ bùn |
+| Tán cây xuyên nhà, gốc trùng nhau | Rải cây không xét bề rộng tán | Đã sửa (`tanhNha` trong `kit.ts`) |
+| Chậu cảnh bày ở phế tích | Dùng chung bộ đồ vật với đền, lăng | Đã bỏ ở nhóm tháp cổ |
 
 ## Cần thay thế, cần bổ sung
 
-- Thay: tháp Chăm còn lại bằng `kalanMon`; cổng và gác của các di tích có số đo công bố bằng cách làm như Khuê Văn Các.
+- Thay: cổng và gác của các di tích có số đo công bố bằng cách làm như Khuê Văn Các.
 - Bổ sung: bản vẽ đo đạc hoặc ảnh được phép dùng cho 87 nơi mức 1; người có chuyên môn thẩm định; giọng đọc người thật; tiếng thu tại chỗ.
 
 ## Rủi ro hiệu năng
@@ -62,6 +65,45 @@ Tháp xây theo từng hàng gạch, thân mòn, tầng trên thắt lại, tư�
 
 Mở tầm nhìn từ điểm xuất phát, tia nước kéo dài, bụi nước ở chân thác, vách nhiều rêu và cây. Chiều cao trong các nguồn chênh nhau: 30 m ([Wikipedia](https://en.wikipedia.org/wiki/Ban_Gioc%E2%80%93Detian_Falls)), 53 m ([VOV](https://vov.vn/du-lich/toan-canh-thac-ban-gioc-hung-vy-noi-bien-cuong-677017.vov)), 60 m ([Kiến Thức](https://kienthuc.net.vn/kho-tri-thuc/kham-pha-de-nhat-danh-thang-tren-que-huong-cach-mang-cao-bang-1102803.html)); cảnh dùng khoảng 30 m. Mới ở mức 2: chưa đo tỉ lệ từ ảnh, vách và mép bậc còn đều hơn ngoài đời.
 
+## Tháp gạch ở 13 nơi
+
+Các bản ghi trước gọi chung là "13 nơi tháp Chăm". Đúng ra có 10 nơi là tháp Chăm; Chót Mạt và Vĩnh Hưng thuộc văn hoá Óc Eo và giai đoạn sau đó, còn chủ nhân thánh địa Cát Tiên vẫn được tranh luận.
+
+Mỗi tháp có một hồ sơ hình dáng riêng trong `src/kit/ho-so-thap.ts`: bề ngang, chia tầng, số trụ ốp, kiểu vòm cửa giả, tháp góc, kiểu đỉnh, độ mòn, màu gạch. Phần dựng hình dùng chung nằm ở `src/kit/thap-gach.ts` và xếp theo từng hàng gạch.
+
+| Nơi | Dựa vào số đo đã công bố | Phỏng dựng |
+| --- | --- | --- |
+| Ponagar | Tháp chính khoảng 23 m; nguồn khác 25 m | Bề ngang, các tháp phụ, phù điêu |
+| Po Klong Garai | 20,5 m; 9,31 m; 8,56 m | Bề ngang, tượng trên cửa |
+| Po Sah Inư | 15 m; nguồn khác 16 m; tháp nhỏ khoảng 5 m | Tháp thứ hai, hoa văn |
+| Tháp Đôi | 20 m và 18 m; nguồn khác 25 m và 23 m | Bề ngang, tượng góc |
+| Bánh Ít | Cổng 13 m, tháp chính 22 m; nguồn khác gần 30 m | Bề ngang, khoảng cách giữa các tháp |
+| Dương Long | 39 m và 32 m (trước đây dựng 37 m và 31 m) | Bề ngang, đá chạm |
+| Tháp Nhạn | 23,5 m, cạnh chân 10 m | Trang trí; chưa có ảnh rõ để so |
+| Po Rome | 16,5 m; nguồn khác chỉ 8 m | Trang trí; chưa có ảnh rõ để so |
+| Hòa Lai | Không có số đo | Toàn bộ kích thước; chưa có ảnh rõ để so |
+| Đồng Dương | Không có số đo cho phần còn đứng | Chiều cao mảng tường, chỗ sứt |
+| Chót Mạt | Cạnh 5 m, cao trên 10 m | Chia tầng, hoa văn |
+| Vĩnh Hưng | Thân 5,6 × 6,9 m, cao 8,2 m; nguồn khác khoảng 10 m | Bệ (dựng gần đúng), vị trí sứt |
+| Cát Tiên | Linga 2,1 m, tường 2–2,5 m | Mặt bằng các gò |
+
+![Tháp trước và sau](anh/truoc-sau-thap.jpg)
+
+Nguồn: Wikipedia tiếng Việt ([Hòa Lai](https://vi.wikipedia.org/wiki/Th%C3%A1p_H%C3%B2a_Lai), [Dương Long](https://vi.wikipedia.org/wiki/Th%C3%A1p_D%C6%B0%C6%A1ng_Long), [Po Klong Garai](https://vi.wikipedia.org/wiki/Th%C3%A1p_Po_Klong_Garai), [Po Rome](https://vi.wikipedia.org/wiki/Th%C3%A1p_Po_Rome), [Nhạn](https://vi.wikipedia.org/wiki/Th%C3%A1p_Nh%E1%BA%A1n), [Chót Mạt](https://vi.wikipedia.org/wiki/Th%C3%A1p_Ch%C3%B3t_M%E1%BA%A1t), [Vĩnh Hưng](https://vi.wikipedia.org/wiki/Th%C3%A1p_V%C4%A9nh_H%C6%B0ng)), [Po Nagar](https://en.wikipedia.org/wiki/Po_Nagar), [VnExpress về Tháp Đôi](https://vnexpress.net/net-dep-thap-cham-4241744.html), [PLO về Cát Tiên](https://plo.vn/ve-cat-tien-tham-di-tich-ngan-nam-post759844.html).
+
+## Thực vật và cảnh quan
+
+`src/kit/moi-truong.ts` xếp mỗi nơi vào một trong chín môi trường, từ loại đất, nước, độ dốc và loại di tích; một số nơi ghi tay theo vị trí thật. Môi trường quyết định dáng tán, cỡ, mật độ, màu lá, cỏ, dương xỉ và rêu gốc cây. Đây là phân loại sinh cảnh, **không phải định danh loài**: các dáng cây lá rộng không gắn với tên loài nào.
+
+| Môi trường | Số nơi |
+| --- | ---: |
+@@MT@@
+
+- Cành lá vẽ bằng mã (`scripts/build_la.py`), không lấy từ ảnh nào.
+- Mẫu 190 nơi, trước → sau: tán xuyên nhà 35 → 2 cây, gốc nằm trong tường 2 → 0, gốc trùng nhau 144 → 15. Tổng số cây lớn giảm từ 86.709 xuống 72.717.
+
+![Cây trước và sau](anh/truoc-sau-cay.jpg)
+
 ## Kiểm chứng
 
 - Vitest đạt toàn bộ. Khi máy quá tải, bài ruộng bậc thang trong `troi.test.ts` quá hạn 5 giây một lần; chạy lại riêng thì đạt.
@@ -71,9 +113,9 @@ Mở tầm nhìn từ điểm xuất phát, tia nước kéo dài, bụi nước
 
 ## Lộ trình ưu tiên
 
-1. Áp cách làm của Mỹ Sơn cho 13 nơi tháp Chăm còn lại.
+1. Tìm ảnh được phép dùng và số đo cho Hòa Lai, Po Rome, Nhạn, Đồng Dương, Cát Tiên.
 2. 22 nơi hạng S chưa tới mức 3: đo tỉ lệ trên ảnh được phép dùng, sửa từng chi tiết, ghi căn cứ vào `REVIEWED` trong `src/data/knowledge/fidelity.ts`.
-3. Tán cây gần: thay cụm lá phẳng bằng nhánh lá nhiều lớp, đo lại tam giác.
+3. Nơi nào có tư liệu về thảm thực vật thì thay dáng cây chung bằng loài cụ thể, có ghi nguồn.
 4. Soát tầm nhìn từ điểm xuất phát của các thác, hồ, hang.
 5. 44 nơi hạng A, rồi hạng B. Hạng C chờ có tư liệu, không làm đẹp khi chưa biết hình dáng thật.
 
