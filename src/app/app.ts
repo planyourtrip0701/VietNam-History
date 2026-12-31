@@ -114,7 +114,8 @@ export class App {
   private resize() {
     if (!this.stage || !this.map) return; const w = innerWidth, m = narrow(), live = this.view.view === 'site' || this.view.view === 'page' ? this.world : null;
     this.stage.fit([this.map.camera, ...(this.world ? [this.world.camera] : [])], live, this.glow());
-    if (this.view.view === 'home') this.map.setPad(m ? 0 : 0.42, m ? 0.45 : 0); else this.map.setPad(m ? 0 : 384 / w, m ? 0.5 : 0);
+    const side = innerHeight <= 480 && w > innerHeight; // điện thoại xoay ngang: bảng nằm bên trái thay vì ở dưới
+    if (this.view.view === 'home') this.map.setPad(side ? 0.5 : m ? 0 : 0.42, m && !side ? 0.45 : 0); else this.map.setPad(side ? 0.47 : m ? 0 : 384 / w, m && !side ? 0.5 : 0);
   }
   private glow() { return this.time === 'night' || !!this.world?.kit.cave; }
   private contextLost(lost: boolean) {

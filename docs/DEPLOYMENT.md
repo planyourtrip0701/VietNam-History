@@ -18,7 +18,11 @@ location = /index.html { add_header Cache-Control "no-cache"; }
 gzip on; gzip_types text/css application/javascript application/json application/octet-stream;
 ```
 
-Ứng dụng không gọi dịch vụ ngoài nào. Có thể đặt CSP `default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:`, nhưng cần thử lại trên máy chủ thật trước khi bật.
+Ứng dụng không gọi dịch vụ ngoài nào. CSP sau đã thử trên bản build (trang đầu, vào cảnh, nghe thuyết minh) và không chặn nhầm gì:
+
+```
+default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob: data:
+```
 
 ## Dung lượng
 

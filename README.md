@@ -16,7 +16,7 @@ Yêu cầu và cách chạy chi tiết ở [docs/INSTALLATION.md](docs/INSTALLAT
 
 ## Có gì trong ứng dụng
 
-- **Bản đồ 3D** cả nước: tìm không dấu, lọc, tám lớp thông tin (kinh đô, khảo cổ, Champa, trận đánh, UNESCO, quốc gia đặc biệt, tuyến hành trình).
+- **Bản đồ 3D** cả nước: tìm không dấu, lọc, sáu lớp thông tin (kinh đô, khảo cổ, Champa, trận đánh, UNESCO, quốc gia đặc biệt) và bảy tuyến hành trình.
 - **371 cảnh 3D** đi bộ được, vào được trong nhà ở nhiều nơi, có người dẫn đường, năm thời điểm trong ngày, trời mưa.
 - **Lịch sử**: dòng thời gian cả nước, 67 sự kiện, 46 nhân vật, 36 hiện vật (7 hiện vật có bản quét 3D), 1.020 mốc của từng địa điểm. Mỗi mục có nguồn và trạng thái đối chiếu.
 - **Thuyết minh** tiếng Việt có phụ đề cho mọi địa điểm, giọng máy.

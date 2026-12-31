@@ -71,3 +71,16 @@ python3 scripts/build_vung.py ov cho.json
 ## Hiệu năng
 
 Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình (`src/world/path.ts`) nên không khựng ở cảnh lớn. `src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.
+
+### Số đo (31/12/2026, Chromium, WebGL bằng phần mềm)
+
+| Phép đo | Kết quả |
+| --- | --- |
+| Mở trang đầu trên bản build, có gzip | 2,1 MB, 35 tệp |
+| Tải nền sau khi trang đã dùng được (người, vật liệu, bầu trời) | 8,5 MB |
+| Vào Ngọ Môn ở mức Thấp lần đầu | 9,5 MB |
+| Một lời thuyết minh | khoảng 0,2 MB |
+| Vào ra Ngọ Môn và Văn Miếu tám lượt | geometry (279/302), texture (112/99), chương trình shader (67) và heap (khoảng 247/281 MB) không tăng theo lượt |
+| Mất ngữ cảnh WebGL | tự khôi phục, giữ chỗ đứng |
+
+Các con số này nói về lượng tải và rò rỉ bộ nhớ, không nói gì về FPS trên máy người dùng.

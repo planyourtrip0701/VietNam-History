@@ -64,3 +64,6 @@
 .page{padding-top:var(--st);bottom:calc(58px + var(--sb))}.wrap{padding:22px 16px 40px;gap:16px}
 .hero{align-content:end;padding:0 18px 40px;min-height:100%;background:linear-gradient(#08363800 22%,#083638e6 52%,#083638)}.hero-t{gap:14px}.cta .btn{flex:1 1 100%}.land-b>.sec{padding:30px 16px 10px}
 .modes{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr;gap:10px}.grid.wide{grid-template-columns:1fr}.tile.small .tile-b{padding:9px 10px 12px}.ev{grid-template-columns:1fr;gap:2px}.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:10px}.fig-h{grid-template-columns:1fr}.page .quiz{padding:18px}.pair{grid-template-columns:1fr;gap:4px}.grid:has(>.fig){grid-template-columns:1fr}}
+/* Điện thoại: dãy chọn cuộn ngang để kết quả hiện ngay ở màn đầu. */
+@media (max-width:760px){.page .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.page .chips>*{flex:none}}
+@media (max-height:480px) and (orientation:landscape){.hero{align-content:start;padding-top:calc(18px + var(--st));background:linear-gradient(90deg,#083638f2,#083638cc 60%,#08363855)}.hero h1{font-size:40px}.cta .btn{flex:0 1 auto;min-height:48px}}
