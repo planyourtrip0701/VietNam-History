@@ -134,6 +134,58 @@ Nguồn: Wikipedia tiếng Việt ([Hòa Lai](https://vi.wikipedia.org/wiki/Th%C
 
 Số lệnh vẽ tăng khoảng 5–8% vì mỗi cảnh có nhiều dáng cây hơn. Trên cùng 273 cảnh, số ảnh vật liệu gần như không đổi (116 → 114), số hình khối tăng từ 311 lên 334. Thời gian vào cảnh trên máy đo không đổi đáng kể (trung vị 6,4 → 6,2 giây ở nhóm tháp, 8,8 → 9,2 giây ở nhóm còn lại, dựng bằng CPU). **Chưa đo tốc độ khung hình trên GPU thật.**
 
+## Đợt hình ảnh cao cấp: năm nơi làm chuẩn
+
+Chuẩn hình ảnh: [ART_DIRECTION.md](ART_DIRECTION.md). Ảnh chụp ở mức Cao, cùng vị trí máy, trước là commit `e15a082`. Ảnh trước chụp buổi trưa vì đó là giờ mặc định cũ; ảnh sau chụp ở giờ mặc định mới của từng nơi. Một phần khác biệt về màu vì vậy đến từ giờ trong ngày, không phải từ mô hình.
+
+### Vấn đề tìm thấy khi khảo sát
+
+| Vấn đề | Nguyên nhân | Đã làm |
+| --- | --- | --- |
+| Sơn Đoòng cháy sáng màu cam, vân đá kéo sọc, măng đá hình xoắn đều | Đèn đặt sát đất, vân đá không lặp theo chiều cao, măng đá dựng từ một công thức đều | Nắng trưa qua hố sụt, đèn trắng dịu, vân lặp đúng tỉ lệ, măng đá không đều |
+| Thác là các dải rời | Mỗi đoạn một tấm phẳng | Tấm nước liền theo mép đá, hơi nước, bọt |
+| Mọi nơi cùng một ánh trưa gắt | Giờ mặc định cố định | Giờ hợp với từng nơi, thêm Nắng chiều |
+| Vạch sơn đường chạy lên gạch, mép cỏ thẳng như kẻ | Lớp sơn không xét vật liệu, mép nền không có biến thiên | Chỉ sơn trên nhựa đường, mép lồi lõm có đất và rêu |
+| Dương xỉ khổng lồ và mảng xanh phẳng trên núi đá vôi | Bụi nhỏ bị phóng to, mảng cây xa là một màu | Cây có thân cành ở gần, vòm tán có sáng tối ở xa |
+| Lá nhìn gần là tấm phẳng | Thẻ lá phẳng ở mọi khoảng cách | Tấm lá cong trong 24 m ở mức Cao và Rất cao |
+
+### Đánh giá
+
+Thang 1 đến 10, do người làm tự chấm khi so ảnh, **không phải số đo và chưa có chuyên gia thẩm định**. Cột hiệu năng dựa vào lệnh vẽ và tam giác.
+
+| Nơi | Hình ảnh | Đúng lịch sử | Môi trường | Hiệu năng |
+| --- | --- | --- | --- | --- |
+| Văn Miếu | 6,5 → 7,5 | 7 → 7 | 6 → 7 | 5 → 5 |
+| Mỹ Sơn | 6 → 7 | 7 → 7 | 6 → 7 | 6 → 6 |
+| Bản Giốc | 5,5 → 7 | 6 → 6 | 5,5 → 7 | 7 → 6,5 |
+| Tràng An | 5,5 → 7 | 6 → 6 | 5 → 7 | 6,5 → 6 |
+| Sơn Đoòng | 3 → 6,5 | 4 → 5,5 | 3 → 6,5 | 8 → 7 |
+
+Cột lịch sử gần như đứng yên vì đợt này không sửa kiến trúc. Sơn Đoòng tăng do bỏ dừa và lối lát gạch trong hang, và vì hố sụt đã có rừng.
+
+![Văn Miếu](anh/hinh-anh-van-mieu.jpg)
+
+![Mỹ Sơn](anh/hinh-anh-my-son.jpg)
+
+![Bản Giốc](anh/hinh-anh-thac-ban-gioc.jpg)
+
+![Tràng An](anh/hinh-anh-trang-an.jpg)
+
+![Sơn Đoòng](anh/hinh-anh-son-doong.jpg)
+
+### Số đo trước → sau
+
+Trung bình 15 góc máy (năm nơi, ba khoảng cách), 1280×720.
+
+| Mức | Lệnh vẽ | Tam giác | Texture |
+| --- | --- | --- | --- |
+| Thấp | 182 → 184 | 1,04 → 1,03 triệu | 62 → 61 |
+| Vừa | 296 → 312 | 1,83 → 1,99 triệu | 89 → 89 |
+| Cao | 462 → 478 | 2,94 → 3,39 triệu | 93 → 93 |
+| Rất cao | 463 → 480 | 3,07 → 3,59 triệu | 93 → 93 |
+
+Mức Cao và Rất cao nặng hơn khoảng 15 đến 17% tam giác, chủ yếu do cành lá cong và cây trên vách đá. Mức Thấp không nặng thêm. Nặng nhất vẫn là cổng Văn Miếu: 6,68 triệu ở mức Cao.
+
 ## Lộ trình ưu tiên
 
 1. Tìm ảnh được phép dùng và số đo cho Hòa Lai, Po Rome, Nhạn, Đồng Dương, Cát Tiên.

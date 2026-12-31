@@ -23,5 +23,8 @@
 
 - FPS trên card đồ hoạ thật và trên điện thoại thật chưa được đo. Môi trường phát triển chỉ có WebGL bằng phần mềm.
 - Safari trên iPhone chưa được thử trên máy thật; phần tương thích dựa vào Chromium giả lập và tránh API riêng.
+- Đợt hình ảnh cao cấp chỉ so kỹ ở năm nơi: Văn Miếu, Mỹ Sơn, Bản Giốc, Tràng An, Sơn Đoòng. Các nơi khác hưởng cùng ánh sáng, mặt đất, cây, nước nhưng chưa được xem từng góc.
+- Nhìn thật gần vẫn thấy lá là tấm ảnh cong; loài cây là dáng chung, không phải loài xác định. Vách đất đá ở vài đồi núi còn ngả hồng và lặp vân; nền cát trong hang còn cam hơn ngoài đời.
+- Mức Cao và Rất cao nặng hơn trước khoảng 15 đến 17% tam giác ở năm nơi trên.
 - Tiến độ chỉ ở trong trình duyệt. Xoá dữ liệu trình duyệt là mất; không đồng bộ giữa các máy.
 - Không có chế độ ngoại tuyến (PWA): dữ liệu quá lớn để lưu trước, và người xem thường chỉ mở vài nơi.

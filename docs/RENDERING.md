@@ -49,6 +49,19 @@ Các trường của `Kit` để chỉnh từng nơi; giá trị -1 nghĩa là l
 - **Cỏ, lúa, hoa dại** (`src/world/tham.ts`): lớp gần dày từng ngọn, lớp xa trải tới khoảng 88 m. Cò bay hình chữ V, én trong phố, bướm quanh bụi hoa (`src/world/bay.ts`).
 - **Ruộng bậc thang** (`bac` trong `src/kit/rung-dong.ts`): bờ ruộng uốn theo đường đồng mức, mỗi bậc một độ chín. Thác nước và bọt sóng vẽ bằng shader.
 
+## Chất lượng hình ảnh (đợt hình ảnh cao cấp)
+
+Chuẩn chung nằm ở [ART_DIRECTION.md](ART_DIRECTION.md). Các phần chính trong mã:
+
+- **Giờ đẹp theo nơi** (`src/world/anh-sang.ts`): mỗi nơi mở ở giờ hợp với nó, thêm giờ Nắng chiều. Người chơi chọn giờ khác thì được giữ. Ảnh trời được nắn để mặt trời trong ảnh trùng hướng nắng (`scripts/build_sky.py`).
+- **Thác** (`src/world/thac.ts`): mỗi dòng là một tấm nước liền theo mép đá, thêm hơi nước ở chân và bọt sôi trên mặt hồ. Cây rải tự động không mọc trước chân thác.
+- **Nước**: bọt ven bờ chỉ rõ ở biển; ao hồ mỏng dần ở mép và nhìn thấy đáy.
+- **Mặt đất** (`src/world/realize.ts`, `src/world/tham.ts`): mép đất với cỏ lồi lõm, đất và rêu lấn vào mép nền lát, lá rụng dưới tán, sỏi ở lối đất và bờ nước.
+- **Núi đá vôi**: mảng cây xa là các vòm tán có sườn sáng và kẽ tối; bụi lớn bám vách ở gần dựng bằng cây có thân cành.
+- **Hang có giếng trời** (`GIENG` trong `src/world/env.ts`): nắng trưa rọi thẳng xuống hố sụt, bản đồ bóng lo việc che nên đứng trong tối vẫn thấy cột nắng. Vân đá lặp theo chiều cao vách, không bị kéo sọc.
+- **Cây gần** (`La.the` trong `src/world/cay.ts`): trong 24 m, ở mức Cao và Rất cao, cành lá là tấm cong 3 × 3 đỉnh, khum và rủ; xa hơn, hoặc ở mức Vừa và Thấp, dùng thẻ phẳng. Cây nhỏ chuyển sang bản nhẹ sớm hơn theo cỡ.
+- **Máy quay đón khách** (`src/world/don-khach.ts`): phần lệch cộng vào góc nhìn, mất dần trong 5,2 giây; đi, xoay, phóng, chạm hay nhảy đều trả quyền trong 0,45 giây. Tắt khi máy bật giảm chuyển động, khi quay lại chỗ đứng cũ, hoặc khi quanh chỗ đứng quá chật.
+
 ## Mức hình ảnh
 
 `Siêu nét 4K` vẽ mỗi khung với số điểm ảnh của 3840×2160 rồi thu về màn hình (tối đa gấp đôi mỗi chiều), bóng đổ 6144 px. Chế độ Tự động chỉ chọn mức này với card đồ họa mạnh, và tự hạ khi khung hình chậm.

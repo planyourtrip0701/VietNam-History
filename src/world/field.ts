@@ -24,7 +24,7 @@ const mats: Record<string, THREE.MeshStandardMaterial> = {};
 const leafMat = (t: PlantGeo['tex'], small: boolean) => (mats[t + small] ??= windy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: t === 'none' ? 0.6 : 0.84, side: THREE.DoubleSide, map: t === 'none' ? null : tex('leaf_spray.webp', true, false), color: t === 'none' ? 0xffffff : new THREE.Color(2.7, 2.7, 2.7), alphaTest: t === 'none' ? 0 : 0.4 }), small ? 0.06 : 0.011, t !== 'none' || !small));
 const barkMat = (b = 'bark') => (mats['b' + b] ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: tex(b + '_c.jpg'), normalMap: b.startsWith('tree') ? tex(b + '_n.jpg', false) : null, color: b.startsWith('tree') ? 0xffffff : new THREE.Color(1.5, 1.5, 1.5) }));
 const SMALL = new Set<Plant>(['rice', 'reed', 'hedge', 'tea', 'buckwheat', 'lotus']), THIN = new Set<Plant>([...SMALL, 'bush']);
-const geos = new Map<string, PlantGeo>(); const geo = (key: string) => { let g = geos.get(key); if (!g) { const [k, d, h, r] = key.split(':'); g = plantGeo(k as Plant, d, +(h ?? 0), +(r ?? 0)); geos.set(key, g); } return g; };
+const geos = new Map<string, PlantGeo>(); const geo = (key: string) => { let g = geos.get(key); if (!g) { const [k, d, h, r, p] = key.split(':'); g = plantGeo(k as Plant, d, +(h ?? 0), +(r ?? 0), !p); geos.set(key, g); } return g; };
 /** Dáng của từng cây trong môi trường của cảnh: cố định theo số ngẫu nhiên của cây, cây trong khuôn viên theo dáng cây được chăm. */
 const khoa = (kit: Kit, p: PlantI): string => {
   if (p.kind !== 'round' && p.kind !== 'bush') return p.kind; const u = (p.tint * 97.31) % 1, h = Math.floor(((p.tint * 41.7) % 1) * 2), c = CANH[kit.moiTruong], trong = kit.xen > 0 && c !== CANH['do-thi'] && Math.hypot(p.x, p.z) < kit.xen;
@@ -51,7 +51,7 @@ function thanGon(g: THREE.BufferGeometry): THREE.BufferGeometry {
  */
 export class PlantField {
   group = new THREE.Group(); private gs: Group[] = []; private f = new THREE.Frustum(); private pm = new THREE.Matrix4(); private s = new THREE.Sphere(); private last = new THREE.Matrix4(); private fresh = true;
-  constructor(kit: Kit, density: number, height: HeightFn, bd: Backdrop | null) {
+  constructor(kit: Kit, density: number, height: HeightFn, bd: Backdrop | null, cong3d = true) {
     const by = new Map<string, PlantI[]>(), mt = CANH[kit.moiTruong], all = density < 1 ? kit.plants.filter((p, i) => !THIN.has(p.kind) || i % 10 < density * 10) : [...kit.plants]; if (kit.vung) all.push(...kit.vung.cay(height, density)); if (kit.backdrop && !kit.cave) all.push(...this.forest(kit, density, height, bd));
     // Cây rải tự động không mọc chắn trước chân thác.
     if (kit.falls.length) {
@@ -60,7 +60,7 @@ export class PlantField {
     }
     // Bụi lớn bám vách núi ở gần thật ra là cây gỗ nhỏ: dựng bằng cây có thân cành thu nhỏ, không phóng to lá của bụi thấp.
     for (const [i, p] of all.entries()) if (p.kind === 'bush' && p.s > 1.5 && p.s < 3 && Math.hypot(p.x, p.z) < 260 && (p.tint * 61.7) % 1 < 0.62) all[i] = { ...p, kind: 'round', dang: 'nui', s: p.s * 0.3, y: p.y - p.s * 0.35 };
-    for (const p of all) { const k = khoa(kit, p), l = by.get(k); if (l) l.push(p); else by.set(k, [p]); }
+    for (const p of all) { const q = khoa(kit, p), k = cong3d || p.kind !== 'round' || q.endsWith('cothu') ? q : q + ':p', l = by.get(k); if (l) l.push(p); else by.set(k, [p]); }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
     for (const [key, list] of by) {
       const kind = key.split(':')[0] as Plant, g = geo(key), xanh = kind === 'round' || kind === 'bush' || kind === 'pine', small = SMALL.has(kind), n = list.length, m = new Float32Array(n * 16), cl = new Float32Array(n * 3), p = new Float32Array(n * 5), ref = g.leaf ?? g.trunk!; ref.computeBoundingSphere(); const R = Math.max(ref.boundingSphere!.radius, g.trunk ? (g.trunk.computeBoundingSphere(), g.trunk.boundingSphere!.radius) : 0);
@@ -91,7 +91,7 @@ export class PlantField {
         const o = i * 5, x = g.p[o], z = g.p[o + 2], R = g.p[o + 3], dist = Math.hypot(x - cx, z - cz); if (dist > g.cut) continue;
         // Giữ cây quanh nhân vật dù ngoài khung hình để bóng không biến mất đột ngột.
         this.s.center.set(x, g.p[o + 1], z); this.s.radius = R * 1.15; if (!this.f.intersectsSphere(this.s) && (g.small || Math.hypot(x - bx, z - bz) > 26)) continue;
-        if (g.xa.length && dist - R > 120) put(g.xa, i, nx++); else if (g.back.length && dist - R > 58) put(g.back, i, nb++); else if (dist - R * 0.5 > g.lod) put(g.far, i, nf++); else put(g.near, i, nn++);
+        const e = g.small ? dist : dist / Math.max(0.4, Math.min(1, R / 3.5)); /* cây nhỏ chiếm ít điểm ảnh nên chuyển sang bản nhẹ sớm hơn */ if (g.xa.length && e - R > 120) put(g.xa, i, nx++); else if (g.back.length && e - R > 58) put(g.back, i, nb++); else if (e - R * 0.5 > g.lod) put(g.far, i, nf++); else put(g.near, i, nn++);
       }
       const end = (l: THREE.InstancedMesh[], n: number) => { for (const o of l) { o.count = n; o.visible = n > 0; if (!n) continue; o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.addUpdateRange(0, n * 16); o.instanceMatrix.needsUpdate = true; if (o.instanceColor) { o.instanceColor.clearUpdateRanges(); o.instanceColor.addUpdateRange(0, n * 3); o.instanceColor.needsUpdate = true; } } }; end(g.near, nn); end(g.far, nf); end(g.back, nb); end(g.xa, nx);
     }

@@ -69,8 +69,8 @@ const puff = (r: Rng, n: number, c: V, rad: V, size: number, hex: number, hex2 =
 const bent = (h: number, b: number): V[] => [[0, -0.4, 0], [b * 0.25, h * 0.35, 0], [b * 0.7, h * 0.7, 0], [b, h, 0]];
 
 /** Biến thể: `round` theo dáng tán, `bush` theo dáng bụi; các loại khác chỉ có một hình. */
-export function plantGeo(kind: Plant, dang = '', hat = 0, reu = 0): PlantGeo {
-  if (kind === 'round' && dang && dang !== 'cothu') return { ...cay(dang as Exclude<Dang, 'cothu'>, hat + 1, reu), tex: 'la', bark: 'tree_cong', tint: [0.22, 0.32] };
+export function plantGeo(kind: Plant, dang = '', hat = 0, reu = 0, cong3d = true): PlantGeo {
+  if (kind === 'round' && dang && dang !== 'cothu') return { ...cay(dang as Exclude<Dang, 'cothu'>, hat + 1, reu, cong3d), tex: 'la', bark: 'tree_cong', tint: [0.22, 0.32] };
   if (kind === 'bush') return { ...bui((dang || 'vom') as DangBui, hat + 1), tex: 'la', tint: [0.22, 0.34] };
   const r = rng(kind.length * 971 + kind.charCodeAt(0) * 13 + kind.charCodeAt(1));
   const T: Partial<Record<Plant, () => PlantGeo>> = {
