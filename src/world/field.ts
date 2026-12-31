@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Kit, Plant, PlantI } from '../kit/kit.ts';
 import { fbm, rng } from '../core/random.ts';
+import { CANH, chonDang } from '../kit/moi-truong.ts';
 import { plantGeo, type PlantGeo } from './plants.ts';
 import { tex } from './pbr.ts';
 import { wind, type Backdrop, type HeightFn } from './realize.ts';
@@ -11,7 +12,8 @@ const windy = (m: THREE.MeshStandardMaterial, amt: number, leaf: boolean) => {
  #ifdef USE_INSTANCING
  vec4 wp=instanceMatrix*vec4(position,1.);float ph=wp.x*.35+wp.z*.27;float q=max(position.y,0.)*${amt.toFixed(3)};transformed.x+=(sin(uW*1.5+ph)+.45*sin(uW*3.7+ph*2.3+position.y))*q;transformed.z+=cos(uW*1.25+ph)*q*.7;
  #endif`);
-    // Pháp tuyến tán lá không lật theo mặt thẻ; ánh sáng xuyên qua lá khi nhìn ngược nắng.
+    // Ảnh thu nhỏ làm lá thưa dần, bù lại độ đục theo mức mip. Pháp tuyến tán lá không lật theo mặt thẻ; ánh sáng xuyên qua lá khi nhìn ngược nắng.
+    if (leaf && m.map) s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', '{vec2 tl=vMapUv*vec2(2048.,1024.);float ml=max(0.,.5*log2(max(dot(dFdx(tl),dFdx(tl)),dot(dFdy(tl),dFdy(tl)))));diffuseColor.a*=1.+min(ml,4.)*.16;}\n#include <alphatest_fragment>');
     if (leaf) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;{float tY=(vec4(normal,0.)*viewMatrix).y,lum=dot(diffuseColor.rgb,vec3(.33));/* đáy và lòng tán tối, ngọn sáng ngả vàng; mỗi lá nghiêng một chút theo vân ảnh */diffuseColor.rgb*=mix(vec3(.52,.6,.62),vec3(1.12,1.1,.92),smoothstep(-.7,.8,tY));vec2 gd=vec2(dFdx(lum),dFdy(lum));normal=normalize(normal+vec3(clamp(gd*14.,-.45,.45),0.));}').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
  #if NUM_DIR_LIGHTS > 0
  {float bk=max(0.,dot(-directionalLights[0].direction,geometryViewDir));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.5)*directionalLights[0].color*(pow(bk,2.5)*.26+.04);}
@@ -19,11 +21,16 @@ const windy = (m: THREE.MeshStandardMaterial, amt: number, leaf: boolean) => {
   }; m.customProgramCacheKey = () => `gio${amt}${leaf}`; return m;
 };
 const mats: Record<string, THREE.MeshStandardMaterial> = {};
-const LEAF = { broad: 'leaf_broad.webp', fine: 'leaf_fine.webp', pine: 'leaf_pine.webp' } as const;
-const leafMat = (t: PlantGeo['tex'], small: boolean) => (mats[t + small] ??= windy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: t === 'none' ? 0.6 : 0.72, side: THREE.DoubleSide, map: t === 'none' ? null : tex(LEAF[t], true, false), color: t === 'none' ? 0xffffff : new THREE.Color(3, 3, 3), alphaTest: t === 'none' ? 0 : 0.42 }), small ? 0.06 : 0.011, t !== 'none' || !small));
+const leafMat = (t: PlantGeo['tex'], small: boolean) => (mats[t + small] ??= windy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: t === 'none' ? 0.6 : 0.72, side: THREE.DoubleSide, map: t === 'none' ? null : tex('leaf_spray.webp', true, false), color: t === 'none' ? 0xffffff : new THREE.Color(2.7, 2.7, 2.7), alphaTest: t === 'none' ? 0 : 0.4 }), small ? 0.06 : 0.011, t !== 'none' || !small));
 const barkMat = (b = 'bark') => (mats['b' + b] ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: tex(b + '_c.jpg'), normalMap: b.startsWith('tree') ? tex(b + '_n.jpg', false) : null, color: b.startsWith('tree') ? 0xffffff : new THREE.Color(1.5, 1.5, 1.5) }));
 const SMALL = new Set<Plant>(['rice', 'reed', 'hedge', 'tea', 'buckwheat', 'lotus']), THIN = new Set<Plant>([...SMALL, 'bush']);
-const geos = new Map<Plant, PlantGeo>(); const geo = (k: Plant) => { let g = geos.get(k); if (!g) { g = plantGeo(k); geos.set(k, g); } return g; };
+const geos = new Map<string, PlantGeo>(); const geo = (key: string) => { let g = geos.get(key); if (!g) { const [k, d, h, r] = key.split(':'); g = plantGeo(k as Plant, d, +(h ?? 0), +(r ?? 0)); geos.set(key, g); } return g; };
+/** Dáng của từng cây trong môi trường của cảnh: cố định theo số ngẫu nhiên của cây, cây trong khuôn viên theo dáng cây được chăm. */
+const khoa = (kit: Kit, p: PlantI): string => {
+  if (p.kind !== 'round' && p.kind !== 'bush') return p.kind; const u = (p.tint * 97.31) % 1, h = Math.floor(((p.tint * 41.7) % 1) * 2), c = CANH[kit.moiTruong], trong = kit.xen > 0 && c !== CANH['do-thi'] && Math.hypot(p.x, p.z) < kit.xen;
+  if (p.kind === 'bush') return `bush:${chonDang(trong ? CANH['khuon-vien'].bui : c.bui, u)}:0`;
+  const d = p.dang ?? chonDang(trong ? CANH['khuon-vien'].dang : c.dang, u); return d === 'cothu' ? 'round:cothu' : `round:${d}:${h}:${c.reu}`;
+};
 
 interface Group { xa: THREE.InstancedMesh[]; near: THREE.InstancedMesh[]; far: THREE.InstancedMesh[]; back: THREE.InstancedMesh[]; m: Float32Array; c: Float32Array; p: Float32Array; n: number; lod: number; cut: number; small: boolean }
 /** Bản cho cây ngoài 58 m: giữ một nửa số thẻ lá, phóng to thẻ còn lại để tán đầy như cũ. */
@@ -45,14 +52,14 @@ function thanGon(g: THREE.BufferGeometry): THREE.BufferGeometry {
 export class PlantField {
   group = new THREE.Group(); private gs: Group[] = []; private f = new THREE.Frustum(); private pm = new THREE.Matrix4(); private s = new THREE.Sphere(); private last = new THREE.Matrix4(); private fresh = true;
   constructor(kit: Kit, density: number, height: HeightFn, bd: Backdrop | null) {
-    const by = new Map<Plant, PlantI[]>(), all = density < 1 ? kit.plants.filter((p, i) => !THIN.has(p.kind) || i % 10 < density * 10) : [...kit.plants]; if (kit.vung) all.push(...kit.vung.cay(height, density)); if (kit.backdrop && !kit.cave) all.push(...this.forest(kit, density, height, bd));
-    for (const p of all) { const l = by.get(p.kind); if (l) l.push(p); else by.set(p.kind, [p]); }
+    const by = new Map<string, PlantI[]>(), mt = CANH[kit.moiTruong], all = density < 1 ? kit.plants.filter((p, i) => !THIN.has(p.kind) || i % 10 < density * 10) : [...kit.plants]; if (kit.vung) all.push(...kit.vung.cay(height, density)); if (kit.backdrop && !kit.cave) all.push(...this.forest(kit, density, height, bd));
+    for (const p of all) { const k = khoa(kit, p), l = by.get(k); if (l) l.push(p); else by.set(k, [p]); }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
-    for (const [kind, list] of by) {
-      const g = geo(kind), small = SMALL.has(kind), n = list.length, m = new Float32Array(n * 16), cl = new Float32Array(n * 3), p = new Float32Array(n * 5), ref = g.leaf ?? g.trunk!; ref.computeBoundingSphere(); const R = Math.max(ref.boundingSphere!.radius, g.trunk ? (g.trunk.computeBoundingSphere(), g.trunk.boundingSphere!.radius) : 0);
-      list.forEach((v, i) => { const s = v.s; m4.compose(new THREE.Vector3(v.x, v.y, v.z), q.setFromAxisAngle(up, v.r), new THREE.Vector3(s, s * (0.93 + ((v.tint * 13) % 1) * 0.16), s)); m.set(m4.elements, i * 16); const k = 0.8 + ((v.tint * 7) % 1) * 0.36; c.setRGB(k * (1 + (v.tint - 0.5) * 0.22), k, k * (1 - (v.tint - 0.5) * 0.2)); cl.set([c.r, c.g, c.b], i * 3); p.set([v.x, v.y + ref.boundingSphere!.center.y * s, v.z, R * s, s], i * 5); });
+    for (const [key, list] of by) {
+      const kind = key.split(':')[0] as Plant, g = geo(key), xanh = kind === 'round' || kind === 'bush' || kind === 'pine', small = SMALL.has(kind), n = list.length, m = new Float32Array(n * 16), cl = new Float32Array(n * 3), p = new Float32Array(n * 5), ref = g.leaf ?? g.trunk!; ref.computeBoundingSphere(); const R = Math.max(ref.boundingSphere!.radius, g.trunk ? (g.trunk.computeBoundingSphere(), g.trunk.boundingSphere!.radius) : 0);
+      list.forEach((v, i) => { const s = v.s; m4.compose(new THREE.Vector3(v.x, v.y, v.z), q.setFromAxisAngle(up, v.r), new THREE.Vector3(s, s * (0.93 + ((v.tint * 13) % 1) * 0.16), s)); m.set(m4.elements, i * 16); const k = 0.8 + ((v.tint * 7) % 1) * 0.36; if (xanh) { /* màu đổi theo mảng rộng của đất cộng khác biệt riêng từng cây */ const w = (fbm(v.x * 0.018, 5, v.z * 0.018, 2) + (v.tint - 0.5) * 0.9) * mt.lech; c.setRGB(k * mt.mau[0] * (1 + w), k * mt.mau[1] * (1 + w * 0.25), k * mt.mau[2] * (1 - w * 0.6)); } else c.setRGB(k * (1 + (v.tint - 0.5) * 0.22), k, k * (1 - (v.tint - 0.5) * 0.2)); cl.set([c.r, c.g, c.b], i * 3); p.set([v.x, v.y + ref.boundingSphere!.center.y * s, v.z, R * s, s], i * 5); });
       const mk = (e: THREE.BufferGeometry, mat: THREE.Material, tint: boolean, shadow: boolean) => { const o = new THREE.InstancedMesh(e, mat, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (tint) { o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); o.instanceColor.setUsage(THREE.DynamicDrawUsage); } o.castShadow = shadow; o.receiveShadow = true; o.frustumCulled = false; o.count = 0; this.group.add(o); return o; };
-      const near: THREE.InstancedMesh[] = [], far: THREE.InstancedMesh[] = [], back: THREE.InstancedMesh[] = [], xa: THREE.InstancedMesh[] = [], lm = leafMat(g.tex, small), sh = !small || kind === 'tea'; if (g.trunk) near.push(mk(g.trunk, barkMat(g.bark), false, true)); if (g.leaf) near.push(mk(g.leaf, lm, true, sh)); const lod = g.farLeaf || g.farTrunk ? 34 : 1e9;
+      const near: THREE.InstancedMesh[] = [], far: THREE.InstancedMesh[] = [], back: THREE.InstancedMesh[] = [], xa: THREE.InstancedMesh[] = [], lm = leafMat(g.tex, small), sh = !small || kind === 'tea'; if (g.trunk) near.push(mk(g.trunk, barkMat(g.bark), false, true)); if (g.leaf) near.push(mk(g.leaf, lm, true, sh)); const nhe = !small && g.leaf && !g.farLeaf ? thinCards(g.leaf) : null; if (nhe && nhe !== g.leaf) g.farLeaf = nhe; const lod = kind === 'bush' ? 22 : g.farLeaf || g.farTrunk ? 34 : 1e9;
       if (lod < 1e9) { if (g.trunk) far.push(mk(g.farTrunk ?? g.trunk, barkMat(g.bark), false, false)); if (g.leaf) far.push(mk(g.farLeaf ?? g.leaf, lm, true, true)); }
       if (!small && kind !== 'bush') { if (g.trunk) back.push(mk(g.farTrunk ?? g.trunk, barkMat(g.bark), false, false)); if (g.leaf) back.push(mk(thinCards(g.farLeaf ?? g.leaf), lm, true, false)); if (kit.vung) { if (g.trunk) xa.push(mk(thanGon(g.farTrunk ?? g.trunk), barkMat(g.bark), false, false)); if (g.leaf) xa.push(mk(thinCards(thinCards(g.farLeaf ?? g.leaf)), lm, true, false)); } }
       this.gs.push({ xa, near, far, back, m, c: cl, p, n, lod, cut: small ? (kind === 'rice' || kind === 'reed' ? 75 : 95) : kind === 'bush' ? 420 : 1e9, small });
@@ -66,7 +73,7 @@ export class PlantField {
   }
   /** Bày mọi cây trong bán kính `R` bằng bản nhẹ để vẽ bóng tầm xa; gọi lại với null để trở về cách vẽ thường. */
   bong(x: number | null, z = 0, R = 0) {
-    this.fresh = true; for (const g of this.gs) { if (g.small) continue; const l = g.xa.length ? g.xa : g.back.length ? g.back : g.near; if (l !== g.near) for (const o of l) o.castShadow = x !== null; if (x === null) continue; let k = 0; for (let i = 0; i < g.n; i++) { if (Math.hypot(g.p[i * 5] - x, g.p[i * 5 + 2] - z) > R) continue; for (const o of l) { const A = o.instanceMatrix.array; for (let j = 0; j < 16; j++) A[k * 16 + j] = g.m[i * 16 + j]; } k++; } for (const o of [...g.near, ...g.far, ...g.back, ...g.xa]) o.visible = false; for (const o of l) { o.count = k; o.visible = k > 0; o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.needsUpdate = true; } }
+    this.fresh = true; for (const g of this.gs) { if (g.small) continue; const l = g.xa.length ? g.xa : g.back.length ? g.back : g.far.length ? g.far : g.near; if (l !== g.near) for (const o of l) o.castShadow = x !== null; if (x === null) continue; let k = 0; for (let i = 0; i < g.n; i++) { if (Math.hypot(g.p[i * 5] - x, g.p[i * 5 + 2] - z) > R) continue; for (const o of l) { const A = o.instanceMatrix.array; for (let j = 0; j < 16; j++) A[k * 16 + j] = g.m[i * 16 + j]; } k++; } for (const o of [...g.near, ...g.far, ...g.back, ...g.xa]) o.visible = false; for (const o of l) { o.count = k; o.visible = k > 0; o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.needsUpdate = true; } }
   }
   update(cam: THREE.Camera, bx: number, bz: number) {
     this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const a = this.pm.elements, b = this.last.elements; let d = 0; for (let i = 0; i < 16; i++) d += Math.abs(a[i] - b[i]); if (d < 0.02 && !this.fresh) return; this.fresh = false; this.last.copy(this.pm); this.f.setFromProjectionMatrix(this.pm);
