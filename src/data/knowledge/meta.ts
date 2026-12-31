@@ -2,7 +2,7 @@ import type { HistoricalSite, ReconstructionClass } from './schema.ts';
 import { NATIONAL, WORLD } from './designations.ts';
 import { PERIODS } from './periods.ts';
 import { sourceById } from './sources.ts';
-import raw from './site-meta.json';
+import raw from './site-meta.json' with { type: 'json' };
 
 type Row = [status: number, periods: number[], first: number | null, milestones: number, sources: number, matched: number, recon: number, footprint: number, approx: number];
 const META = raw as unknown as Record<string, Row>;

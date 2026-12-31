@@ -134,6 +134,8 @@ export class SiteWorld {
     const want = this.room ? 1 : 0; if (Math.abs(want - this.phong) < 0.004) return; const t = (this.phong += (want - this.phong) * Math.min(1, dt * 2.4)), q = preset(this.time), n = this.time === 'night'; TRONG.value = t;
     this.hemi.color.set(q.hemiS).lerp(SAU.set(0xfff0dc), t); this.hemi.groundColor.set(q.hemiG).lerp(SAU.set(0xe8d2b4), t); this.hemi.intensity = q.hemi + (n ? 0.1 : 0.75) * t; if (this.renderer) this.renderer.toneMappingExposure = q.exp * (1 + (n ? 0.05 : 0.14) * t);
   }
+  /** 0 ngoài trời, tới 1 trong lòng núi. */
+  get trongHang() { return this.kit.hang ? Math.max(0, this.dark) : 0; }
   /** Chuyển dần ánh sáng, sương và phơi sáng khi đi từ ngoài trời vào lòng hang. */
   private sau(dt: number) {
     const q = preset(this.time), want = this.kit.hang!.toi(this.body.x, this.body.z); if (Math.abs(want - this.dark) < 0.002) return; const t = this.dark < 0 ? want : this.dark + (want - this.dark) * Math.min(1, dt * 1.8); this.dark = t; const mix = (a: number, b: number) => a + (b - a) * t, c = SAU;

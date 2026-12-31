@@ -9,12 +9,14 @@
 - Tháp chuông nhà thờ, tháp mộ, tượng và đài đặc ngoài đời thì trong mô hình cũng không vào được. Đồ đạc trong nhà là phục dựng.
 - Không dùng ảnh hay dữ liệu của Google Maps vì điều khoản sử dụng không cho phép.
 - Năm và số liệu được so tự động với bài Wikipedia ở những nơi có bài, phần lệch đã xem lại bằng tay. Các câu không chứa số và những nơi chưa có bài thì chưa kiểm. Một số nơi mới thêm chỉ biết tọa độ tới cấp xã, có ghi rõ trên thẻ. Cần rà soát trước khi dùng cho giảng dạy hoặc xuất bản.
+- Chỉ Văn Miếu và Mỹ Sơn được soát tỉ lệ theo ảnh (mức 3 trong `docs/FIDELITY_REGISTRY.md`), và cả hai vẫn có phần phỏng dựng. 87 nơi chưa đối chiếu được với ảnh.
 - Đường ranh giới tỉnh là gần đúng, không có giá trị pháp lý.
 - 31 địa điểm chưa có mốc lịch sử vì không tìm được nguồn đủ tin cậy.
 - Dòng thời gian của địa điểm không đổi hình 3D theo thời kỳ. Chỉ Văn Miếu có ảnh xưa trong ứng dụng; vài nơi khác dẫn liên kết tới trang gốc.
 
 ## Âm thanh
 
+- Nền âm mỗi nơi (gió, sóng, thác, suối, ve, chim, ếch, chuông, xe) suy từ thứ có trong cảnh và do máy tổng hợp, không phải thu tại chỗ. Tiếng chuông không mô phỏng một quả chuông cụ thể nào.
 - Lời thuyết minh là giọng máy Piper, có chỗ đọc chưa chuẩn tên riêng, tên tiếng dân tộc và tiếng nước ngoài. Đây không phải giọng phát thanh viên.
 
 ## Kỹ thuật

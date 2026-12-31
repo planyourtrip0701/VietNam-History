@@ -17,6 +17,15 @@ Một phần nhóm không có ảnh đã được chỉnh theo mô tả kiến t
 
 Các nơi không ảnh còn lại chưa đủ mô tả để sửa thêm.
 
+## Phong hoá, cỏ và rừng theo nơi
+
+Các trường của `Kit` để chỉnh từng nơi; giá trị -1 nghĩa là lấy theo loại địa điểm:
+
+- `reu`: độ phong hoá 0–1 của vôi cổ, gạch, gạch Chăm (`PHONG_HOA` trong `src/world/realize.ts`).
+- `xen`: bán kính thảm cỏ cắt ngắn, ngoài đó mới có cỏ dại.
+- `batTrang`: lát gạch vuông 30 cm. `rung`: từ bán kính này sườn đồi là rừng.
+- `kalanMon`, `tuongSut` (`src/kit/thap-mon.ts`): tháp và tường gạch Chăm xây theo từng hàng, mòn và sụt.
+
 ## Chuyển động
 
 - **Cửa** (`k.cua` trong `src/kit/kit.ts`, vẽ ở `src/world/dong.ts`): cửa bức bàn, cửa ván, cửa kính pa-nô tự mở khi nhân vật hoặc khách tới gần, khép lại khi đi xa. Nhân vật đưa tay đẩy; bật nhạc thì có tiếng gỗ kêu. Cánh cửa chỉ là hình vẽ, không cản đường, nên không ai bị kẹt. Cửa cuốn, cửa đặc vốn khóa ngoài đời vẫn để đóng.

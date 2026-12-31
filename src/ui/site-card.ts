@@ -1,5 +1,6 @@
 import { save, toggleFav } from '../core/store.ts';
 import { EVENTS } from '../data/knowledge/events.ts';
+import { fidelityOf, LEVEL_LABEL, ORIGIN_LABEL } from '../data/knowledge/fidelity.ts';
 import { metaOf } from '../data/knowledge/meta.ts';
 import { periodById } from '../data/knowledge/periods.ts';
 import { RECON_LABEL, RECON_NOTE, STATUS_LABEL, STATUS_NOTE } from '../data/knowledge/schema.ts';
@@ -29,6 +30,7 @@ export function trust(s: Site): HTMLElement {
   const row = (k: string, ...v: (Node | string)[]) => l.append(el('dt', '', k), el('dd', '', ...v));
   row('Nội dung', m.milestones ? `${STATUS_NOTE[m.status]} Có ${m.milestones} mốc, ${m.sources} nguồn.` : 'Chưa có dòng thời gian vì chưa tìm được nguồn đủ chắc.');
   row('Mô hình 3D', `${RECON_LABEL[m.recon.class]}. ${RECON_NOTE[m.recon.class]}`, m.recon.footprint ? ' Nhà cửa, đường sá xung quanh theo OpenStreetMap.' : '');
+  const f = fidelityOf(s.id); row('Độ chân thực', `Mức ${f.level}/3: ${LEVEL_LABEL[f.level].toLowerCase()}. ${f.origins.map((o) => ORIGIN_LABEL[o]).join('; ')}.`, f.basis ? ` ${f.basis} Còn lại: ${f.guess}` : '', f.reviewed ? ` Soát lần gần nhất ${f.reviewed.split('-').reverse().join('/')}.` : '');
   if (m.national) row('Danh hiệu', `${m.national.name}, Quyết định ${m.national.decision} ngày ${m.national.date}.`);
   if (m.world) row('UNESCO', link(m.world.url, m.world.name));
   if (m.approxLocation) row('Vị trí', 'Toạ độ gần đúng, lấy theo xã hoặc phường.');

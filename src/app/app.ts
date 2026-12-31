@@ -32,6 +32,7 @@ import { loadPeople } from '../world/people.ts';
 import { loadScan } from '../world/scan.ts';
 import { SiteWorld } from '../world/site.ts';
 import { MUA } from '../world/thoi-tiet.ts';
+import { nenAm } from '../core/ambience.ts';
 import { Controls } from './input.ts';
 import { DATA, Packs } from './packs.ts';
 import { parseRoute, to, type Route } from './routes.ts';
@@ -102,7 +103,7 @@ export class App {
   private sounds(w: SiteWorld, dt: number) {
     if (!this.music.on) return;
     if (w.speed > 0.4 && w.body.grounded) { this.stride += w.speed * dt; if (this.stride > (w.speed > 4 ? 1.15 : 0.72)) { this.stride = 0; this.music.footstep(!!w.room, w.speed > 4); } } else this.stride = 0.4;
-    this.music.life(dt);
+    this.music.setSau(w.trongHang); this.music.life(dt);
   }
   /** Ghi chỗ đứng khi đã đi được một đoạn, để lần sau mở lại đúng nơi. */
   private remember() {
@@ -171,11 +172,11 @@ export class App {
     w.addGuide(w.hero.outfit.id === 'aodai' ? 'aodaido' : 'aodai'); if (pose) w.placeAt(pose.x, pose.y, pose.z, pose.yaw);
     await loadSky(this.time); await w.setTime(this.time, stage.renderer); this.resize();
     w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.setAuto(false); }; w.onCua = () => this.music.cua(); w.onGuide = () => this.prompt();
-    this.music.setWater(kit.falls.length ? 0.5 : kit.water === 'sea' ? 0.34 : 0.04); this.music.setPlace(!!kit.cave, this.time); this.music.mua = MUA.on && !kit.cave ? 0.16 : 0;
+    this.music.setPlace(nenAm(kit, s.kind, this.time === 'night'), this.time); this.music.mua = MUA.on && !kit.cave ? 0.16 : 0;
     await step(80); await stage.renderer.compileAsync(w.scene, w.camera).catch(() => undefined); old?.dispose(); // huỷ sau khi biên dịch để dùng lại shader
     this.hud.render(); this.hud.show(true); for (const i of save.seen[s.id] ?? []) if (kit.spots[i]) w.markSeen(kit.spots[i]);
   }
-  private dropWorld() { this.player.guide(null); this.world?.dispose(); this.world = null; this.site = null; this.history = null; this.chia = []; this.narrator.stop(); if (this.stage) this.stage.renderer.toneMappingExposure = 1; }
+  private dropWorld() { this.player.guide(null); this.music.setPlace(null, this.time); this.world?.dispose(); this.world = null; this.site = null; this.history = null; this.chia = []; this.narrator.stop(); if (this.stage) this.stage.renderer.toneMappingExposure = 1; }
 
   // ---------------------------------------------------------------- trong cảnh
   milestonesAt(q: Spot): Moc[] { return this.chia[this.world?.kit.spots.indexOf(q) ?? -1] ?? []; }
@@ -208,7 +209,7 @@ export class App {
     const w = this.world!, b = w.body; b.spawn(r.tx, r.tz, r.y0 + 0.2);
     w.heading = w.openView(Math.hypot(r.x - b.x, r.z - b.z) > 0.4 ? Math.atan2(r.x - b.x, r.z - b.z) : Math.atan2(-r.s, -r.c)); w.yaw = w.heading + Math.PI; w.pitch = w.fp ? 0.02 : 0.16;
   }
-  async setTime(t: TimeOfDay) { const w = this.world; this.time = t; this.music.setPlace(!!w?.kit.cave, t); if (!w) return; await loadSky(t).catch(() => undefined); await w.setTime(t, this.renderer); this.resize(); }
+  async setTime(t: TimeOfDay) { const w = this.world; this.time = t; if (!w) return; this.music.setPlace(nenAm(w.kit, this.site!.kind, t === 'night'), t); await loadSky(t).catch(() => undefined); await w.setTime(t, this.renderer); this.resize(); }
   async setRain(on: boolean) { MUA.on = on; const w = this.world; this.music.mua = on && !w?.kit.cave ? 0.16 : 0; this.music.setWater(this.music.water); if (w) await this.setTime(this.time); }
   setQuality(q: Save['quality']) { save.quality = q; persist(); const st = this.stage!; st.quality = q === 'auto' ? st.guess() : q; const p = this.pose(); if (p) void this.enter(p.site, p); }
   async photo() {
