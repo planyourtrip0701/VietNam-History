@@ -44,8 +44,8 @@ Ghi chú về các cột:
 
 ### Thánh địa Cát Tiên (mức 1)
 
-- Căn cứ: Chủ nhân di tích còn được tranh luận, chưa nên gọi là tháp Chăm. Linga cao 2,1 m, tường còn cao 2 tới 2,5 m theo báo chí.
-- Phần phỏng dựng: Mặt bằng các gò và cách xếp phế tích là phỏng dựng.
+- Căn cứ: Chủ nhân di tích còn được tranh luận, chưa nên gọi là tháp Chăm. Linga cao 2,1 m, yoni 2,26 m, gò chính 12 × 12 m, tường còn cao 2 tới 2,5 m theo báo chí.
+- Phần phỏng dựng: Mặt bằng các gò phụ, khung cửa đá, đường kính linga và cách xếp phế tích là phỏng dựng.
 - Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
 
 ### Tháp Bà Ponagar (mức 2)

@@ -18,7 +18,7 @@ Ngày 31/12/2026, nhánh `feat/vietnam-history-experience`. Số đo hình ảnh
 | Tán lá quá tươi; cây trên đồi to như cây gần | Màu và cỡ cây không đổi theo khoảng cách | Đã sửa chung |
 | Nhà phố từ bản đồ thật mọc trên đồi dựng tay | Lớp nhà không biết tới đồi | Đã sửa chung |
 | Khuê Văn Các sai tỉ lệ | Dựng theo trí nhớ hình dáng | Đã dựng lại theo số đo |
-| Tháp Chăm đỏ, thẳng, mới | Dùng khối hộp trơn, chung một khuôn | Đã dựng lại: Mỹ Sơn, 10 nơi tháp Chăm và 3 nơi thuộc nền văn hoá khác (xem mục Tháp gạch) |
+| Tháp Chăm đỏ, thẳng, mới | Dùng khối hộp trơn, chung một khuôn | Đã dựng lại: Mỹ Sơn, 10 nơi tháp Chăm Chót Mạt, Vĩnh Hưng; Cát Tiên chỉ chỉnh gò chính và linga (xem mục Tháp gạch) |
 | Vào Bản Giốc không thấy thác | Tre, quán nằm giữa tầm nhìn | Đã sửa; các thác khác **chưa soát** |
 | Trong hang vẫn nghe chim | Chỉ xét `k.cave`, trong khi hang dựng bằng `k.hang` | Đã sửa |
 | Tán cây nhìn gần vón cục | Mỗi cụm lá chỉ có hai tấm phẳng lớn, không có nhánh; mọi nơi dùng chung một dáng cây | Đã thay bằng cây sinh từ cấu trúc cành (`src/world/cay.ts`) |
@@ -85,7 +85,7 @@ Mỗi tháp có một hồ sơ hình dáng riêng trong `src/kit/ho-so-thap.ts`:
 | Đồng Dương | Không có số đo cho phần còn đứng | Chiều cao mảng tường, chỗ sứt |
 | Chót Mạt | Cạnh 5 m, cao trên 10 m | Chia tầng, hoa văn |
 | Vĩnh Hưng | Thân 5,6 × 6,9 m, cao 8,2 m; nguồn khác khoảng 10 m | Bệ (dựng gần đúng), vị trí sứt |
-| Cát Tiên | Linga 2,1 m, tường 2–2,5 m | Mặt bằng các gò |
+| Cát Tiên | Linga 2,1 m, yoni 2,26 m, gò chính 12 × 12 m, tường 2–2,5 m | Các gò phụ, khung cửa đá. Không dựng lại toàn bộ: tường sụt dùng từ đợt trước |
 
 ![Tháp trước và sau](anh/truoc-sau-thap.jpg)
 
