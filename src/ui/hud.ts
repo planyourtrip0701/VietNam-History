@@ -61,7 +61,7 @@ export class Hud {
     const out = [this.auto, voice];
     if (app.history) out.push(iconButton('history', 'Dòng thời gian lịch sử (H)', () => app.openTimeline(), 'time'));
     out.push(this.pin, this.eye, time, iconButton('camera', 'Chụp ảnh lưu niệm', () => void app.photo()), iconButton('dress', 'Chọn trang phục', () => app.openWardrobe()), sound, more, iconButton('help', 'Hướng dẫn', () => app.openHelp()));
-    out.unshift(iconButton('list', 'Danh sách điểm tham quan', () => { this.spots.hidden = !this.spots.hidden; if (!narrow()) this.gon = this.spots.hidden; }, 'list'));
+    out.unshift(iconButton('list', 'Các điểm tham quan', () => { this.spots.hidden = !this.spots.hidden; if (!narrow()) this.gon = this.spots.hidden; }, 'list'));
     if (narrow()) out.push(this.folder(out)); else for (const b of [this.pin, time, sound]) b.classList.add('cach'); // máy tính: một thanh chia bốn nhóm: tham quan, nhìn, không khí, cài đặt
     return out;
   }
