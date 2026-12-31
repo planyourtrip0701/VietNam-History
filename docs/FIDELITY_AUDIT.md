@@ -33,7 +33,7 @@ Ngày 31/12/2026, nhánh `feat/vietnam-history-experience`. Số đo hình ảnh
 
 ## Rủi ro hiệu năng
 
-- Văn Miếu nặng nhất trong nhóm đo, gần 7 triệu tam giác ở mức Cao. Máy yếu cần mức Vừa hoặc Thấp; chế độ Tự động đã lo việc hạ mức.
+- Văn Miếu nặng nhất trong nhóm đo, khoảng 6,7 triệu tam giác ở mức Cao. Máy yếu cần mức Vừa hoặc Thấp; chế độ Tự động đã lo việc hạ mức.
 - Chi tiết thêm vào phải đổi bằng việc bỏ bớt thứ không nhìn thấy. Mỹ Sơn và Bản Giốc nhẹ hơn trước dù chi tiết hơn vì bớt nhà, bớt cỏ cao.
 
 ## Ba nguyên mẫu
@@ -97,19 +97,42 @@ Nguồn: Wikipedia tiếng Việt ([Hòa Lai](https://vi.wikipedia.org/wiki/Th%C
 
 | Môi trường | Số nơi |
 | --- | ---: |
-@@MT@@
+| Khuôn viên di tích được chăm sóc | 126 |
+| Ven sông | 46 |
+| Ven biển | 45 |
+| Khu di tích đô thị | 44 |
+| Rừng núi | 35 |
+| Rừng nhiệt đới | 29 |
+| Đồng bằng | 24 |
+| Địa hình đá | 15 |
+| Vùng khô hạn, thảm thưa | 7 |
 
 - Cành lá vẽ bằng mã (`scripts/build_la.py`), không lấy từ ảnh nào.
-- Mẫu 190 nơi, trước → sau: tán xuyên nhà 35 → 2 cây, gốc nằm trong tường 2 → 0, gốc trùng nhau 144 → 15. Tổng số cây lớn giảm từ 86.709 xuống 72.717.
+- Đếm trên cả 371 nơi, trước → sau: tán xuyên nhà 76 → 2 cây (Tam Đảo, chùa Dơi), gốc nằm trong tường 6 → 0, gốc trùng nhau 278 → 34. Cây lớn 165.956 → 137.982; bụi 140.278 → 152.475. Cách đếm là hình học trên dữ liệu cảnh, không phải soi mắt từng nơi.
 
 ![Cây trước và sau](anh/truoc-sau-cay.jpg)
 
 ## Kiểm chứng
 
-- Vitest đạt toàn bộ. Khi máy quá tải, bài ruộng bậc thang trong `troi.test.ts` quá hạn 5 giây một lần; chạy lại riêng thì đạt.
+- Vitest: 24 tệp, 833 bài đạt, chạy khi không ai sửa code.
 - E2E bản build bằng Chromium: máy tính, iPhone 13 giả lập, 13 trang, các tình huống mất WebGL và mất mạng đều đạt.
-- Mở lần lượt 371 cảnh ở mức Vừa: không lỗi JS, shader, WebGL. Trung bình 687 lệnh vẽ, 3,13 triệu tam giác, bằng lần quét trước đợt này. Nặng nhất: Văn Miếu 7,5 triệu tam giác, đình Đình Bảng 1.515 lệnh vẽ.
-- Đổi qua lại Ngọ Môn và Văn Miếu tám lần: bộ nhớ đứng yên ở khoảng 247 và 320 MB.
+- Mở lần lượt 371 cảnh ở mức Vừa: không lỗi JS, shader, WebGL. 273 cảnh mở trên bản dựng ngay trước khi sửa tháp Vĩnh Hưng và bệ tượng Mỹ Sơn, 98 cảnh trên bản sau đó; hai nơi này được chụp kiểm tra lại riêng.
+- Đổi qua lại Ngọ Môn và Văn Miếu tám lần ở mức Thấp: bộ nhớ đứng yên ở khoảng 234 và 307 MB.
+- Mức Thấp, Vừa, Cao, Rất cao đều dựng được ở Mỹ Sơn, Cúc Phương, Ponagar.
+- Ảnh thu nhỏ mới chụp lại cho 44 nơi (tháp gạch, rừng nhiệt đới, vùng khô); các nơi khác vẫn là ảnh với cây kiểu cũ.
+
+| Đo trước → sau | Lệnh vẽ | Tam giác |
+| --- | --- | --- |
+| 371 cảnh, mức Vừa, trung bình | 687 → 720 | 3,13 → 2,97 triệu |
+| 51 góc máy, mức Cao, trung bình | 596 → 645 | 3,84 → 3,24 triệu |
+| Văn Miếu, cổng | 993 → 1.054 | 6,63 → 6,11 triệu |
+| Mỹ Sơn, lối vào | 613 → 727 | 5,89 → 4,58 triệu |
+| Bản Giốc, lối vào | 496 → 561 | 4,95 → 3,36 triệu |
+| Tràng An | 871 → 994 | 5,02 → 3,41 triệu |
+| Ngọ Môn | 968 → 1.012 | 5,16 → 4,63 triệu |
+| Tháp Dương Long, lối vào | 567 → 613 | 3,12 → 3,84 triệu |
+
+Số lệnh vẽ tăng khoảng 5–8% vì mỗi cảnh có nhiều dáng cây hơn. Trên cùng 273 cảnh, số ảnh vật liệu gần như không đổi (116 → 114), số hình khối tăng từ 311 lên 334. Thời gian vào cảnh trên máy đo không đổi đáng kể (trung vị 6,4 → 6,2 giây ở nhóm tháp, 8,8 → 9,2 giây ở nhóm còn lại, dựng bằng CPU). **Chưa đo tốc độ khung hình trên GPU thật.**
 
 ## Lộ trình ưu tiên
 

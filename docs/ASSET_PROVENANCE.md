@@ -18,7 +18,7 @@ Sinh bởi `scripts/check_assets.ts`. Đừng sửa tay. Dấu vết từng tệ
 | Địa hình xa | 35 | 8,9 | Terrain Tiles trên AWS Open Data (Mapzen/Tilezen: SRTM, GMTED2010, ETOPO1…) | theo từng nguồn, có ghi công | lấy mẫu lại | `scripts/build_terrain.py` |
 | Bản đồ cả nước | 4 | 0,9 | Terrain Tiles; ranh giới Natural Earth 1:10m | theo nguồn địa hình; phạm vi công cộng | gộp thành 34 đơn vị theo Nghị quyết 202/2025/QH15, đơn giản hoá | `scripts/build_map.py` |
 | Lời thuyết minh | 379 | 41,2 | Dự án tự viết lời; giọng máy Piper vi_VN-vais1000-medium (bộ dữ liệu VAIS-1000) | giọng: CC BY 4.0 | tổng hợp, nén MP3 32 kbps | `scripts/voice_text.ts`, `scripts/build_voice.py` |
-| Ảnh thu nhỏ | 371 | 12,0 | Chụp từ cảnh 3D của chính ứng dụng | của dự án (cảnh có bản quét CC BY 4.0) | không | `scripts/build_thumbs.mjs` |
+| Ảnh thu nhỏ | 371 | 12,1 | Chụp từ cảnh 3D của chính ứng dụng | của dự án (cảnh có bản quét CC BY 4.0) | không | `scripts/build_thumbs.mjs` |
 | Ảnh tư liệu | 1 | 0,2 | Wikimedia Commons (danh sách bên dưới) | theo từng ảnh | bản 960 px | tải tay |
 
 Phông chữ Phudu và Be Vietnam Pro theo SIL OFL 1.1, đóng gói qua Fontsource. Biểu tượng tự vẽ trong `src/ui/icons.ts`. Nhạc và âm thanh môi trường tổng hợp bằng Web Audio trong `src/core/audio.ts`, không dùng bản ghi.

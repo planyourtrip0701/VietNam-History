@@ -92,7 +92,7 @@ Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình
 | Vào Ngọ Môn ở mức Thấp lần đầu | 9,5 MB |
 | Một lời thuyết minh | khoảng 0,2 MB |
 | Vào ra Ngọ Môn và Văn Miếu tám lượt | geometry (279/302), texture (112/99), chương trình shader (67) và heap (khoảng 247/281 MB) không tăng theo lượt |
-| Mở lần lượt 371 cảnh ở mức Vừa | 371/371 không lỗi JavaScript, shader, WebGL; trung bình 687 lệnh vẽ, 3,1 triệu tam giác; nặng nhất Ô Quan Chưởng 1.525 lệnh vẽ |
+| Mở lần lượt 371 cảnh ở mức Vừa | 371/371 không lỗi JavaScript, shader, WebGL; trung bình 720 lệnh vẽ, 2,97 triệu tam giác; nặng nhất phố cổ Đồng Văn 1.559 lệnh vẽ |
 | Mất ngữ cảnh WebGL | tự khôi phục, giữ chỗ đứng |
 
 Các con số này nói về lượng tải và rò rỉ bộ nhớ, không nói gì về FPS trên máy người dùng.
