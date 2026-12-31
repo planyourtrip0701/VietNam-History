@@ -469,6 +469,8 @@ export class Kit {
   /** Khoảng quang trên lối tới cửa hang để nhìn thấy cửa từ xa. */
   private quangLoi(x: number, z: number) { const S = this.start; return this.hang!.cua.some((c, i) => !i && polyDist([[S.x, S.z], [c.x, c.z]], x, z) < 11); }
   settle(site?: { name: string; kind: string }): this {
+    // Lối đất gặp lối lát thì nền lát nằm trên: xếp các lối đất xuống dưới cùng, giữ nguyên thứ tự còn lại.
+    { const mon = (o: PaveOp) => o.t === 'path' && o.s === 'dirt'; this.paves = [...this.paves.filter(mon), ...this.paves.filter((o) => !mon(o))]; }
     for (const f of this.later.splice(0)) f();
     if (site && !this.theme) this.theme = ({ chua: 'den', den: 'den', 'lang-tam': 'lich-su', 'thap-cham': 'phe-tich', thanh: 'lich-su', 'chien-tranh': 'lich-su', 'nha-tho': 'pho', 'bien-dao': 'bien', 'thien-nhien': 'nui', cau: 'pho' } as Record<string, Theme>)[site.kind] ?? (this.biome === 'city' ? 'pho' : site.kind === 'pho-lang' ? 'lang' : 'lich-su');
     if (this.reu < 0) this.reu = ({ 'thap-cham': 0.75, thanh: 0.5, 'lang-tam': 0.3 } as Record<string, number>)[site?.kind ?? ''] ?? 0.12;

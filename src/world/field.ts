@@ -10,18 +10,18 @@ const windy = (m: THREE.MeshStandardMaterial, amt: number, leaf: boolean) => {
   m.onBeforeCompile = (s) => {
     s.uniforms.uW = wind; s.vertexShader = 'uniform float uW;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  #ifdef USE_INSTANCING
- vec4 wp=instanceMatrix*vec4(position,1.);float ph=wp.x*.35+wp.z*.27;float q=max(position.y,0.)*${amt.toFixed(3)};transformed.x+=(sin(uW*1.5+ph)+.45*sin(uW*3.7+ph*2.3+position.y))*q;transformed.z+=cos(uW*1.25+ph)*q*.7;
+ vec4 wp=instanceMatrix*vec4(position,1.);float ph=wp.x*.35+wp.z*.27;float q=max(position.y,0.)*${amt.toFixed(3)};transformed.x+=(sin(uW*1.5+ph)+.45*sin(uW*3.7+ph*2.3+position.y))*q;transformed.z+=cos(uW*1.25+ph)*q*.7;${leaf && amt < 0.05 ? 'transformed+=normal*sin(uW*(4.2+fract(ph)*1.6)+dot(position,vec3(6.1,3.7,5.3)))*(.012+.02*max(0.,sin(uW*.8+ph)));/* từng cành lá rung nhẹ, mạnh lên theo đợt gió */' : ''}
  #endif`);
     // Ảnh thu nhỏ làm lá thưa dần, bù lại độ đục theo mức mip. Pháp tuyến tán lá không lật theo mặt thẻ; ánh sáng xuyên qua lá khi nhìn ngược nắng.
     if (leaf && m.map) s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', '{vec2 tl=vMapUv*vec2(2048.,1024.);float ml=max(0.,.5*log2(max(dot(dFdx(tl),dFdx(tl)),dot(dFdy(tl),dFdy(tl)))));diffuseColor.a*=1.+min(ml,4.)*.16;}\n#include <alphatest_fragment>');
     if (leaf) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;{float tY=(vec4(normal,0.)*viewMatrix).y,lum=dot(diffuseColor.rgb,vec3(.33));/* đáy và lòng tán tối, ngọn sáng ngả vàng; mỗi lá nghiêng một chút theo vân ảnh */diffuseColor.rgb*=mix(vec3(.52,.6,.62),vec3(1.12,1.1,.92),smoothstep(-.7,.8,tY));vec2 gd=vec2(dFdx(lum),dFdy(lum));normal=normalize(normal+vec3(clamp(gd*14.,-.45,.45),0.));}').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
  #if NUM_DIR_LIGHTS > 0
- {float bk=max(0.,dot(-directionalLights[0].direction,geometryViewDir));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.5)*directionalLights[0].color*(pow(bk,2.5)*.26+.04);}
+ {float bk=max(0.,dot(-directionalLights[0].direction,geometryViewDir));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.5)*directionalLights[0].color*(pow(bk,2.5)*.4+.05);}
  #endif`);
   }; m.customProgramCacheKey = () => `gio${amt}${leaf}`; return m;
 };
 const mats: Record<string, THREE.MeshStandardMaterial> = {};
-const leafMat = (t: PlantGeo['tex'], small: boolean) => (mats[t + small] ??= windy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: t === 'none' ? 0.6 : 0.72, side: THREE.DoubleSide, map: t === 'none' ? null : tex('leaf_spray.webp', true, false), color: t === 'none' ? 0xffffff : new THREE.Color(2.7, 2.7, 2.7), alphaTest: t === 'none' ? 0 : 0.4 }), small ? 0.06 : 0.011, t !== 'none' || !small));
+const leafMat = (t: PlantGeo['tex'], small: boolean) => (mats[t + small] ??= windy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: t === 'none' ? 0.6 : 0.84, side: THREE.DoubleSide, map: t === 'none' ? null : tex('leaf_spray.webp', true, false), color: t === 'none' ? 0xffffff : new THREE.Color(2.7, 2.7, 2.7), alphaTest: t === 'none' ? 0 : 0.4 }), small ? 0.06 : 0.011, t !== 'none' || !small));
 const barkMat = (b = 'bark') => (mats['b' + b] ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: tex(b + '_c.jpg'), normalMap: b.startsWith('tree') ? tex(b + '_n.jpg', false) : null, color: b.startsWith('tree') ? 0xffffff : new THREE.Color(1.5, 1.5, 1.5) }));
 const SMALL = new Set<Plant>(['rice', 'reed', 'hedge', 'tea', 'buckwheat', 'lotus']), THIN = new Set<Plant>([...SMALL, 'bush']);
 const geos = new Map<string, PlantGeo>(); const geo = (key: string) => { let g = geos.get(key); if (!g) { const [k, d, h, r] = key.split(':'); g = plantGeo(k as Plant, d, +(h ?? 0), +(r ?? 0)); geos.set(key, g); } return g; };

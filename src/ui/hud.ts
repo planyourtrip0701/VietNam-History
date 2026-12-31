@@ -14,6 +14,8 @@ import { button, dialog, el, ico, iconButton, toast } from './dom.ts';
 
 export const TIMES: [TimeOfDay, string][] = [['dawn', 'Bình minh'], ['morning', 'Buổi sáng'], ['day', 'Buổi trưa'], ['chieu', 'Nắng chiều'], ['dusk', 'Hoàng hôn'], ['night', 'Ban đêm']];
 const GRAPHICS = [['auto', 'Tự động'], ['low', 'Nhẹ'], ['medium', 'Vừa'], ['high', 'Đẹp'], ['ultra', 'Siêu nét 4K']] as const;
+/** Góc nhìn: tên, khoảng cách (m), độ ngẩng (rad). */
+const GOC: [string, number, number][] = [['Gần', 3.2, 0.12], ['Vừa', 5.6, 0.2], ['Xa', 12, 0.3], ['Toàn cảnh', 24, 0.52]];
 const narrow = () => innerWidth <= 760;
 
 export function mocList(l: readonly Moc[]): HTMLElement { return el('ol', 'moc', ...l.map(([k, v]) => el('li', '', el('time', '', k), el('span', '', v)))); }
@@ -51,15 +53,16 @@ export class Hud {
     const { app } = this, press = (b: HTMLElement, on: boolean) => { b.setAttribute('aria-pressed', String(on)); };
     this.auto = iconButton('walk', 'Tự động dẫn tham quan', (b) => press(b, w.toggleAuto()), 'auto'); press(this.auto, false);
     this.pin = iconButton('pin', 'Hiện điểm tham quan (P)', () => this.toggleSpots(), 'diem');
-    this.eye = iconButton('eye', 'Nhìn bằng mắt nhân vật (V)', () => w.eye(), 'eye'); press(this.eye, false);
+    this.eye = iconButton('eye', 'Góc nhìn (C)', (b) => this.menu(b, [...GOC.map(([n, d, p]): MenuItem => [n, !w.fp && Math.abs(w.dist - d) < 0.6, () => { this.goc(d, p); }]), ['Mắt nhân vật', w.fp, () => w.eye()] as MenuItem]), 'eye'); press(this.eye, false);
     const sound = iconButton('music', 'Nhạc và tiếng động', (b) => { save.sound = !save.sound; persist(); app.music.toggle(save.sound); press(b, save.sound); }); press(sound, save.sound && app.music.on);
     const voice = iconButton('speak', 'Tự đọc thuyết minh khi tới điểm dừng', (b) => { save.narrate = !save.narrate; persist(); press(b, save.narrate); if (save.narrate) app.narrateHere(); else app.narrator.stop(); }, 'voice'); press(voice, save.narrate);
     const time = iconButton('sun', 'Giờ và thời tiết', (b) => this.menu(b, [['Hợp với nơi này', !app.tuChon, () => void app.chonGio(null)] as MenuItem, ...TIMES.map(([k, n]): MenuItem => [n, app.tuChon && app.time === k, () => void app.chonGio(k)]), ...(w.kit.cave ? [] : [[MUA.on ? 'Tạnh mưa' : 'Trời mưa', MUA.on, () => void app.setRain(!MUA.on)] as MenuItem])]));
     const more = iconButton('gear', 'Cài đặt', (b) => this.menu(b, [...GRAPHICS.map(([k, n]): MenuItem => [`Hình ảnh: ${n}`, save.quality === k, () => app.setQuality(k)])]));
-    const out = [this.auto, voice, this.pin, this.eye];
+    const out = [this.auto, voice];
     if (app.history) out.push(iconButton('history', 'Dòng thời gian lịch sử (H)', () => app.openTimeline(), 'time'));
-    out.push(time, iconButton('camera', 'Chụp ảnh lưu niệm', () => void app.photo()), iconButton('dress', 'Chọn trang phục', () => app.openWardrobe()), sound, more, iconButton('help', 'Hướng dẫn', () => app.openHelp()));
-    if (narrow()) { out.unshift(iconButton('list', 'Các điểm tham quan', () => { this.spots.hidden = !this.spots.hidden; }, 'list')); out.push(this.folder(out)); }
+    out.push(this.pin, this.eye, time, iconButton('camera', 'Chụp ảnh lưu niệm', () => void app.photo()), iconButton('dress', 'Chọn trang phục', () => app.openWardrobe()), sound, more, iconButton('help', 'Hướng dẫn', () => app.openHelp()));
+    out.unshift(iconButton('list', 'Danh sách điểm tham quan', () => { this.spots.hidden = !this.spots.hidden; if (!narrow()) this.gon = this.spots.hidden; }, 'list'));
+    if (narrow()) out.push(this.folder(out)); else for (const b of [this.pin, time, sound]) b.classList.add('cach'); // máy tính: một thanh chia bốn nhóm: tham quan, nhìn, không khí, cài đặt
     return out;
   }
   /** Điện thoại: chỉ chừa vài nút hay dùng, còn lại gấp vào nút "Thêm". */
@@ -72,6 +75,11 @@ export class Hud {
     const m = el('div', 'menu', ...items.map(([n, on, fn]) => { const e = el('button', '', n); e.type = 'button'; e.setAttribute('role', 'menuitemradio'); e.setAttribute('aria-checked', String(on)); e.onclick = () => { m.remove(); fn(); }; return e; }));
     m.dataset.of = b.title; m.setAttribute('role', 'menu'); this.right.append(m); m.querySelector('button')?.focus();
   }
+  /** Người chơi đã thu gọn danh sách điểm tham quan trên máy tính. */
+  private gon = false;
+  private goc(d: number, p: number) { const w = this.app.world!; if (w.fp) w.eye(false); w.boDon(); w.dist = d; w.pitch = p; }
+  /** Phím C: lần lượt đổi góc nhìn gần, vừa, xa, toàn cảnh. */
+  doiGoc() { const w = this.app.world!, i = w.fp ? -1 : GOC.findIndex(([, d]) => Math.abs(d - w.dist) < 0.6), [n, d, p] = GOC[(i + 1) % GOC.length]; this.goc(d, p); toast(`Góc nhìn: ${n.toLowerCase()}`, 1400); }
   closeMenu(): boolean { const m = this.root.querySelector('.menu'); m?.remove(); return !!m; }
 
   /** Cần điều khiển cho cảm ứng; máy có chuột dùng bốn nút mũi tên như cũ. */
@@ -97,7 +105,7 @@ export class Hud {
     save.diem = !save.diem; persist(); this.applySpots(); this.showSpot(this.app.world!.near);
     toast(save.diem ? 'Đã hiện điểm tham quan' : 'Đã ẩn điểm tham quan. Bấm P hoặc nút ghim để hiện lại');
   }
-  private applySpots() { this.app.world!.showSpots(save.diem); this.pin.setAttribute('aria-pressed', String(save.diem)); this.spots.hidden = !save.diem || narrow(); }
+  private applySpots() { this.app.world!.showSpots(save.diem); this.pin.setAttribute('aria-pressed', String(save.diem)); this.spots.hidden = !save.diem || narrow() || this.gon; }
   setAuto(on: boolean) { this.auto?.setAttribute('aria-pressed', String(on)); }
 
   renderSpots() {
@@ -135,7 +143,7 @@ export class Hud {
   setPrompt(text: string | null) { this.prompt.hidden = !text; if (text) this.prompt.replaceChildren(el('kbd', '', 'E'), el('span', '', text)); }
   /** Gọi vài lần mỗi giây: chỉ dẫn khoảng cách tới điểm chưa ghé gần nhất. */
   tick() {
-    const { app } = this, w = app.world; if (!w || !app.site) return; const q = app.nextSpot(); if (!q) { app.player.guide(null); return; }
+    const { app } = this, w = app.world; if (!w || !app.site) return; this.root.classList.toggle('di', w.speed > 0.5); const q = app.nextSpot(); if (!q) { app.player.guide(null); return; }
     const dx = q.x - w.body.x, dz = q.z - w.body.z;
     app.player.guide(`Điểm tiếp theo: ${q.name}, ${Math.max(1, Math.round(Math.hypot(dx, dz)))} m, ${bearing(dx, dz, w.yaw)}`);
   }
@@ -147,6 +155,6 @@ export function helpDialog(onReplay: () => void) {
   const { body, close } = dialog('Cách tham quan');
   const rows: [string, string][] = matchMedia('(pointer:coarse)').matches
     ? [['Cần tròn', 'Kéo để đi, đẩy hết cỡ để chạy'], ['Vuốt màn hình', 'Xoay góc nhìn'], ['Chụm hai ngón', 'Lại gần hoặc ra xa'], ['Hoa sen', 'Bước vào vòng sáng để đọc thuyết minh và mốc lịch sử'], ['Người dẫn đường', 'Đứng gần rồi bấm nút hiện ra để trò chuyện'], ['Cửa mở', 'Đi qua cửa để vào trong nhà']]
-    : [['↑ ↓ ← →', 'Di chuyển nhân vật, hoặc W A S D'], ['Shift', 'Giữ để chạy'], ['Phím cách', 'Nhảy'], ['Kéo chuột', 'Xoay góc nhìn'], ['Cuộn', 'Lại gần hoặc ra xa'], ['E', 'Trò chuyện với người dẫn đường, nghe thuyết minh ở điểm dừng'], ['V', 'Nhìn bằng mắt nhân vật'], ['P', 'Ẩn hoặc hiện các điểm tham quan'], ['H', 'Mở dòng thời gian lịch sử'], ['Esc', 'Đóng hộp thoại'], ['Cửa mở', 'Đi qua cửa để vào trong nhà, hoặc chọn trong mục Vào bên trong']];
+    : [['↑ ↓ ← →', 'Di chuyển nhân vật, hoặc W A S D'], ['Shift', 'Giữ để chạy'], ['Phím cách', 'Nhảy'], ['Kéo chuột', 'Xoay góc nhìn'], ['Cuộn', 'Lại gần hoặc ra xa'], ['E', 'Trò chuyện với người dẫn đường, nghe thuyết minh ở điểm dừng'], ['C', 'Đổi góc nhìn gần, vừa, xa, toàn cảnh'], ['V', 'Nhìn bằng mắt nhân vật'], ['P', 'Ẩn hoặc hiện các điểm tham quan'], ['H', 'Mở dòng thời gian lịch sử'], ['Esc', 'Đóng hộp thoại'], ['Cửa mở', 'Đi qua cửa để vào trong nhà, hoặc chọn trong mục Vào bên trong']];
   body.append(el('div', 'keys', ...rows.flatMap(([k, v]) => [el('kbd', '', k), el('span', '', v)])), button('all', 'Xem lại phần giới thiệu', () => { close(); onReplay(); }));
 }

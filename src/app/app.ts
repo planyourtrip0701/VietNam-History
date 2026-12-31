@@ -1,3 +1,4 @@
+import { provName, thumb } from '../data/lookup.ts';
 import { Music } from '../core/audio.ts';
 import { chiaMoc } from '../core/moc.ts';
 import { BADGES, newBadges, type World as ProgressWorld } from '../core/progress.ts';
@@ -47,6 +48,8 @@ const narrow = () => innerWidth <= 760;
 export const PROGRESS: ProgressWorld = { provOf: (s) => byId(s)?.prov, kindOf: (s) => byId(s)?.kind, isWorld, finished: (id, done) => { const t = tourById(id); return !!t && isFinished(t, done); } };
 
 /** Điều phối: địa chỉ trang, bản đồ, cảnh 3D, thuyết minh, hành trình. Giao diện nằm ở `src/ui`. */
+/** Việc đang làm lúc dựng cảnh, theo phần trăm. */
+const VIEC: [number, string][] = [[12, 'Đang tải vật liệu và bầu trời'], [35, 'Đang tải địa hình quanh đây'], [50, 'Đang dựng công trình, cây cối'], [100, 'Đang chuẩn bị ánh sáng']];
 export class App {
   readonly controls = new Controls(); readonly music = new Music(); readonly narrator = new Narrator();
   stage: Stage | null = null; map: VietnamMap | null = null; mapView: MapView | null = null;
@@ -151,14 +154,17 @@ export class App {
   async enter(id: string, pose: Pose | null = null) {
     const s = byId(id); if (!s || this.busy || !this.stage) return; this.busy = true; this.resumed = true; this.controls.clear(); this.narrator.stop();
     if (location.hash.slice(1) !== id) history.replaceState(null, '', to.site(id)); this.view = { view: 'site', id }; document.body.dataset.view = 'site'; this.nav.nav.hidden = true; this.page.hidden = true; this.mapView!.show(false);
-    const bar = el('i', ''), veil = el('div', 'veil', el('h2', '', s.name), el('p', '', s.intro), el('div', 'bar', bar)), step = (n: number) => { bar.style.width = `${n}%`; return pause(); }; veil.setAttribute('role', 'status'); root().append(veil);
+    const bar = el('i', ''), viec = el('small', '', 'Đang chuẩn bị'), nen = el('img', ''); nen.src = thumb(s.id); nen.alt = ''; nen.onerror = () => nen.remove();
+    const veil = el('div', 'veil', nen, el('div', 'v-t', el('b', '', provName(s.prov)), el('h2', '', s.name), el('p', '', s.intro), el('div', 'bar', bar), viec)), step = (n: number) => { bar.style.width = `${n}%`; viec.textContent = VIEC.find(([k]) => n <= k)![1]; return pause(); }; veil.setAttribute('role', 'status'); root().append(veil);
     try {
       await step(12); await this.loadAssets(); await step(35); await this.build(s, pose, step);
     } catch (e) {
       console.error(e); this.busy = false; veil.remove(); this.dropWorld(); const { body, close } = dialog(`Chưa mở được ${s.name}`, () => { if (!this.world && !this.busy) this.exit(); }, false);
       body.append(el('p', '', `Có lỗi khi tải hoặc dựng cảnh (${(e as Error).message}). Hãy kiểm tra mạng rồi thử lại.`), el('div', 'acts', button('start red', 'Thử lại', () => { void this.enter(id, pose); close(); }), button('all', 'Về bản đồ', close))); return;
     }
-    this.stage.resetDrs(); this.resize(); await pause(); veil.style.opacity = '0'; setTimeout(() => veil.remove(), 480); this.busy = false;
+    const don = !pose && !matchMedia('(prefers-reduced-motion:reduce)').matches && this.world!.batDon();
+    this.stage.resetDrs(); this.resize(); await pause(); veil.classList.add(don ? 'mo' : 'tat'); setTimeout(() => veil.remove(), don ? 3300 : 480); // đón khách: ảnh tan trước, tên nơi còn lại thêm một nhịp
+    this.busy = false;
     if (location.hash.slice(1) !== id) { this.route(); return; }
     this.mapView!.renderPanel(); if (save.narrate && !this.world!.near) this.narrateIntro();
   }
@@ -172,7 +178,7 @@ export class App {
     w.stay = (q) => (this.narrator.active ? Infinity : Math.min(20, 6.5 + this.milestonesAt(q).reduce((a, [, b]) => a + 1.2 + b.length / 26, 0)));
     w.addGuide(w.hero.outfit.id === 'aodai' ? 'aodaido' : 'aodai'); if (pose) w.placeAt(pose.x, pose.y, pose.z, pose.yaw);
     if (!this.tuChon) this.time = gioDep(kit, s.kind); await loadSky(this.time); await w.setTime(this.time, stage.renderer); this.resize();
-    w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.setAuto(false); }; w.onCua = () => this.music.cua(); w.onGuide = () => this.prompt();
+    w.onDon = (on) => { this.hud.root.dataset.don = on ? '1' : ''; }; w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.setAuto(false); }; w.onCua = () => this.music.cua(); w.onGuide = () => this.prompt();
     this.music.setPlace(nenAm(kit, s.kind, this.time === 'night'), this.time); this.music.mua = MUA.on && !kit.cave ? 0.16 : 0;
     await step(80); await stage.renderer.compileAsync(w.scene, w.camera).catch(() => undefined); old?.dispose(); // huỷ sau khi biên dịch để dùng lại shader
     this.hud.render(); this.hud.show(true); for (const i of save.seen[s.id] ?? []) if (kit.spots[i]) w.markSeen(kit.spots[i]);
@@ -202,12 +208,12 @@ export class App {
   startAuto() { this.hud.setAuto(this.world!.toggleAuto(true)); }
   /** Đưa nhân vật tới cạnh một điểm dừng, mặt nhìn về điểm đó. */
   jumpTo(q: Spot) {
-    const w = this.world!, d = Math.hypot(q.x, q.z) || 1, bx = q.x / d, bz = d < 2 ? 1 : q.z / d; let x = q.x, z = q.z;
+    const w = this.world!; w.boDon(); const d = Math.hypot(q.x, q.z) || 1, bx = q.x / d, bz = d < 2 ? 1 : q.z / d; let x = q.x, z = q.z;
     for (const a of [0, 40, -40, 90, -90, 180]) { const r = (a * Math.PI) / 180, u = q.x + (bx * Math.cos(r) + bz * Math.sin(r)) * 1.9, v = q.z + (-bx * Math.sin(r) + bz * Math.cos(r)) * 1.9; if (w.body.free(u, v, q.y)) { x = u; z = v; break; } }
     w.body.x = x; w.body.z = z; w.body.y = w.body.support(x, z, q.y); w.heading = Math.atan2(q.x - x, q.z - z); w.yaw = w.heading + Math.PI;
   }
   jumpInto(r: Room) {
-    const w = this.world!, b = w.body; b.spawn(r.tx, r.tz, r.y0 + 0.2);
+    const w = this.world!, b = w.body; w.boDon(); b.spawn(r.tx, r.tz, r.y0 + 0.2);
     w.heading = w.openView(Math.hypot(r.x - b.x, r.z - b.z) > 0.4 ? Math.atan2(r.x - b.x, r.z - b.z) : Math.atan2(-r.s, -r.c)); w.yaw = w.heading + Math.PI; w.pitch = w.fp ? 0.02 : 0.16;
   }
   /** Người chơi chọn giờ; null là trả về giờ hợp với từng nơi. */
@@ -250,9 +256,9 @@ export class App {
     const wake = () => { if (save.sound && !this.music.on) this.music.toggle(true); };
     this.controls.bind(this.canvas, {
       active: () => !!this.world && this.view.view === 'site' && !hasDialog(),
-      key: (c) => { wake(); if (c === 'KeyV') this.world!.eye(); else if (c === 'KeyP') this.hud.toggleSpots(); else if (c === 'KeyH') this.openTimeline(); else if (c === 'KeyE') this.interact(); else return false; return true; },
+      key: (c) => { wake(); if (c === 'KeyV') this.world!.eye(); else if (c === 'KeyC') this.hud.doiGoc(); else if (c === 'KeyP') this.hud.toggleSpots(); else if (c === 'KeyH') this.openTimeline(); else if (c === 'KeyE') this.interact(); else return false; return true; },
       escape: () => { if (!closeTopDialog() && !this.hud.closeMenu()) this.mapView?.closeCard(); },
-      drag: (x, y) => this.world!.drag(x, y), zoom: (d) => this.world!.zoom(d), touch: () => { this.hud.closeMenu(); wake(); },
+      drag: (x, y) => this.world!.drag(x, y), zoom: (d) => this.world!.zoom(d), touch: () => { this.world?.boDon(); this.hud.closeMenu(); wake(); },
     });
     (window as unknown as { vn3d: unknown }).vn3d = { app: this, sites: SITES }; // cho kiểm thử tự động
   }

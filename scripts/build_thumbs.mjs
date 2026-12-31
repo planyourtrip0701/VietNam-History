@@ -12,7 +12,7 @@ const VIEW = JSON.parse((await import('node:fs')).readFileSync(new URL('./thumb_
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let p = null, n = 0;
 const open = async () => {
-  await p?.close(); p = await b.newPage({ viewport: { width: 768, height: 432 } }); p.on('pageerror', (e) => console.log('LỖI', e.message.slice(0, 200))); p.on('console', (m) => m.type() === 'error' && console.log('LỖI', m.text().slice(0, 400)));
+  await p?.close(); p = await b.newPage({ viewport: { width: 768, height: 432 }, reducedMotion: 'reduce' /* vào thẳng góc đi bộ, không lượn máy quay */ }); p.on('pageerror', (e) => console.log('LỖI', e.message.slice(0, 200))); p.on('console', (m) => m.type() === 'error' && console.log('LỖI', m.text().slice(0, 400)));
   await p.addInitScript(() => localStorage.setItem('vn3d-1', JSON.stringify({ quality: 'medium', diem: false, onboarded: true }))); await p.goto(url + '#/ban-do'); await p.waitForFunction(() => window.vn3d && !document.getElementById('boot'), null, { timeout: 90000 });
   await p.evaluate(() => { const a = window.vn3d.app; a.renderer.setAnimationLoop(null); a.renderer.compileAsync = () => Promise.resolve(); });
 };

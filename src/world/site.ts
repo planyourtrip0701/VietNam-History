@@ -5,6 +5,7 @@ import type { Kit, Room, Spot } from '../kit/kit.ts';
 import { rng } from '../core/random.ts';
 import { Character, laViecNgoi, outfitById, type Act } from './character.ts';
 import { MAU_GHE, banNhua } from './do-cam.ts';
+import { DonKhach, chonCho, type ChoDung } from './don-khach.ts';
 import { Sky, loadSky, preset, skyTex, sunDir, GIENG, type TimeOfDay } from './env.ts';
 import { scanField, scanMesh, scanTrees, type ScanData } from './scan.ts';
 import type { ScanRef } from '../kit/kit.ts';
@@ -152,11 +153,11 @@ export class SiteWorld {
   }
   /** Tìm đường tối đa 5 ms mỗi khung hình để không khựng. */
   private think() { const a = this.auto; if (!a?.find) return; const t = performance.now(); do { const r = a.find.next(); if (r.done) { a.got = r.value; a.find = null; } } while (a.find && performance.now() - t < 5); }
-  toggleAuto(on = !this.auto) { this.auto = on && this.markers.length ? { i: 0, wait: 0, stuck: 0, tries: 0, way: null, at: 0, find: null, got: null, avoid: [] } : null; if (!on) this.onAuto(null); return !!this.auto; }
-  drag(dx: number, dy: number) { this.yaw -= dx * 0.0048; this.pitch = Math.min(1.25, Math.max(this.fp ? -1.1 : -0.32, this.pitch + dy * 0.0038)); this.idleT = 0; }
+  toggleAuto(on = !this.auto) { if (on) this.boDon(); this.auto = on && this.markers.length ? { i: 0, wait: 0, stuck: 0, tries: 0, way: null, at: 0, find: null, got: null, avoid: [] } : null; if (!on) this.onAuto(null); return !!this.auto; }
+  drag(dx: number, dy: number) { this.boDon(); this.yaw -= dx * 0.0048; this.pitch = Math.min(1.25, Math.max(this.fp ? -1.1 : -0.32, this.pitch + dy * 0.0038)); this.idleT = 0; }
   /** Kéo sát hết cỡ thì chuyển sang mắt nhân vật, kéo ra thì trở lại. */
-  zoom(d: number) { if (this.fp) { if (d > 0) this.eye(false); return; } if (d < 0 && Math.min(this.dist, this.curD + 0.3) * (1 + d) < 1.9) { this.eye(true); return; } this.dist = Math.min(26, Math.max(1.9, this.dist * (1 + d))); }
-  eye(on = !this.fp) { this.fp = on; if (on) this.pitch = 0.02; else { this.pitch = Math.max(this.pitch, 0.12); this.dist = Math.max(this.dist, 3); } this.onRoom(this.room, on); return on; }
+  zoom(d: number) { this.boDon(); if (this.fp) { if (d > 0) this.eye(false); return; } if (d < 0 && Math.min(this.dist, this.curD + 0.3) * (1 + d) < 1.9) { this.eye(true); return; } this.dist = Math.min(26, Math.max(1.9, this.dist * (1 + d))); }
+  eye(on = !this.fp) { this.don = null; this.onDon(false); this.fp = on; if (on) this.pitch = 0.02; else { this.pitch = Math.max(this.pitch, 0.12); this.dist = Math.max(this.dist, 3); } this.onRoom(this.room, on); return on; }
   /** Thời gian dừng đọc ở mỗi điểm khi tự dẫn tham quan, tính bằng giây. */
   stay: (s: Spot) => number = () => 6.5;
   /** Ghi năm tháng nổi trên hoa sen ở những điểm có mốc lịch sử. */
@@ -187,7 +188,7 @@ export class SiteWorld {
   markSeen(s: Spot) { const m = this.markers.find((q) => q.s === s); if (m && !m.seen) { m.seen = true; m.g.traverse((o) => { if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial) o.material.color.set(0x6fe0b0); }); } }
 
   update(dt: number, inp: Input) {
-    this.t += dt; wind.value = this.t; let ix = inp.x, iy = inp.y, run = inp.run; const moving = Math.hypot(ix, iy) > 0.12; if (moving && this.auto) { this.auto = null; this.onAuto(null); this.onUserMove(); }
+    this.t += dt; wind.value = this.t; let ix = inp.x, iy = inp.y, run = inp.run; const moving = Math.hypot(ix, iy) > 0.12; if (moving || inp.jump) this.boDon(); if (moving && this.auto) { this.auto = null; this.onAuto(null); this.onUserMove(); }
     const b = this.body; let dirX = 0, dirZ = 0, sp = 0;
     if (this.auto) {
       const a = this.auto, m = this.markers[a.i]; if (!m) { this.auto = null; this.onAuto(null); }
@@ -218,12 +219,25 @@ export class SiteWorld {
   }
   /** Vừa đổi tầng bằng thang máy, camera theo ngay. */
   private nhay = false;
+  /** Từ đầu nhân vật nhìn ra theo hướng đó, máy quay lùi được bao xa mà không xuyên tường, vách hang. */
+  private thong(tx: number, ty: number, tz: number, dx: number, dy: number, dz: number, max: number) { let d = this.body.ray(tx, ty, tz, dx, dy, dz, max); d = Math.max(0.9, d - 0.25); const hg = this.kit.hang; if (hg) { const vao = hg.at(tx, tz).d < 0, hit = (e: number) => { const q = hg.at(tx + dx * e, tz + dz * e); return vao ? q.d < 0 ? ty + dy * e > q.c - 0.5 || q.d > -0.45 : q.o < 0 : q.o < 0 && q.d > 0; }; let e = 0.6; while (e < d && !hit(e)) e += 0.25; d = Math.max(0.9, Math.min(d, e - 0.15)); } if (this.kit.cave) { const c = this.kit.cave; while (d > 1.2 && Math.hypot((tx + dx * d) / c.r, (tz + dz * d) / (c.r * c.long), (ty + dy * d) / c.h) > 0.86) d -= 0.2; } return d; }
+  /** Góc máy đang lượn đón khách; null là góc đi bộ bình thường. */
+  don: DonKhach | null = null; onDon: (on: boolean) => void = () => {};
+  boDon() { this.don?.bo(); }
+  /** Bắt đầu lượn máy quay từ xa về. Trả về false nếu quanh chỗ đứng quá chật. */
+  batDon(): boolean {
+    const b = this.body, tx = b.x, ty = b.y + 1.45, tz = b.z; if (this.fp || this.room || this.auto) return false;
+    const huong = (c: ChoDung) => { const y = this.yaw + c.lech, q = Math.cos(c.cao); return [Math.sin(y) * q, Math.sin(c.cao), Math.cos(y) * q] as const; }, cay = this.kit.plants.filter((p) => ['round', 'palm', 'bamboo', 'pine', 'banana', 'coconut'].includes(p.kind) && Math.hypot(p.x - tx, p.z - tz) < 36);
+    const c = chonCho((q) => { const h = huong(q); return this.thong(tx, ty, tz, h[0], h[1], h[2], q.xa); }, (q) => { const h = huong(q); return cay.some((p) => { for (let i = 0.35; i <= 1; i += 0.13) if (Math.hypot(tx + h[0] * q.xa * i - p.x, tz + h[2] * q.xa * i - p.z) < 3.4 * p.s && ty + h[1] * q.xa * i < p.y + 11 * p.s) return true; return false; }); });
+    if (!c) return false; this.don = new DonKhach(c); this.onDon(true); this.place(0, true); return true;
+  }
   private place(dt: number, snap: boolean) {
     const b = this.body, tx = b.x, ty = b.y + 1.45, tz = b.z, cp = Math.cos(this.pitch); if (this.fp) { // mắt ở tầm đầu, nhìn ngược hướng camera sau lưng
       const ex = Math.sin(this.heading) * 0.1, ez = Math.cos(this.heading) * 0.1; this.camera.position.set(tx + ex, ty + 0.12, tz + ez); this.look.set(tx + ex - Math.sin(this.yaw) * cp, ty + 0.12 - Math.sin(this.pitch), tz + ez - Math.cos(this.yaw) * cp); this.camera.lookAt(this.look); this.curD = 1.1; this.light(-Math.sin(this.yaw) * 8, -Math.cos(this.yaw) * 8); return; }
-    const dx = Math.sin(this.yaw) * cp, dy = Math.sin(this.pitch), dz = Math.cos(this.yaw) * cp; let d = b.ray(tx, ty, tz, dx, dy, dz, this.room ? Math.min(this.dist, 4.2) : this.dist); d = Math.max(0.9, d - 0.25); const hg = this.kit.hang; if (hg) { const vao = hg.at(tx, tz).d < 0, hit = (e: number) => { const q = hg.at(tx + dx * e, tz + dz * e); return vao ? q.d < 0 ? ty + dy * e > q.c - 0.5 || q.d > -0.45 : q.o < 0 : q.o < 0 && q.d > 0; }; let e = 0.6; while (e < d && !hit(e)) e += 0.25; d = Math.max(0.9, Math.min(d, e - 0.15)); } if (this.kit.cave) { const c = this.kit.cave; while (d > 1.2 && Math.hypot((tx + dx * d) / c.r, (tz + dz * d) / (c.r * c.long), (ty + dy * d) / c.h) > 0.86) d -= 0.2; } this.curD = snap || d < this.curD ? d : this.curD + (d - this.curD) * Math.min(1, dt * 4);
+    let yaw = this.yaw, ng = this.pitch, xa = this.dist, k = 0; if (this.don) { const c = this.don.c; k = this.don.buoc(performance.now() / 1000); yaw += c.lech * k; ng += (c.cao - ng) * k; xa += (c.xa - xa) * k; if (this.don.xong) { this.don = null; this.onDon(false); } }
+    const cq = Math.cos(ng), dx = Math.sin(yaw) * cq, dy = Math.sin(ng), dz = Math.cos(yaw) * cq; const d = this.thong(tx, ty, tz, dx, dy, dz, this.room ? Math.min(xa, 4.2) : xa); this.curD = snap || d < this.curD ? d : this.curD + (d - this.curD) * Math.min(1, dt * 4);
     this.camPos.set(tx + dx * this.curD, ty + dy * this.curD, tz + dz * this.curD); const floor = Math.max(this.built.height(this.camPos.x, this.camPos.z), this.kit.water !== 'none' ? -0.6 : -1e9) + 0.35; if (this.camPos.y < floor) this.camPos.y = floor;
-    this.camera.position.lerp(this.camPos, snap ? 1 : Math.min(1, dt * 14)); this.look.set(tx, ty + 0.15, tz); this.camera.lookAt(this.look);
+    this.camera.position.lerp(this.camPos, snap ? 1 : Math.min(1, dt * 14)); this.look.set(tx - Math.sin(this.yaw) * 11 * k, ty + 0.15 + 2.6 * k, tz - Math.cos(this.yaw) * 11 * k); /* lúc đón khách nhìn quá vai tới công trình phía trước */ this.camera.lookAt(this.look);
     this.light(-dx * 14, -dz * 14);
   }
   private light(ox: number, oz: number) {

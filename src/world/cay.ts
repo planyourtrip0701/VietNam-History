@@ -15,9 +15,17 @@ const UP = new THREE.Vector3(0, 1, 0), D1 = new THREE.Vector3(), S1 = new THREE.
 export class La {
   private p: number[] = []; private n: number[] = []; private u: number[] = []; private c: number[] = []; private x: number[] = [];
   /** Cành lá dài `s` mọc từ `b` theo hướng `d`; `cau` là pháp tuyến tròn của tán tại đó, `mau` là màu linear. */
-  the(b: THREE.Vector3 | V, d: THREE.Vector3, s: number, o: number, cau: THREE.Vector3, mau: THREE.Color, r: Rng, rong = 1) {
+  the(b: THREE.Vector3 | V, d: THREE.Vector3, s: number, o: number, cau: THREE.Vector3, mau: THREE.Color, r: Rng, rong = 1, /** Cành lá oằn xuống ở nửa ngoài, hai mép hơi khum: chỉ dùng cho cây ở gần. */ oan = 0) {
     const B = Array.isArray(b) ? b : [b.x, b.y, b.z], i = this.p.length / 3; D1.copy(d).normalize(); S1.crossVectors(D1, UP); if (S1.lengthSq() < 0.02) S1.set(1, 0, 0); S1.normalize().applyQuaternion(Q1.setFromAxisAngle(D1, (r() - 0.5) * 2.3)); N1.crossVectors(S1, D1); if (N1.y < 0) N1.negate();
     N1.multiplyScalar(0.42).addScaledVector(cau, 0.8).normalize(); const w = s * 0.5 * rong, u0 = (o % 4) / 4, v0 = o < 4 ? 0.5 : 0, f = r() < 0.5;
+    if (oan) {
+      const u = (e: number) => u0 + (((f ? -e : e) + 1) / 2) * 0.246 + 0.002, gx = N1.x, gy = N1.y, gz = N1.z;
+      for (const t of [0, 0.5, 1]) for (const e of [-1, 0, 1]) { // ba hàng ba cột: gân giữa nhô lên, đầu cành rủ
+        const khum = (e ? -0.11 : 0.05) * s * Math.sin(0.5 + t * 2.1), ru = -oan * s * t * t, k = 0.8 + t * 0.26 + (e ? 0 : 0.05);
+        this.p.push(B[0] + S1.x * e * w + D1.x * s * t + gx * khum, B[1] + S1.y * e * w + D1.y * s * t + gy * khum + ru, B[2] + S1.z * e * w + D1.z * s * t + gz * khum); this.n.push(gx + S1.x * e * 0.42 + D1.x * t * 0.3, gy + S1.y * e * 0.42 + D1.y * t * 0.3, gz + S1.z * e * 0.42 + D1.z * t * 0.3); this.u.push(u(e), v0 + t * 0.494 + 0.003); this.c.push(mau.r * k, mau.g * k, mau.b * k);
+      }
+      for (const a of [0, 1, 3, 4]) this.x.push(i + a, i + a + 1, i + a + 4, i + a, i + a + 4, i + a + 3); return;
+    }
     for (const [e, t] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { this.p.push(B[0] + S1.x * e * w + D1.x * s * t, B[1] + S1.y * e * w + D1.y * s * t, B[2] + S1.z * e * w + D1.z * s * t); this.n.push(N1.x + S1.x * e * 0.22, N1.y + S1.y * e * 0.22, N1.z + S1.z * e * 0.22); this.u.push(u0 + (((f ? -e : e) + 1) / 2) * 0.246 + 0.002, v0 + t * 0.494 + 0.003); const k = 0.82 + t * 0.26; this.c.push(mau.r * k, mau.g * k, mau.b * k); }
     this.x.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
@@ -73,7 +81,7 @@ export function cay(dang: Exclude<Dang, 'cothu'>, hat: number, reu = 0): CayGeo 
   /** Một cụm lá ở đầu nhánh. */
   const cum = (e: THREE.Vector3, huong: THREE.Vector3, ti: number) => {
     const cau = new THREE.Vector3((e.x - tam.x) / o.R, ((e.y - tam.y) / caoTan) * 1.7 + 0.28, (e.z - tam.z) / o.R), xaTam = Math.min(1, cau.length()); cau.normalize(); const sang = 0.5 + 0.34 * xaTam + 0.2 * Math.max(0, cau.y), nen = la1.clone().lerp(la2, Math.min(1, r() * 0.75 + (cau.y > 0.4 ? 0.2 : 0)));
-    for (let i = 0; i < o.la; i++) { const d = huong.clone().normalize().multiplyScalar(0.7).addScaledVector(cau, 0.45).add(new THREE.Vector3(r() - 0.5, (r() - 0.5) * 0.8 - o.ru, r() - 0.5).multiplyScalar(1.35)), s = o.co * 0.8 * ti * (0.75 + r() * 0.5), c = nen.clone().multiplyScalar(sang * (0.86 + r() * 0.28)), k = o.o[r() < 0.68 ? 0 : 1 + Math.floor(r() * (o.o.length - 1))]; la.the(e, d, s, k, cau, c, r); if (i < 2) laXa.the(e, d, s * 1.6, k, cau, c, r, 1.1); }
+    for (let i = 0; i < o.la + 1; i++) { const d = huong.clone().normalize().multiplyScalar(0.7).addScaledVector(cau, 0.45).add(new THREE.Vector3(r() - 0.5, (r() - 0.5) * 0.8 - o.ru, r() - 0.5).multiplyScalar(1.75)), s = o.co * 0.74 * ti * (0.6 + r() * 0.62), c = nen.clone().multiplyScalar(sang * (0.86 + r() * 0.28)), k = o.o[r() < 0.68 ? 0 : 1 + Math.floor(r() * (o.o.length - 1))]; la.the(e, d, s, k, cau, c, r, 1, 0.16 + r() * 0.24); if (i < 2) laXa.the(e, d, s * 1.72, k, cau, c, r, 1.1); }
   };
   for (let i = 0; i < o.canh; i++) {
     const t = (i + 0.35) / o.canh, a = i * 2.399 + (r() - 0.5) * 0.8 + hat, yg = y0 + caoTan * t * 0.62, g = than(yg), q = o.R * o.tan(t) * (0.74 + r() * 0.36), cao = caoTan * (0.12 + o.ngoc * 0.42) * (0.7 + r() * 0.5) * (1 - t * 0.3), b = new THREE.Vector3(g.x + Math.cos(a) * q * 0.86, Math.min(o.H * 0.985, yg + cao), g.z + Math.sin(a) * q * 0.86), r0 = o.goc * (0.42 - t * 0.2), p = cong(g, b, o.cong, 6, r, 0.05 + o.ngoc * 0.16); go.ong(p, r0, r0 * 0.24, 6, vo, 0, reu * 0.6, i); xa.ong([p[0], p[2], p[5]], r0, r0 * 0.25, 3, vo);
