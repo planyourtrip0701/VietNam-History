@@ -57,7 +57,7 @@ export const TOURS: Tour[] = [
       s('tan-trao', 'Tháng 8 năm 1945, Quốc dân Đại hội họp ở đình Tân Trào, quyết định Tổng khởi nghĩa. Dưới gốc đa, đơn vị Giải phóng quân làm lễ xuất phát.', timeline),
       s('doi-a1', 'Ở Điện Biên Phủ, đồi A1 bị giành giật suốt nhiều tuần. Đêm 6 tháng 5 năm 1954, khối bộc phá gần một tấn nổ trong lòng đồi. Chiều hôm sau, trận đánh kết thúc.', quiz('dien-bien-phu')),
       s('thanh-co-quang-tri', 'Mùa hè năm 1972, thị xã nhỏ này hứng chịu lượng bom đạn khủng khiếp trong 81 ngày đêm. Cỏ trong thành cổ mọc trên nơi rất nhiều người nằm lại.', timeline),
-      s('dia-dao-cu-chi', 'Dưới lòng đất Củ Chi là hệ thống đường hầm dài khoảng 250 ki-lô-mét, có hầm họp, bếp, trạm cứu thương. Người dân và du kích đã sống ở đây trong nhiều năm.', spots(3)),
+      s('dia-dao-cu-chi', 'Dưới lòng đất Củ Chi là hệ thống đường hầm dài hơn 200 ki-lô-mét, có hầm họp, bếp, trạm cứu thương. Người dân và du kích đã sống ở đây trong nhiều năm.', spots(3)),
       s('dinh-doc-lap', 'Trưa 30 tháng 4 năm 1975, xe tăng tiến qua cổng Dinh Độc Lập. Chiến tranh kết thúc. Toà nhà do kiến trúc sư Ngô Viết Thụ thiết kế.', quiz('dinh-doc-lap')),
     ] },
   { id: 'tay-nguyen', name: 'Âm vang Tây Nguyên', goal: 'Gặp cao nguyên của núi lửa, nhà rông, buôn làng và những trang sử ít được nhắc.', minutes: 30,

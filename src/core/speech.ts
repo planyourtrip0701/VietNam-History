@@ -38,6 +38,7 @@ export function speakable(text: string): string {
   s = s.replace(/(tháng\s+)?\b(\d{1,2})\/(\d{4})\b/gi, (_, _w, m, y) => `tháng ${+m} năm ${y}`);
   s = s.replace(/(ngày|đêm|sáng|trưa|chiều|tối)\s+(\d{1,2})\/(\d{1,2})\b/gi, (_, w, d, m) => `${w} ${+d} tháng ${+m}`);
   for (const [re, to] of WORDS) s = s.replace(re, to);
+  s = s.replace(/\b3D\b/g, 'ba đê').replace(/(\p{Lu})(?=\d)|(\d)(?=\p{Lu})/gu, '$1$2 '); // G4 thành "G bốn"
   s = s.replace(/\b[IVXL]{2,}\b/g, (m) => String(roman(m))).replace(/((?:thế kỷ|thứ|khoá|khóa|khu|loại|đợt|giai đoạn)\s+)([IVX])\b/gi, (_, a, b) => a + roman(b));
   s = s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1');
   s = s.replace(/(\d)\s*[–—-]\s*(?=\d)/g, '$1 đến ').replace(/(\d+)\/(\d+)/g, '$1 $2');

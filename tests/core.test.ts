@@ -59,6 +59,7 @@ describe('tìm kiếm', () => {
 describe('chuẩn bị lời đọc', () => {
   it('đọc số', () => { for (const [n, s] of [[0, 'không'], [15, 'mười lăm'], [21, 'hai mươi mốt'], [105, 'một trăm linh năm'], [1010, 'một nghìn không trăm mười'], [1945, 'một nghìn chín trăm bốn mươi lăm'], [2000000, 'hai triệu']] as const) expect(readNumber(n)).toBe(s); expect(roman('XIX')).toBe(19); });
   it('đọc ngày tháng, thế kỷ, đơn vị', () => { expect(speakable('Ngày 2/9/1945')).toBe('ngày hai tháng chín năm một nghìn chín trăm bốn mươi lăm'); expect(speakable('thế kỷ XIX')).toBe('thế kỷ mười chín'); expect(speakable('dài 1.500 m')).toBe('dài một nghìn năm trăm mét'); expect(speakable('111 TCN')).toContain('trước Công nguyên'); });
+  it('tách chữ và số dính nhau', () => { expect(speakable('tháp G4, bản quét 3D')).toBe('tháp G bốn, bản quét ba đê'); expect(speakable('đường 9A')).toBe('đường chín A'); });
   it('tách câu không gãy ở chữ tắt', () => { expect(sentences('Ở TP. Hồ Chí Minh. Câu hai! Câu ba?')).toEqual(['Ở TP. Hồ Chí Minh.', 'Câu hai!', 'Câu ba?']); });
 });
 it('chỉ hướng theo góc nhìn', () => { // yaw 0: máy quay ở +z, nhìn về −z

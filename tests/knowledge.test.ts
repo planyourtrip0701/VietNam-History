@@ -12,6 +12,8 @@ import { sourceById } from '../src/data/knowledge/sources.ts';
 import { TOURS } from '../src/data/knowledge/tours.ts';
 import { MOC } from '../src/data/moc.ts';
 import { byId, SITES } from '../src/data/sites/index.ts';
+import { tourStory } from '../src/ui/story.ts';
+import { storyHash } from '../scripts/lib/hash.ts';
 import { LAYERS } from '../src/ui/layers.ts';
 
 const unique = (l: readonly string[]) => new Set(l).size === l.length, badSites = (l: readonly string[]) => l.filter((id) => !byId(id));
@@ -35,6 +37,7 @@ describe('dữ liệu lịch sử', () => {
 });
 describe('hành trình và câu đố', () => {
   it('bảy hành trình, chặng có thật và không lặp', () => { expect(TOURS).toHaveLength(7); for (const t of TOURS) { expect(badSites(t.stops.map((s) => s.site)), t.id).toEqual([]); expect(unique(t.stops.map((s) => s.site)), t.id).toBe(true); } });
+  it('giọng đọc khớp với lời kể', () => { const h = (JSON.parse(readFileSync('public/data/loi/index.json', 'utf8')) as { hash: Record<string, string> }).hash; for (const t of TOURS) expect(h[`tour-${t.id}`], t.id).toBe(storyHash(tourStory(t))); });
   it('nhiệm vụ nào cũng làm được', () => { for (const t of TOURS) for (const s of t.stops) { if (s.task.kind === 'timeline') expect(MOC[s.site], `${t.id}/${s.site}`).toBeDefined(); if (s.task.kind === 'quiz') { const id = s.task.quiz; expect(QUIZZES.some((q) => q.id === id), id).toBe(true); } } });
   it('có đủ sáu kiểu câu đố, đáp án hợp lệ và có chỗ đọc thêm', () => {
     expect(new Set(QUIZZES.map((q) => q.kind)).size).toBe(6);

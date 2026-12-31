@@ -26,6 +26,7 @@ Lần chạy gần nhất (30/12/2026): 149 mục, 180 nguồn đều mở đư�
 ## Chỗ các nguồn không thống nhất
 
 - **Quyết định 1426/QĐ-TTg** công nhận 30 bảo vật quốc gia đợt đầu: có nơi ghi ngày 1/10/2012, có nơi ghi 1/12/2012. Ứng dụng dùng 1/10/2012.
+- **Chiều dài địa đạo Củ Chi**: có nơi ghi khoảng 250 km, có nơi ghi trên 200 km, ngay trong cùng một bài. Ứng dụng ghi "hơn 200 ki-lô-mét".
 - **Mốc truyền thuyết** (Hùng Vương, An Dương Vương) ghi rõ là theo truyền thuyết, không gắn năm chính xác.
 - **Diễn giải còn bàn cãi** ghi ở khung "Còn nhiều cách hiểu" của trang sự kiện.
 

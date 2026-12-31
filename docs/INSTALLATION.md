@@ -1,6 +1,6 @@
 # Cài đặt
 
-Cần Node.js 22.18 trở lên (script dữ liệu chạy TypeScript trực tiếp) và trình duyệt có WebGL 2.
+Cần Node.js 22.18 trở lên (script dữ liệu chạy TypeScript trực tiếp). Người xem cần trình duyệt có WebGL 2: Chrome, Edge, Firefox bản mới, hoặc Safari từ 16.4.
 
 | Lệnh | Việc |
 | --- | --- |
