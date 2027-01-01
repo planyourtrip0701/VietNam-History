@@ -4,7 +4,7 @@ import type { Biome, Bucket, Kit, Mat, Pave, PaveOp } from '../kit/kit.ts';
 import { XA } from '../kit/kit.ts';
 import { canvasTex, flagTex, signTex } from './textures.ts';
 import { doSoi, dungThac } from './thac.ts';
-import { isHd, LAYER, LGAIN, LSIZE, NOISE2, ground as GR, packedNormal, tex } from './pbr.ts';
+import { isHd, LAYER, LGAIN, LSIZE, NOISE2, ground as GR, packedNormal, tex, texRieng } from './pbr.ts';
 import { anhBien, DEM, facade, vatPhong } from './facade.ts';
 import { waterMaterial } from './env.ts';
 import { PlantField } from './field.ts';
@@ -176,7 +176,7 @@ export function material(m: Mat): THREE.MeshStandardMaterial {
   else if (m === 'nha1' || m === 'nha2' || m === 'nha3') { const [c, n] = facade(m); q = new THREE.MeshStandardMaterial({ vertexColors: true, map: c, normalMap: n, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1 }); q.onBeforeCompile = (s) => { packedNormal(s); s.uniforms.uDem = DEM; s.fragmentShader = 'uniform float uDem;\n' + s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vColor.rgb*1.18,sampledDiffuseColor.a);diffuseColor.a=1.;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
  if(uDem>0.){vec4 kn=texture2D(normalMap,vNormalMapUv);float kin=(1.-smoothstep(.2,.3,kn.b))*(1.-sampledDiffuseColor.a);vec2 oc=floor(vMapUv*4.);float hv=fract(sin(dot(oc+floor(vColor.rg*97.),vec2(12.9898,78.233)))*43758.5453);float sang=step(oc.y<.5&&oc.y>-.5?.35:.52,hv);totalEmissiveRadiance+=kin*sang*uDem*mix(vec3(1.,.62,.28),vec3(.82,.9,1.),step(.86,hv))*(.55+.7*fract(hv*17.));}`); }; q.customProgramCacheKey = () => 'nha'; }
   else {
-    const file = m === 'smooth' || m === 'voico' ? 'plaster' : m === 'cham' ? 'brick' : m === 'dakhoi' ? 'stone' : m, mp = tex(`${file}_c.jpg`).clone(), nm = tex(`${file}_n.jpg`, false).clone(), k = 1 / MSIZE[m]; mp.repeat.setScalar(k); nm.repeat.setScalar(k);
+    const file = m === 'smooth' || m === 'voico' ? 'plaster' : m === 'cham' ? 'brick' : m === 'dakhoi' ? 'stone' : m, mp = texRieng(`${file}_c.jpg`), nm = texRieng(`${file}_n.jpg`, false), k = 1 / MSIZE[m]; mp.repeat.setScalar(k); nm.repeat.setScalar(k);
     q = new THREE.MeshStandardMaterial({ vertexColors: true, map: mp, normalMap: nm, normalScale: new THREE.Vector2(1, 1).multiplyScalar(m === 'smooth' ? 0.25 : m === 'plaster' ? 0.42 : m === 'voico' ? 0.7 : m === 'cham' ? 0.5 : m === 'stone' || m === 'dakhoi' ? 0.55 : m === 'betong' ? 0.6 : 1.1), roughness: m === 'smooth' ? 0.6 : 1 });
     const age = { plaster: 0.62, voico: 0.7, stone: 0.75, dakhoi: 0.75, dahoc: 0.7, daong: 0.8, betong: 0.85, brick: 0.9, cham: 1.25, tile: 0.8, wood: 0.35, thatch: 0.5, rock: 0.8, smooth: 0.25 }[m as string] ?? 0.5, moss = { stone: 0.26, dakhoi: 0.26, dahoc: 0.26, daong: 0.35, betong: 0.14, tile: 0.4, rock: 0.75, brick: 0.35, cham: 0.6, plaster: 0.12, thatch: 0.15 }[m as string] ?? 0;
     // Ảnh đã chuẩn hoá quanh 0,3 nên nhân 3,3 để trả về đúng màu công trình; thêm vệt ố và rêu theo vị trí thật.
@@ -209,6 +209,27 @@ ${m === 'plaster' || m === 'voico' ? ' /* vữa quét vôi: mặt mịn, chỉ c
   if (isHd() && VAT[m]) boCanh(q, m);
   mats.set(m, q); return q;
 }
+/**
+ * Đá chiếu ba mặt (triplanar): ảnh lấy theo toạ độ thật của từng điểm nên không bị kéo giãn ở cửa hang, vòm và vách cong, nơi không có cách trải ảnh nào đều.
+ * Chỉ dùng cho khối hang; đá khác đã trải ảnh riêng và rẻ hơn.
+ */
+const baMat = (() => {
+  let q: THREE.MeshStandardMaterial | null = null;
+  return () => {
+    if (q) return q; const g = material('rock') as THREE.MeshStandardMaterial, cu = g.onBeforeCompile; q = g.clone(); q.map = g.map; q.normalMap = g.normalMap;
+    q.onBeforeCompile = (s, r) => {
+      cu.call(g, s, r);
+      s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', ` vec3 tpG=normalize(vWn),tpB=pow(abs(tpG),vec3(5.));tpB/=tpB.x+tpB.y+tpB.z;vec3 tpP=vWp/${MSIZE.rock.toFixed(1)};
+ vec2 tpUv=tpB.x>max(tpB.y,tpB.z)?tpP.zy:tpB.y>tpB.z?tpP.xz:tpP.xy;
+ vec3 tpX=texture2D(normalMap,tpP.zy).xyz,tpY=texture2D(normalMap,tpP.xz).xyz,tpZ=texture2D(normalMap,tpP.xy).xyz;float tpNham=tpX.b*tpB.x+tpY.b*tpB.y+tpZ.b*tpB.z;tpX=tpX*2.-1.;tpY=tpY*2.-1.;tpZ=tpZ*2.-1.;
+ diffuseColor*=vec4(texture2D(map,tpP.zy).rgb*tpB.x+texture2D(map,tpP.xz).rgb*tpB.y+texture2D(map,tpP.xy).rgb*tpB.z,1.);`)
+        .replace('texture2D( normalMap, vNormalMapUv ).b', 'tpNham')
+        .replace(/vec3 mapN;[\s\S]*?normal = normalize\( tbn \* mapN \);/, ` vec3 tpO=vec3(0.,tpX.y,tpX.x)*tpB.x+vec3(tpY.x,0.,tpY.y)*tpB.y+vec3(tpZ.x,tpZ.y,0.)*tpB.z;normal=normalize(normal+(viewMatrix*vec4(tpO,0.)).xyz*normalScale.x);`)
+        .replace(/vMapUv\*/g, 'tpUv*');
+    };
+    q.customProgramCacheKey = () => 'mat-rock3'; return q;
+  };
+})();
 /** Nén pháp tuyến, màu thành số nguyên để cảnh nhiều chi tiết vẫn nhẹ bộ nhớ. */
 const pack = <T extends Int8Array | Uint16Array>(a: number[], T: new (n: number) => T, k: number, s: number) => { const n = a.length / 3, o = new T(n * s); for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) o[i * s + j] = Math.max(-k, Math.min(k, Math.round(a[i * 3 + j] * k))); o[i * s + 3] = k; } return o; };
 /** Các ô chi tiết gần; hàm trả về bật tắt theo khoảng cách tới camera. */
@@ -217,7 +238,23 @@ export function nearCells(kit: Kit, group: THREE.Group) {
   for (const c of kit.near.values()) { const g = buckets(new Map([[c.mat, c.b]])); g.children.forEach((o) => { o.castShadow = false; }); g.visible = false; group.add(g); l.push({ o: g, x: c.x, z: c.z, half: c.half, k: c.k }); }
   return (x: number, z: number, r: number) => { for (const c of l) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - c.half, q = r * c.k; c.o.visible = c.o.visible ? d < q + 6 * c.k : d < q; } };
 }
-export function buckets(b: Map<Mat, Bucket>): THREE.Group {
+/**
+ * Chia khối tĩnh lớn thành ô vuông để card đồ hoạ bỏ qua ô nằm ngoài khung nhìn và ngoài vùng bóng. Chỉ xếp lại thứ tự tam giác, không bỏ hay sửa tam giác nào.
+ * Khối nhỏ giữ nguyên: thêm lệnh vẽ sẽ đắt hơn phần tam giác tiết kiệm được.
+ */
+export function chiaO(b: Map<Mat, Bucket>, canh = 36, nguong = 24000, it = 3000): [Mat, Bucket][] {
+  const out: [Mat, Bucket][] = [];
+  for (const [m, q] of b) {
+    const n = q.pos.length / 9; if (n < nguong) { out.push([m, q]); continue; }
+    const o = new Map<string, number[]>(); for (let t = 0; t < n; t++) { const i = t * 9, k = `${Math.floor((q.pos[i] + q.pos[i + 3] + q.pos[i + 6]) / 3 / canh)},${Math.floor((q.pos[i + 2] + q.pos[i + 5] + q.pos[i + 8]) / 3 / canh)}`, l = o.get(k); if (l) l.push(t); else o.set(k, [t]); }
+    const le: number[] = [], nhom: number[][] = []; for (const l of o.values()) if (l.length < it) for (const t of l) le.push(t); else nhom.push(l); if (le.length) nhom.push(le);
+    const lay = (a: number[], s: number, l: number[]) => { if (!a.length) return []; const r = new Array<number>(l.length * s); let w = 0; for (const t of l) for (let j = t * s, e = j + s; j < e; j++) r[w++] = a[j]; return r; };
+    for (const l of nhom) out.push([m, { pos: lay(q.pos, 9, l), nor: lay(q.nor, 9, l), uv: lay(q.uv, 6, l), col: lay(q.col, 9, l), gay: lay(q.gay, 4, l) }]);
+    q.pos = []; q.nor = []; q.uv = []; q.col = []; q.gay = [];
+  }
+  return out;
+}
+export function buckets(b: Iterable<[Mat, Bucket]>): THREE.Group {
   const g = new THREE.Group();
   for (const [m, q] of b) { if (!q.pos.length) continue; const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(q.pos, 3)); e.setAttribute('normal', new THREE.BufferAttribute(pack(q.nor, Int8Array, 127, 4), 4, true)); e.setAttribute('uv', new THREE.Float32BufferAttribute(q.uv, 2)); e.setAttribute('color', new THREE.BufferAttribute(pack(q.col, Uint16Array, 65535, 4), 4, true)); if (q.gay.length) { const n = q.gay.length / 4, a = new Uint16Array(n * 12), H = THREE.DataUtils.toHalfFloat; for (let t = 0; t < n; t++) for (let j = 0; j < 3; j++) { const o = t * 12 + j * 4; for (let i = 0; i < 3; i++) { const v = q.gay[t * 4 + i]; a[o + i] = i === j || v >= XA ? H(Math.min(v, XA)) : 0; } a[o + 3] = H(-q.gay[t * 4 + 3]); } e.setAttribute('gay', new THREE.Float16BufferAttribute(a, 4)); } q.gay = []; q.pos = []; q.nor = []; q.uv = []; q.col = []; const o = new THREE.Mesh(e, material(m)); o.castShadow = m !== 'glow'; o.receiveShadow = m !== 'glow'; g.add(o); }
   return g;
@@ -227,7 +264,7 @@ export interface Built { group: THREE.Group; plants: PlantField; height: HeightF
 
 export function realize(kit: Kit, bd: Backdrop | null, q: { tex: number; plants: number }): Built {
   const group = new THREE.Group(), anim: Built['anim'] = [], base = heightField(kit, bd, !!kit.vung), height: HeightFn = kit.field ? (x, z) => { let h = base(x, z); for (let i = 0; i < 9; i++) { const q = kit.field!.h(x + ((i % 3) - 1) * 1.6, z + (Math.floor(i / 3) - 1) * 1.6); if (q != null) h = Math.min(h, q - 0.35); } return h; } : base, own: { dispose(): void }[] = [];
-  const st = buckets(kit.buckets); group.add(st);
+  const st = buckets(chiaO(kit.buckets)); group.add(st);
   // -------- nền
   const [lA, lB, far0] = BIOME[kit.biome], shore = kit.water === 'sea' ? 1 : kit.water === 'local' ? 0.6 : 0, mA = GR.mean[lA] ?? new THREE.Color(0.1, 0.13, 0.05), mB = GR.mean[lB] ?? mA, mS = GR.mean[LAYER.beach] ?? mA, farC = lin(far0);
   /** Màu nền gần đúng tại một điểm, dùng để nhuộm cỏ cho khớp mặt đất. */
@@ -291,7 +328,7 @@ vec2 rt(vec2 p){return vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)+31.7;}
     const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; group.add(mesh);
   }
   // -------- hang
-  if (kit.hang) { const { trong, ngoai } = kit.hang.luoi(); for (const q of [trong, ngoai]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(q.col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(q.uv, 2)); g.setIndex(q.idx); g.computeVertexNormals(); own.push(g); const m = new THREE.Mesh(g, material(kit.hang.dat ? 'plaster' : 'rock')); m.castShadow = m.receiveShadow = true; group.add(m); } }
+  if (kit.hang) { const { trong, ngoai } = kit.hang.luoi(); for (const q of [trong, ngoai]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(q.col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(q.uv, 2)); g.setIndex(q.idx); g.computeVertexNormals(); own.push(g); const m = new THREE.Mesh(g, kit.hang.dat ? material('plaster') : baMat()); m.castShadow = m.receiveShadow = true; group.add(m); } }
   if (kit.cave) {
     const { r, h, long } = kit.cave, nu = 96, nv = 40, pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], base = lin(kit.cave.color), dk = lin(0x6b5a48), c = new THREE.Color();
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = (i / nu) * 6.28319, b = -0.22 + (j / nv) * 1.79, n = fbm(Math.sin(a) * 2.6 + 9, b * 3.2, Math.cos(a) * 2.6, 5), k = 1 + 0.3 * n, cb = Math.cos(b); pos.push(Math.sin(a) * cb * r * k * 1.08, Math.sin(b) * h * k * 1.08, Math.cos(a) * cb * r * k * long * 1.08); c.copy(dk).lerp(base, smooth(-0.35, 0.3, n)); col.push(c.r, c.g, c.b); uv.push((i / nu) * r * 0.8, b * h * 0.12); }

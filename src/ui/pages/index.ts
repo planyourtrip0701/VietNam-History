@@ -5,6 +5,7 @@ import { provName } from '../../data/lookup.ts';
 import { el, link, notice } from '../dom.ts';
 import { siteCard } from '../site-card.ts';
 import { aboutPage } from './about.ts';
+import { benchPage } from './bench.ts';
 import { explore } from './explore.ts';
 import { artifactPage, artifactsPage, eventPage, figurePage, figuresPage, historyPage } from './history.ts';
 import { landing, noWebgl } from './landing.ts';
@@ -33,5 +34,6 @@ function pick(app: App, r: Route): HTMLElement {
     case 'do-vui': return quizPage();
     case 'so-tay': return journalPage(app);
     case 'nguon': return aboutPage();
+    case 'do-may': return benchPage(app);
   }
 }

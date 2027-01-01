@@ -34,7 +34,10 @@ export class Stage {
   guess(): Quality {
     const g = this.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), name = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '';
     if (/swiftshader|llvmpipe|software/i.test(name)) return 'low';
-    if (matchMedia('(pointer:coarse)').matches) return (navigator.hardwareConcurrency ?? 4) >= 8 ? 'medium' : 'low';
+    // Nhiều điện thoại rẻ cũng có 8 nhân nên phải xét cả bộ nhớ (trình duyệt báo tối đa 8 GB). Trình duyệt không báo thì bắt đầu nhẹ, người dùng nâng lên được.
+    const ram = (navigator as { deviceMemory?: number }).deviceMemory;
+    if (matchMedia('(pointer:coarse)').matches) return (navigator.hardwareConcurrency ?? 4) >= 8 && (ram ?? 4) >= 8 ? 'medium' : 'low';
+    if (ram !== undefined && ram <= 2) return 'low';
     if (/RTX (A?\d{4})|Radeon RX [6-9]\d{3}|Apple M\d (Pro|Max|Ultra)/i.test(name)) return 'ultra';
     return /RTX|Radeon (RX|Pro)|Apple M\d|GTX 1[06]/i.test(name) ? 'high' : 'medium';
   }

@@ -18,6 +18,7 @@ const GROUPS: Group[] = [
   { match: /^animals\//, name: 'Thú vật', origin: 'Sketchfab, qua Objaverse (danh sách bên dưới)', licence: 'CC BY 4.0', changes: 'giảm lưới, nướng chuyển động', build: '`scripts/bake_animals.mjs`', max: 3000 * KB },
   { match: /^people\//, name: 'Người', origin: 'MakeHuman; chuyển động từ mocap.cs.cmu.edu (NSF EIA-0196217)', licence: 'CC0; CMU cho dùng tự do', changes: 'giảm lưới, ghép trang phục, chuyển xương', build: '`scripts/build_people.py`', max: 4000 * KB },
   { match: /^tex\/leaf_spray/, name: 'Ảnh cành lá vẽ bằng mã', origin: 'Dự án', licence: 'của dự án', changes: 'không', build: '`scripts/build_la.py`', max: 1500 * KB },
+  { match: /^tex\/(.*\.ktx2|ground\.json)$/, name: 'Ảnh vật liệu nén cho GPU', origin: 'Poly Haven', licence: 'CC0', changes: 'nén ETC1S từ ảnh JPG cùng tên', build: '`scripts/build_ktx2.py`', max: 3500 * KB },
   { match: /^tex\//, name: 'Ảnh vật liệu, cây', origin: 'Poly Haven', licence: 'CC0', changes: 'đổi cỡ, nén', build: '`scripts/build_textures.py`', max: 5500 * KB },
   { match: /^sky\//, name: 'Bầu trời', origin: 'Poly Haven', licence: 'CC0', changes: 'chuyển HDR sang JPEG', build: '`scripts/build_sky.py`', max: 600 * KB },
   { match: /^sat\//, name: 'Ảnh vệ tinh', origin: 'Sentinel-2 cloudless, EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)', licence: 'CC BY 4.0', changes: 'cắt, thu nhỏ', build: '`scripts/build_sat.py`', max: 2200 * KB },
@@ -31,7 +32,7 @@ const GROUPS: Group[] = [
 ];
 const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).filter((e) => !e.name.startsWith('.')).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 const files = walk(ROOT).map((p) => p.slice(ROOT.length + 1)).sort(), have = new Set(files), bad: string[] = [], manifest: { path: string; bytes: number; sha1: string; group: string }[] = [], sum = new Map<Group, [number, number]>();
-const MAGIC: Record<string, (b: Buffer) => boolean> = { jpg: (b) => b[0] === 0xff && b[1] === 0xd8, png: (b) => b.readUInt32BE(0) === 0x89504e47, webp: (b) => b.toString('latin1', 8, 12) === 'WEBP', mp3: (b) => (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) || b.toString('latin1', 0, 3) === 'ID3', bin: (b) => b.length > 0, json: (b) => { try { JSON.parse(b.toString()); return true; } catch { return false; } } };
+const MAGIC: Record<string, (b: Buffer) => boolean> = { ktx2: (b) => b.toString('latin1', 1, 7) === 'KTX 20', jpg: (b) => b[0] === 0xff && b[1] === 0xd8, png: (b) => b.readUInt32BE(0) === 0x89504e47, webp: (b) => b.toString('latin1', 8, 12) === 'WEBP', mp3: (b) => (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) || b.toString('latin1', 0, 3) === 'ID3', bin: (b) => b.length > 0, json: (b) => { try { JSON.parse(b.toString()); return true; } catch { return false; } } };
 for (const path of files) {
   const b = readFileSync(`${ROOT}/${path}`), g = GROUPS.find((x) => x.match.test(path)), ext = path.split('.').pop()!;
   if (!g) { bad.push(`${path}: chưa khai nguồn gốc`); continue; } if (!MAGIC[ext]?.(b)) bad.push(`${path}: sai định dạng`); if (b.length > g.max) bad.push(`${path}: ${(b.length / KB).toFixed(0)} KB, quá mức ${g.max / KB} KB`);

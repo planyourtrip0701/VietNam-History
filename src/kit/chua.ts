@@ -15,7 +15,7 @@ export const cay = (k: Kit, list: [Plant, number][], r0 = 34, r1 = 125) => { k.l
 export interface DienOpt {
   h?: number; rh?: number; base?: number; bays?: number; col?: number; wall?: number; mat?: Mat; roofC?: number; steps?: number; name?: string; lift?: number; orn?: 'dragon' | 'plain';
   /** Mái bốn góc đầu đao hay hai mái đầu hồi bít đốc có tay ngai. */ kieu?: 'dao' | 'bit';
-  tiers?: number; front?: 'cua' | 'mo' | 'tuong'; gapF?: number; back?: 'tuong' | 'mo'; gapB?: number; side?: 'tuong' | 'mo'; den?: boolean; carve?: boolean;
+  tiers?: number; front?: 'cua' | 'mo' | 'tuong'; gapF?: number; back?: 'tuong' | 'mo'; gapB?: number; side?: 'tuong' | 'mo'; den?: boolean; carve?: boolean; /** Mỗi vì bốn hàng cột: hai cột cái, hai cột quân, không có hàng hiên riêng. */ bonCot?: boolean;
 }
 /** Toà nhà gỗ có hàng cột, vì chồng rường, hoành và cửa; đi xuyên được theo trục z ở gian giữa. */
 export function dien(k: Kit, w: number, d: number, o: DienOpt = {}) {
@@ -25,8 +25,8 @@ export function dien(k: Kit, w: number, d: number, o: DienOpt = {}) {
   if (base) A.plinth(k, w, d, base, { steps: o.steps ?? Math.min(gap * 1.5, 6), back: o.back === 'mo' });
   k.at(0, base, 0, 0, () => {
     k.box('brick', 0x9c5b42, w - 0.4, 0.03, d - 0.4); k.room(cw - 0.5, cd - porch * 2 - 0.4, h + rh * 0.6, 0, 0, 0, o.name ? o.name.charAt(0) + o.name.slice(1).toLowerCase() : '', 0, cd / 2 - porch - 0.7);
-    const big = d > 7, rows = big ? [cd / 2, cd / 2 - porch, cd * 0.15] : [cd / 2, cd / 2 - porch], fz = cd / 2 - porch;
-    for (let i = 0; i <= bays; i++) for (const zr of rows) for (const s of [-1, 1]) { const x = -cw / 2 + gap * i, z = zr * s; if (zr < cd / 4 && big && tiers === 1 && (i === 0 || i === bays)) continue; A.column(k, x, z, top(x, z) - 0.3, { r: zr === cd / 2 ? 0.15 : zr < cd / 4 ? 0.21 : 0.18, color: col }); }
+    const big = d > 7, rows = o.bonCot ? [cd / 2, cd * 0.15] : big ? [cd / 2, cd / 2 - porch, cd * 0.15] : [cd / 2, cd / 2 - porch], fz = cd / 2 - porch;
+    for (let i = 0; i <= bays; i++) for (const zr of rows) for (const s of [-1, 1]) { const x = -cw / 2 + gap * i, z = zr * s; if (zr < cd / 4 && big && !o.bonCot && tiers === 1 && (i === 0 || i === bays)) continue; A.column(k, x, z, top(x, z) - 0.3, { r: zr === cd / 2 ? 0.15 : zr < cd / 4 ? 0.21 : 0.18, color: col }); }
     k.fine(() => { // bộ vì: xà nách, câu đầu, con chồng, bẩy hiên và hoành
       const F = dim(col, 0.9), G = dim(col, 1.25);
       for (let i = 0; i <= bays; i++) {

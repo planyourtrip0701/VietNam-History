@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "node e2e/run.mjs",
+    "check:scenes": "node scripts/quet_371.mjs",
     "check:assets": "node --no-warnings --experimental-strip-types scripts/check_assets.ts --chi-kiem"
   },
   "dependencies": {

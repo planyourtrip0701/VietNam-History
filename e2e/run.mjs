@@ -53,7 +53,7 @@ async function journey(browser, name, opt) {
 
 /** Mọi trang mở được, không tràn ngang, mọi liên kết trong ứng dụng đều tới nơi, nút đủ lớn để chạm. */
 async function pages(browser, name, opt) {
-  const { ctx, page, errors } = await open(browser, opt), todo = ['#/kham-pha', '#/lich-su', '#/nhan-vat', '#/hien-vat', '#/hanh-trinh', '#/do-vui', '#/so-tay', '#/nguon', '#', '#/su-kien/doi-do', '#/nhan-vat/ly-thai-to', '#/hien-vat/tuong-siva', '#/hanh-trinh/co-do-hue'], seen = new Set(); await page.goto(BASE); await booted(page); let n = 0;
+  const { ctx, page, errors } = await open(browser, opt), todo = ['#/kham-pha', '#/lich-su', '#/nhan-vat', '#/hien-vat', '#/hanh-trinh', '#/do-vui', '#/so-tay', '#/nguon', '#/do-may', '#', '#/su-kien/doi-do', '#/nhan-vat/ly-thai-to', '#/hien-vat/tuong-siva', '#/hanh-trinh/co-do-hue'], seen = new Set(); await page.goto(BASE); await booted(page); let n = 0;
   for (const h of todo) {
     await page.evaluate((h) => { location.hash = h; }, h); await page.waitForTimeout(250);
     const r = await page.evaluate(() => { const e = document.querySelector('.page'), small = [...e.querySelectorAll('button, select, input')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 40 && b.type !== 'range').map((b) => b.textContent || b.className); return { h1: e.querySelector('h1')?.textContent, over: e.scrollWidth - e.clientWidth, small, links: [...e.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')), empty: [...e.querySelectorAll('button')].filter((b) => !b.onclick).length }; });

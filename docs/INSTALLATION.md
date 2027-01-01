@@ -12,6 +12,7 @@ Cần Node.js 22.18 trở lên (script dữ liệu chạy TypeScript trực ti�
 | `npm test` | Toàn bộ test Node |
 | `npm run e2e` | Kiểm thử đầu cuối, cần dựng `dist/` trước và cần Playwright kèm Chromium |
 | `npm run check:assets` | Kiểm tra tài sản, không ghi tệp |
+| `npm run check:scenes` | Mở cả 371 cảnh trong bản build, cần Playwright; thêm `-- 1/3`, `-- 2/3`, `-- 3/3` để chia ba |
 
 Không có biến môi trường, khoá API hay máy chủ riêng. Playwright không nằm trong `package.json`; cài riêng khi cần chạy E2E hoặc chụp ảnh thu nhỏ:
 
@@ -51,6 +52,12 @@ python3 scripts/build_voice.py --gop
 
 ```bash
 node scripts/build_thumbs.mjs http://localhost:5173/
+```
+
+Ảnh nén cho GPU, khi đổi ảnh vật liệu. Cần công cụ `basisu` 1.16.4 (gói npm `basis_universal`):
+
+```bash
+python3 scripts/build_ktx2.py ./basisu
 ```
 
 Sau khi đổi tài sản, cập nhật bảng nguồn gốc:

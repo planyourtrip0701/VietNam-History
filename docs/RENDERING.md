@@ -92,7 +92,32 @@ node --no-warnings scripts/export_cho.ts 0 1 > cho.json
 python3 scripts/build_vung.py ov cho.json
 ```
 
+## Ảnh nén cho GPU
+
+`scripts/build_ktx2.py` nén ảnh vật liệu JPG thành KTX2 (ETC1S). Card đồ hoạ giữ nguyên dạng nén, tốn khoảng 1 byte mỗi điểm thay vì 4. Ảnh JPG vẫn là bản gốc và là bản dự phòng: `moKtx` (`src/world/pbr.ts`) thử giải nén, hỏng hoặc quá 8 giây thì quay về JPG. Ở mức Cao và Rất cao, ảnh pháp tuyến vẫn dùng JPG vì ETC1S làm mờ khe nhỏ (sai lệch vân đá 29,2 dB so với ảnh gốc).
+
+Bộ nhớ ảnh đo lúc chạy (cộng mọi texture, bản đồ bóng và bộ đệm khung hình), cùng cách tính:
+
+| Cảnh | Trước | Sau |
+| --- | ---: | ---: |
+| Văn Miếu, điện thoại, mức Vừa | 277 MB | 175 MB |
+| Văn Miếu, điện thoại, mức Thấp | 222 MB | 120 MB |
+
+Điện thoại chỉ tự chọn mức Vừa khi có từ 8 nhân và 8 GB bộ nhớ; còn lại là Thấp.
+
+`tests/budget.test.ts` giữ ngân sách: mỗi JPG có bản KTX2 đủ mipmap, tổng bộ ảnh nét dưới 140 MB trên GPU, dung lượng tải không quá 110 % bản JPG.
+
+## Chia ô và đá ba mặt
+
+`chiaO` (`src/world/realize.ts`) chia khối tĩnh trên 24.000 tam giác theo ô 36 m để card đồ hoạ bỏ qua ô ngoài khung nhìn và ngoài vùng bóng. Không bớt tam giác nào. Ở Văn Miếu, số tam giác mỗi khung (kể cả bóng) giảm từ 4 % khi nhìn dọc trục đến 21 % khi đứng trong sân.
+
+`baMat` chiếu ảnh đá theo ba mặt cho khối hang (`kit.hang`), nên vân không còn bị kéo giãn quanh cửa và vòm.
+
 ## Hiệu năng
+
+Trang `#/do-may` chạy năm cảnh chuẩn, mỗi cảnh xoay một vòng, rồi ghi FPS thật, 1 % khung chậm nhất, thời gian vào cảnh và tên card đồ hoạ. Kết quả chỉ nằm trên máy người dùng. Trang báo rõ khi trình duyệt đang vẽ bằng phần mềm.
+
+`scripts/quet_371.mjs` mở cả 371 cảnh trong bản build và kiểm lỗi, khung hình đen, chỗ đứng, đường đi và tải trọng ở mức Thấp.
 
 Chế độ tự dẫn tham quan tìm đường tối đa 5 ms mỗi khung hình (`src/world/path.ts`) nên không khựng ở cảnh lớn. `src/core/drs.ts` đo thời gian mỗi khung hình rồi co giãn độ phân giải (55–100 %). Nếu đã giảm hết mức mà vẫn chậm và chất lượng đang để tự động, ứng dụng hạ thêm một bậc chất lượng. Tốc độ trên card đồ hoạ thật chưa được đo; môi trường phát triển chỉ có WebGL bằng phần mềm.
 

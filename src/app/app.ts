@@ -30,10 +30,10 @@ import { openTimeline } from '../ui/timeline.ts';
 import { openWardrobe } from '../ui/wardrobe.ts';
 import { NHIN, type CheDo } from '../world/che-do.ts';
 import { loadSky, type TimeOfDay } from '../world/env.ts';
-import { loadPbr } from '../world/pbr.ts';
+import { loadPbr, moKtx } from '../world/pbr.ts';
 import { loadPeople } from '../world/people.ts';
 import { loadScan } from '../world/scan.ts';
-import { SiteWorld } from '../world/site.ts';
+import { cao, SiteWorld } from '../world/site.ts';
 import { MUA } from '../world/thoi-tiet.ts';
 import { nenAm } from '../core/ambience.ts';
 import { Controls } from './input.ts';
@@ -60,6 +60,7 @@ export class App {
   private readonly packs = new Packs(); private readonly hud = new Hud(this); readonly player = makePlayer(this); private readonly nav = makeNav(); private readonly page = el('main', 'page');
   private view: Route = { view: 'home' }; private chia: Moc[][] = []; private last = 0; private beat = 0; private stride = 0; private resumed = false; private checking = false;
   private assets: Promise<unknown> | null = null;
+  /** Đang đo tốc độ máy: giữ nguyên độ phân giải và mức chất lượng, không đọc thuyết minh. */ dangDo = false;
 
   get renderer() { return this.stage!.renderer; }
 
@@ -88,7 +89,7 @@ export class App {
   /** Người, vật liệu và bầu trời chỉ cần khi vào cảnh 3D, nên tải sau để trang đầu mở nhanh. */
   private loadAssets() {
     const photo = this.stage!.quality !== 'low' && !matchMedia('(pointer:coarse)').matches;
-    this.assets ??= Promise.all([loadPeople(DATA + 'people/'), loadPbr(DATA + 'tex/', photo), loadSky(this.time, DATA + 'sky/')]);
+    this.assets ??= Promise.all([loadPeople(DATA + 'people/'), moKtx(this.stage!.renderer, DATA + 'tex/', DATA.replace(/data\/$/, 'basis/'), cao(this.stage!.quality)).then(() => loadPbr(DATA + 'tex/', photo)), loadSky(this.time, DATA + 'sky/')]);
     this.assets.catch(() => { this.assets = null; }); return this.assets;
   }
 
@@ -102,7 +103,7 @@ export class App {
       this.map!.update(dt); st.renderer.render(this.map!.scene, this.map!.camera); if (this.view.view === 'map') this.mapView!.place(); return;
     }
     w.update(dt, hasDialog() ? { x: 0, y: 0, run: false, jump: false } : this.controls.take()); NHIN.troi(dt); st.render(w); this.sounds(w, dt);
-    if (this.busy || document.visibilityState !== 'visible') return;
+    if (this.busy || this.dangDo || document.visibilityState !== 'visible') return;
     const lower = st.pace(raw, w, save.quality === 'auto'); if (lower) { st.quality = lower; st.resetDrs(); this.resize(); toast('Đã giảm chất lượng để chạy mượt hơn'); }
     this.beat += dt; if (this.beat > 0.4) { this.beat = 0; this.hud.tick(); this.remember(); }
   }
@@ -164,11 +165,11 @@ export class App {
       console.error(e); this.busy = false; veil.remove(); this.dropWorld(); const { body, close } = dialog(`Chưa mở được ${s.name}`, () => { if (!this.world && !this.busy) this.exit(); }, false);
       body.append(el('p', '', `Có lỗi khi tải hoặc dựng cảnh (${(e as Error).message}). Hãy kiểm tra mạng rồi thử lại.`), el('div', 'acts', button('start red', 'Thử lại', () => { void this.enter(id, pose); close(); }), button('all', 'Về bản đồ', close))); return;
     }
-    const don = !pose && !matchMedia('(prefers-reduced-motion:reduce)').matches && this.world!.batDon();
+    const don = !pose && !this.dangDo && !matchMedia('(prefers-reduced-motion:reduce)').matches && this.world!.batDon();
     this.stage.resetDrs(); this.resize(); await pause(); veil.classList.add(don ? 'mo' : 'tat'); setTimeout(() => veil.remove(), don ? 3300 : 480); // đón khách: ảnh tan trước, tên nơi còn lại thêm một nhịp
     this.busy = false;
     if (location.hash.slice(1) !== id) { this.route(); return; }
-    this.mapView!.renderPanel(); if (save.narrate && !this.world!.near) this.narrateIntro();
+    this.mapView!.renderPanel(); if (save.narrate && !this.dangDo && !this.world!.near) this.narrateIntro();
   }
   private async build(s: Site, pose: Pose | null, step: (n: number) => Promise<void>) {
     const stage = this.stage!, [ground, plan, region, moc] = await Promise.all([this.packs.backdrop(s), this.packs.plan(s), this.packs.region(s), import('../data/moc.ts').then((m) => m.MOC[s.id] ?? null).catch(() => null)]); await step(50);
@@ -193,7 +194,7 @@ export class App {
     const w = this.world!, s = this.site!; this.prompt(); this.hud.showSpot(q); if (!q || (!save.diem && !w.auto)) return;
     const i = w.kit.spots.indexOf(q), seen = (save.seen[s.id] ??= []);
     if (!seen.includes(i)) { seen.push(i); w.markSeen(q); persist(); this.hud.renderSpots(); if (seen.length === w.kit.spots.length) toast(`Đã thăm hết ${s.name}`); }
-    if (save.narrate) this.narrate(q);
+    if (save.narrate && !this.dangDo) this.narrate(q);
   }
   private prompt() { const w = this.world; this.hud.setPrompt(!w ? null : w.guideNear ? 'Trò chuyện với người dẫn đường' : w.near && save.diem ? 'Nghe thuyết minh' : null); }
   /** Phím E hoặc nút nhắc: làm việc hợp với chỗ đang đứng. */

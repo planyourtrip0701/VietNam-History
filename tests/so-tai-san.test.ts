@@ -10,9 +10,9 @@ import { NHIN } from '../src/world/che-do.ts';
 
 describe('sổ tài sản', () => {
   const so = lapSo();
-  it('mỗi mục đủ tám trường, mã không trùng', () => {
+  it('mỗi mục đủ mười hai trường, mã không trùng', () => {
     expect(new Set(so.map((a) => a.id)).size).toBe(so.length);
-    for (const a of so) { for (const k of ['source', 'creator', 'licence', 'method', 'confidence'] as const) expect(a[k], `${a.id}.${k}`).toBeTruthy(); expect(Array.isArray(a.references)).toBe(true); expect(a.history.length, a.id).toBeGreaterThan(0); for (const h of a.history) expect(h, a.id).toMatch(/^\d{4}-\d\d-\d\d: /); }
+    for (const a of so) { for (const k of ['source', 'creator', 'licence', 'method', 'confidence', 'type', 'modification', 'imported', 'restrictions'] as const) expect(a[k], `${a.id}.${k}`).toBeTruthy(); expect(Array.isArray(a.references)).toBe(true); expect(a.history.length, a.id).toBeGreaterThan(0); for (const h of a.history) expect(h, a.id).toMatch(/^\d{4}-\d\d-\d\d: /); }
   });
   it('mọi ảnh vật liệu, bầu trời, bản quét, thú vật đều có trong sổ', () => {
     const co = new Set(so.flatMap((a) => a.files)), thieu: string[] = [];

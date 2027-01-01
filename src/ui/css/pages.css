@@ -67,3 +67,4 @@
 /* Điện thoại: dãy chọn cuộn ngang để kết quả hiện ngay ở màn đầu. */
 @media (max-width:760px){.page .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.page .chips>*{flex:none}}
 @media (max-height:480px) and (orientation:landscape){.hero{align-content:start;padding-top:calc(18px + var(--st));background:linear-gradient(90deg,#083638f2,#083638cc 60%,#08363855)}.hero h1{font-size:40px}.cta .btn{flex:0 1 auto;min-height:48px}}
+.bang{overflow-x:auto;margin:18px 0}.bang table{border-collapse:collapse;min-width:520px;width:100%}.bang th,.bang td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line,#0002)}.bang td{font-variant-numeric:tabular-nums}

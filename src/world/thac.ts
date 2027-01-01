@@ -17,12 +17,15 @@ export function thacMat() {
     vertexShader: 'attribute vec3 co;varying vec2 u;varying vec3 w;varying vec3 vN;void main(){u=uv;w=co;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 u;varying vec3 w,vN;uniform float t,light;uniform vec3 nang;${NOISE}
 void main(){float x=u.x*w.x,y=(1.-u.y)*w.y,s=w.z*37.,r=sqrt(max(y,0.)*1.4+.5)*2.2,cuon=smoothstep(.25,2.2,y);
+// dòng rơi không thẳng như sợi chỉ: bề ngang lệch dần theo độ cao nên tia nhập vào rồi tách ra
+x+=(vn(vec2(x*.5+s,r*.34-t*.7))-.5)*.5*cuon;
 // lớn: chỗ nước dày, chỗ trơ đá đứng yên theo hình mép đá; tia và cuộn: nước đang rơi.
 float lon=vn(vec2(x*.42+s,3.+r*.12))*.62+vn(vec2(x*1.15+s*2.,7.+r*.2))*.38,d=(fb(vec2(x*.55+s,r*.7-t*.55))-.5)*mix(.25,1.25,cuon);
 float to=fb(vec2(x*1.05+d*.7+s,r*.5-t*1.45)),tia=vn(vec2(x*5.2+d*2.2+s,r*.62-t*2.2)),tia2=vn(vec2(x*5.2+.42+d*2.2+s,r*.62-t*2.2)),min0=vn(vec2(x*15.+d*4.,r*1.3-t*4.4)),bui=vn(vec2(x*31.+d*6.,r*4.-t*9.));
 float n=to*.46+tia*.27+min0*.17+bui*.1,m=min(u.x,1.-u.x)*w.x,mep=smoothstep(0.,1.1,m*.75+(fb(vec2(r*.9+s,x*.5+3.))-.62)*2.1+(lon-.5)*.9);
 float day=mix(.27,.06,smoothstep(.3,.7,lon)),a=mep*smoothstep(day,day+.27,n+(lon-.5)*.34);a*=mix(.72,1.,smoothstep(.34,.56,n+(lon-.5)*.2));a*=mix(.7,1.,cuon);
 float tan0=smoothstep(0.,2.4,w.y-y);a*=mix(.2,1.,tan0);
+/* búi nước: từng mảng trắng rơi nhanh dần, giữa các mảng nước thưa */ float bui2=smoothstep(.3,.7,fb(vec2(x*1.5+s*3.,r*.8-t*2.1)));n+=(bui2-.5)*.13*cuon;a*=mix(1.,.86+.14*bui2,cuon);
 vec3 c=mix(vec3(.36,.5,.53),vec3(.96,.99,1.),smoothstep(.27,.55,n+(lon-.5)*.15));c*=1.+(tia-tia2)*.6;c=mix(c*vec3(.7,.86,.84),c,mix(.35,1.,cuon));
 gl_FragColor=vec4(c*light*mix(vec3(1.),nang,.28),clamp(a,0.,1.));
 #include <colorspace_fragment>
