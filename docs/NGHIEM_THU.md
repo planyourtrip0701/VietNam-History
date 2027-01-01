@@ -23,7 +23,7 @@ Trong dữ liệu, `historical` là phần có số đo công bố, `artistic` l
 
 ## Sổ tài sản
 
-`docs/asset-registry.json` có tám trường cho mỗi mục: mã, nguồn, người tạo, giấy phép, ảnh tham khảo, cách làm, độ tin cậy, lịch sử sửa. Dựng lại bằng:
+`docs/asset-registry.json` có mười hai trường cho mỗi mục: tám trường cũ (mã, nguồn, người tạo, giấy phép, ảnh tham khảo, cách làm, độ tin cậy, lịch sử sửa) cùng loại, chỗ đã sửa, ngày nhập và hạn chế sử dụng. Dựng lại bằng:
 
 ```bash
 node --no-warnings --experimental-strip-types scripts/build_registry.ts
@@ -48,3 +48,61 @@ Sổ hiện chưa có mục riêng cho từng người, giọng đọc, địa h
 ![Công trình, trước và sau](anh/p1-cong-trinh.jpg)
 
 ![Vật liệu, trước và sau](anh/p1-vat-lieu.jpg)
+
+## Chấm năm nơi chuẩn, bản 10
+
+Năm góc A–E của mỗi nơi: A toàn cảnh, B tầm trung, C gần, D môi trường, E góc người chơi.
+
+![Năm nơi, năm góc](anh/v10-nam-goc.jpg)
+
+![Bên trái là bản 94b7644 hoặc ngay trước khi sửa, bên phải là bản này](anh/v10-truoc-sau.jpg)
+
+Thang 0–5: 3 là nhận ra đúng nơi nhưng còn thấy rõ là mô hình, 4 là nhìn kỹ mới thấy chỗ giản lược, 5 là ngang ảnh chụp. **Điểm do người làm dự án tự chấm bằng mắt, chưa có chuyên gia di sản xem.** Cột căn cứ mới là phần kiểm lại được.
+
+| Hạng mục | Văn Miếu | Mỹ Sơn | Tràng An | Bản Giốc | Sơn Đoòng | Căn cứ |
+| --- | :-: | :-: | :-: | :-: | :-: | --- |
+| 1. Lịch sử | 4 | 3 | 3 | 3 | 3 | Sổ khẳng định, từng câu kèm nguyên văn nguồn |
+| 2. Kiến trúc | 4 | 3 | 3 | – | – | `FIDELITY_REGISTRY.md`; kích thước tháp B5, C1 của Mỹ Sơn còn ước lượng |
+| 3. Hình khối | 4 | 3 | 3 | 3 | 3 | Ảnh năm góc |
+| 4. Vật liệu | 4 | 4 | 3 | 3 | 4 | Ảnh gần; đá hang hết bị kéo giãn |
+| 5. Ảnh vật liệu | 4 | 4 | 3 | 3 | 4 | `budget.test.ts`; ETC1S mềm hơn ảnh gốc một chút |
+| 6. Ánh sáng | 4 | 4 | 4 | 3 | 3 | Ảnh năm góc |
+| 7. Địa hình | 3 | 3 | 3 | 3 | 3 | Rút ngắn cự ly, xem `KNOWN_LIMITATIONS.md` |
+| 8. Cây cỏ | 3 | 3 | 3 | 3 | 3 | Dáng cây chung, chưa xác định loài |
+| 9. Nước | 3 | 3 | 3 | 3 | 3 | Ảnh góc A, C |
+| 10. Không khí | 4 | 4 | 4 | 3 | 3 | Ảnh năm góc |
+| 11. Nội thất | 4 | 2 | 3 | – | – | Bái Đường đủ 40 cột theo tư liệu; lòng tháp Mỹ Sơn đơn giản |
+| 12. Tương tác | 4 | 4 | 4 | 4 | 4 | `walk-*.test.ts`, `vung-*.test.ts`, E2E |
+| 13. Hiệu năng | chưa chấm | chưa chấm | chưa chấm | chưa chấm | chưa chấm | Tải trọng nằm trong ngân sách, chưa có FPS thật |
+| 14. Điện thoại | chưa chấm | chưa chấm | chưa chấm | chưa chấm | chưa chấm | Mới chạy trên Chromium giả lập |
+
+Việc cần làm để lên điểm: bản vẽ đo đạc cho tháp Mỹ Sơn; ảnh thật của từng loài cây ở mỗi nơi; màn nước Bản Giốc có bề dày; chạy `#/do-may` trên máy có card đồ hoạ và trên điện thoại.
+
+### Kết quả chạy
+
+| Phần | Kết quả |
+| --- | --- |
+| Kiểm kiểu và build | Sạch |
+| Unit và integration | 857 kiểm thử trong 29 tệp đạt |
+| E2E | 4 nhóm đạt |
+| Quét 371 cảnh, mức Thấp | 371 mở được, không lỗi, đều đứng và bước đi được |
+| Tam giác mỗi khung, mức Thấp | Trung bình 1,03 triệu, cao nhất 1,78 triệu (trước khi giảm lưới tượng là 2,58 triệu), trần 2,2 triệu |
+| Lệnh vẽ mỗi khung, mức Thấp | Trung bình 335, cao nhất 531, trần 900 |
+| Ảnh trên GPU, mức Thấp | Trung bình 91 MB, cao nhất 141 MB ở Nhà thờ Lớn Hà Nội; trần 140 MB, riêng nơi này nới lên 145 MB |
+| Sổ khẳng định | 62 câu ở 11 nơi: 2 đã kiểm chứng, 47 có nguồn đỡ, 6 mâu thuẫn, 7 suy luận, ước lượng hoặc chưa rõ |
+| FPS trên máy thật | Chưa kiểm |
+| Chuyên gia di sản xem | Chưa có |
+
+Con số mức Thấp không so trực tiếp được với lần trước, vì lần trước đo ở mức Vừa.
+
+## Lộ trình mở rộng
+
+Mỗi lô đi qua cùng các bước: thu nguồn, ghi sổ khẳng định, chạy `check_claims.ts`, sửa cảnh theo tư liệu, chụp trước và sau, chạy toàn bộ kiểm thử và quét 371 cảnh. Lùi lại bằng cách hoàn tác commit của lô.
+
+| Lô | Nơi | Tình trạng |
+| --- | --- | --- |
+| Chuẩn | Văn Miếu, Mỹ Sơn, Tràng An, Bản Giốc, Sơn Đoòng | Có sổ khẳng định và bảng chấm |
+| 1 | Ngọ Môn, điện Thái Hoà, lăng Khải Định, Minh Mạng, Tự Đức, chùa Thiên Mụ | Có sổ khẳng định. Mới sửa cảnh ở Ngọ Môn; năm nơi còn lại chưa đủ năm góc và chưa chấm |
+| 2 | Hoàng thành Thăng Long, phố cổ Hội An, chùa Keo, Đền Hùng, Cổ Loa | Chưa làm |
+| 3 | Phong Nha, vịnh Hạ Long, đồi A1, địa đạo Củ Chi | Chưa làm |
+| Sau đó | 351 nơi còn lại, ưu tiên nơi điểm thấp trong `AUDIT_371.md` | Chưa làm |

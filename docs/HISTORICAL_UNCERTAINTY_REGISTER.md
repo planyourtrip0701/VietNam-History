@@ -5,11 +5,11 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | Mức | Nghĩa | Số khẳng định |
 | --- | --- | ---: |
 | Đã kiểm chứng | Ít nhất hai nguồn độc lập, trong đó có nguồn bậc 1, cùng ghi. | 2 |
-| Có nguồn | Một nguồn bậc 1 tới 3 có ghi. | 24 |
+| Có nguồn | Một nguồn bậc 1 tới 3 có ghi. | 47 |
 | Suy luận | Suy ra từ ảnh hoặc từ công trình cùng loại. | 2 |
 | Ước lượng | Con số hoặc dáng chỉ gần đúng để dựng cảnh. | 4 |
 | Chưa rõ | Đã tìm mà chưa có tư liệu. | 1 |
-| Nguồn mâu thuẫn | Các nguồn ghi khác nhau. | 5 |
+| Nguồn mâu thuẫn | Các nguồn ghi khác nhau. | 6 |
 
 "Đã kiểm chứng" ở đây là máy tìm thấy nội dung trên nguồn, chưa phải chuyên gia di sản duyệt.
 
@@ -75,6 +75,60 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | Hố sụt | Trần sập, lỗ sáng rộng ít nhất 90 m, bên dưới có rừng; nhũ rủ quanh mép. | Có nguồn | cảnh rút gọn | [National Geographic](https://www.nationalgeographic.com/magazine/article/vietnam-cave) (3, 2027-01-01) |  |
 | Bức tường Việt Nam | Vách canxit phủ bùn cao khoảng 60 m. | Nguồn mâu thuẫn | cảnh theo đúng | [National Geographic](https://www.nationalgeographic.com/magazine/article/vietnam-cave) (3, 2027-01-01) | National Geographic ghi 200 feet (khoảng 61 m); phần giới thiệu cũ của ứng dụng ghi 90 m, số này cũng có trên một số trang tiếng Việt. |
 | Cửa hang | Đoàn thật phải đu dây xuống; cảnh thay bằng dốc đi bộ. | Ước lượng | cảnh rút gọn | – | Đổi để đi bộ được. |
+
+## Ngọ Môn – Đại Nội Huế
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Nền đài | Hình chữ U, đáy dài 57,96 m, mỗi cánh dài 27,5 m, cao hơn 5 m. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)) (4, 2026-12-31) | Nguồn bậc 4, dẫn Phan Thanh Hải. Cảnh dựng 57,8 m, 27 m và 5,2 m. |
+| Nền đài | Năm lối đi: ba cửa giữa thẳng, hai cửa ngoài gấp khúc trong cánh chữ U; ba cửa giữa có xà đồng thau. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)) (4, 2026-12-31) | Nguồn bậc 4. |
+| Lầu Ngũ Phụng | Chín bộ mái; chỉ toà giữa lợp ngói hoàng lưu ly, tám toà còn lại lợp thanh lưu ly. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)) (4, 2026-12-31) | Nguồn bậc 4. |
+| Lầu Ngũ Phụng | Khung gồm 100 cột gỗ lim, 48 cột xuyên hai tầng. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)) (4, 2026-12-31) | Nguồn bậc 4. Cảnh đặt cột theo gian nên số cột khác. |
+| Lầu Ngũ Phụng | Góc trái đặt chuông cao khoảng 1,8 m đúc năm 1822, góc phải đặt trống. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)) (4, 2026-12-31) | Nguồn bậc 4. Giá treo, cỡ trống và hoa văn là phỏng dựng; nguồn ghi chuông là hiện vật của bảo tàng. |
+
+## Điện Thái Hòa và Cửu Đỉnh
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Khung gỗ | 80 cột gỗ lim sơn son thếp vàng vẽ rồng mây. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/en-us/Discover-Hue/Detail/tid/Thai-Hoa-Palace.html/pid/17681/cid/464) (3, 2027-01-01); [Tuổi Trẻ](https://tuoitre.vn/dien-thai-hoa-ngoi-dien-quan-trong-bac-nhat-hoang-cung-hue-truoc-luc-duoc-trung-tu-20211123104311226.htm) (4, 2027-01-01) | Cảnh dựng đủ 80 cột. |
+| Toà điện | Diện tích toà điện. | Nguồn mâu thuẫn | cảnh rút gọn | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/en-us/Discover-Hue/Detail/tid/Thai-Hoa-Palace.html/pid/17681/cid/464) (3, 2027-01-01); [Tuổi Trẻ](https://tuoitre.vn/dien-thai-hoa-ngoi-dien-quan-trong-bac-nhat-hoang-cung-hue-truoc-luc-duoc-trung-tu-20211123104311226.htm) (4, 2027-01-01) | Cùng một trang ghi cả 1.360 m² và 1.440 m²; báo Tuổi Trẻ ghi 1.440 m². |
+| Mái | Ngói hoàng lưu ly xếp ba tầng chồng mí, cổ diêm trang trí thơ và pháp lam. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/en-us/Discover-Hue/Detail/tid/Thai-Hoa-Palace.html/pid/17681/cid/464) (3, 2027-01-01) |  |
+| Vị trí | Dựng năm 1805, dời về chỗ hiện nay năm 1833. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/en-us/Discover-Hue/Detail/tid/Thai-Hoa-Palace.html/pid/17681/cid/464) (3, 2027-01-01); [Tuổi Trẻ](https://tuoitre.vn/dien-thai-hoa-ngoi-dien-quan-trong-bac-nhat-hoang-cung-hue-truoc-luc-duoc-trung-tu-20211123104311226.htm) (4, 2027-01-01) |  |
+
+## Lăng Khải Định
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Toàn khu | Dài khoảng 117 m, rộng 48,5 m, lên bằng 127 bậc cấp. | Có nguồn | cảnh rút gọn | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Truyen-thong-so/Gioi-thieu-doanh-nghiep/tid/Lang-vua-Khai-Dinh-Ung-Lang.html/pid/5873/cid/43) (3, 2027-01-01) | Cảnh ít bậc hơn và thoải hơn để đi bộ. |
+| Trục chính | Từ dưới lên: cổng, sân chầu với tượng đá, Bi Đình, cung Thiên Định. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Truyen-thong-so/Gioi-thieu-doanh-nghiep/tid/Lang-vua-Khai-Dinh-Ung-Lang.html/pid/5873/cid/43) (3, 2027-01-01) |  |
+| Cung Thiên Định | Tường, cột, trần khảm sành sứ và thuỷ tinh màu; tượng đồng đúc ở Pháp năm 1922 dưới bửu tán. | Có nguồn | cảnh rút gọn | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Truyen-thong-so/Gioi-thieu-doanh-nghiep/tid/Lang-vua-Khai-Dinh-Ung-Lang.html/pid/5873/cid/43) (3, 2027-01-01) | Hoa văn khảm trong cảnh là phỏng dựng. |
+| Toàn khu | Khởi công ngày 4/9/1920, xong năm 1931. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Truyen-thong-so/Gioi-thieu-doanh-nghiep/tid/Lang-vua-Khai-Dinh-Ung-Lang.html/pid/5873/cid/43) (3, 2027-01-01) |  |
+
+## Lăng Minh Mạng
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Trục thần đạo | Khoảng 40 công trình đăng đối trên trục dài khoảng 700 m. | Có nguồn | cảnh rút gọn | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Minh-Mang-Hieu-Lang.html/pid/11267/cid/43) (3, 2027-01-01) | Cảnh rút trục còn khoảng 290 m. |
+| Trục thần đạo | Đại Hồng Môn, sân Bái Đính có tượng đá, Bi Đình, Hiển Đức Môn, điện Sùng Ân, Minh Lâu. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Minh-Mang-Hieu-Lang.html/pid/11267/cid/43) (3, 2027-01-01) |  |
+| Sân Bái Đính | Sân vuông 45 × 45 m lát gạch Bát Tràng. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/L%C4%83ng_Minh_M%E1%BA%A1ng) (4, 2026-12-31) | Nguồn bậc 4. Cảnh dựng 44 × 44 m. |
+| Điện Sùng Ân | Mặt nền 23,45 × 22,05 m, kiểu nhà kép. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/L%C4%83ng_Minh_M%E1%BA%A1ng) (4, 2026-12-31) | Nguồn bậc 4. Điện trong cảnh rộng hơn và nông hơn số này. |
+| Toàn khu | Khảo sát tháng 4/1840, cơ bản xong năm 1843. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Minh-Mang-Hieu-Lang.html/pid/11267/cid/43) (3, 2027-01-01) |  |
+
+## Lăng Tự Đức
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Toàn khu | Hai phần trên hai trục dọc song song, hồ Lưu Khiêm làm minh đường. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Tu-Duc-Khiem-Lang.html/pid/12882/cid/43) (3, 2027-01-01) |  |
+| Bia Khiêm Cung Ký | Khắc 4.935 chữ Hán trên cả hai mặt. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Tu-Duc-Khiem-Lang.html/pid/12882/cid/43) (3, 2027-01-01) | Hình khối lấy từ bản quét 3D; chữ trên bia không đọc được trong cảnh. |
+| Toàn khu | Gần 50 công trình đều có chữ Khiêm trong tên. | Có nguồn | cảnh rút gọn | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Tu-Duc-Khiem-Lang.html/pid/12882/cid/43) (3, 2027-01-01) | Cảnh chỉ dựng các công trình chính. |
+
+## Chùa Thiên Mụ
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Tháp Phước Duyên | Cao 21 m, bảy tầng, xây năm 1844. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Hue-24h/Chi-tiet/tid/Kien-truc-doc-dao-cua-ngoi-chua-co-hon-400-nam-tuoi-o-xu-Hue.html/pid/16673/cid/28) (3, 2027-01-01) |  |
+| Lối lên | Bốn trụ biểu phía trước và 19 bậc từ đường lên sân chùa. | Có nguồn | cảnh rút gọn | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Hue-24h/Chi-tiet/tid/Kien-truc-doc-dao-cua-ngoi-chua-co-hon-400-nam-tuoi-o-xu-Hue.html/pid/16673/cid/28) (3, 2027-01-01) | Đủ bốn trụ biểu; lối lên trong cảnh là bậc đá theo sườn đồi, chưa đúng 19 bậc. |
+| Tam quan | Hai tầng, nằm sau tháp. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Hue-24h/Chi-tiet/tid/Kien-truc-doc-dao-cua-ngoi-chua-co-hon-400-nam-tuoi-o-xu-Hue.html/pid/16673/cid/28) (3, 2027-01-01) |  |
 
 ## Phần phỏng dựng ở các nơi khác đã có hồ sơ căn cứ
 
