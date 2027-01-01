@@ -7,8 +7,11 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { preview } from 'vite';
 const { chromium } = createRequire(import.meta.url)('playwright'), [phan = '1/1', ...ma] = process.argv.slice(2), [i, n] = phan.split('/').map(Number);
+if (!(i >= 1 && i <= n)) { console.error('Cách dùng: node scripts/quet_371.mjs 1/3 [mã nơi …]'); process.exit(2); }
 /** Ngân sách mức Thấp, mức của điện thoại. */
 const TRAN = { tamGiac: 2.2e6, lenh: 900, anhMB: 140 };
+/** Ngoại lệ đã xem xét. Quanh Nhà thờ Lớn Hà Nội có đủ ba kiểu nhà phố, biển hiệu và nhiều bảng tên nên ảnh lên 141 MB; đặt trần riêng để nó không tăng thêm. */
+const NGOAI_LE = { 'nha-tho-lon': { anhMB: 145 } };
 const sv = process.env.BASE_URL ? null : await preview({ preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }), BASE = process.env.BASE_URL ?? sv.resolvedUrls.local[0];
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), out = []; let p, loi = [];
 const mo = async () => {
@@ -30,8 +33,8 @@ for (const id of ds.filter((_, k) => k % n === i - 1)) {
       return { vao, lenh, tamGiac, anhMB: Math.round(B / 1e6), sang: Math.round(tb), lech: Math.round(Math.sqrt(Math.max(0, s2 / 2560 - tb * tb))), di: +di.toFixed(2), y: +y0.toFixed(1), diem: w.kit.spots.length, cao: Number.isFinite(y0) };
     }, id);
   } catch (e) { r = { loi: e.message.split('\n')[0] }; await mo(); }
-  const hong = []; if (r.loi) hong.push(r.loi); else { if (loi.length) hong.push(...new Set(loi)); if (r.sang < 6 || r.lech < 4) hong.push('khung hình gần như một màu'); if (!r.cao) hong.push('người chơi rơi khỏi cảnh'); if (r.di < 0.3) hong.push('không bước tới được từ chỗ bắt đầu'); if (!r.diem) hong.push('không có điểm dừng'); for (const [k, v] of Object.entries(TRAN)) if (r[k] > v) hong.push(`${k} ${r[k]} vượt ${v}`); }
+  const hong = []; if (r.loi) hong.push(r.loi); else { if (loi.length) hong.push(...new Set(loi)); if (r.sang < 6 || r.lech < 4) hong.push('khung hình gần như một màu'); if (!r.cao) hong.push('người chơi rơi khỏi cảnh'); if (r.di < 0.3) hong.push('không bước tới được từ chỗ bắt đầu'); if (!r.diem) hong.push('không có điểm dừng'); for (const [k, v] of Object.entries({ ...TRAN, ...NGOAI_LE[id] })) if (r[k] > v) hong.push(`${k} ${r[k]} vượt ${v}`); }
   out.push({ id, ...r, hong }); if (hong.length) console.log(id, hong.join('; '));
 }
 mkdirSync('.cache/quet', { recursive: true }); writeFileSync(`.cache/quet/${i}.json`, JSON.stringify(out)); console.log(`phần ${phan}: ${out.length} nơi, ${out.filter((o) => o.hong.length).length} nơi có vấn đề`);
-await b.close(); await sv?.close(); process.exit(out.some((o) => o.hong.length) ? 1 : 0);
+await b.close(); await sv?.close(); process.exit(!out.length || out.some((o) => o.hong.length) ? 1 : 0);

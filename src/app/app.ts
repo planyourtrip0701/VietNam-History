@@ -174,7 +174,7 @@ export class App {
   private async build(s: Site, pose: Pose | null, step: (n: number) => Promise<void>) {
     const stage = this.stage!, [ground, plan, region, moc] = await Promise.all([this.packs.backdrop(s), this.packs.plan(s), this.packs.region(s), import('../data/moc.ts').then((m) => m.MOC[s.id] ?? null).catch(() => null)]); await step(50);
     const kit = new Kit(s.id); s.build(kit); if (plan) applyOsm(kit, plan);
-    const scans = (await Promise.all(kit.scans.map((q) => loadScan(DATA + 'scan/', q.id).then((d) => ({ s: q, d })).catch(() => null)))).filter((q) => q !== null), old = this.world;
+    const scans = (await Promise.all(kit.scans.map((q) => loadScan(DATA + 'scan/', q.id, stage.quality === 'low').then((d) => ({ s: q, d })).catch(() => null)))).filter((q) => q !== null), old = this.world;
     const w = new SiteWorld(kit, ground, save.localOutfit ? s.outfit : save.outfit, stage.quality, s.kind, s.outfit, DATA, scans, s.name, region);
     this.world = w; this.site = s; this.history = moc; this.chia = chiaMoc(moc?.moc ?? [], kit.spots.length); w.setYears(this.chia.map((l) => l.map(([k]) => k)));
     // Tự dẫn tham quan đứng lại đủ lâu để đọc, hoặc tới khi lời thuyết minh dứt.

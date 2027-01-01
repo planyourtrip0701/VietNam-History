@@ -39,6 +39,11 @@ export function ngoMon(k: Kit) {
   k.sign('NGỌ MÔN', 3.4, 0.8, 0, 4.72, 6.2, { bg: '#24506e', fg: '#f4d878' }); lauNguPhung(k, h);
 }
 /** Lầu Ngũ Phụng trên nền đài cao `h`: lầu giữa lợp ngói vàng, tám lầu bên lợp ngói xanh. */
+/** Chuông và trống lầu Ngũ Phụng theo nguyên tắc "tả chung, hữu cổ": chuông cao 1,8 m kể cả quai. Giá treo là phỏng dựng. */
+function chungCo(k: Kit, chuong: boolean) {
+  for (const e of hai) { k.box('wood', 0x6a1a10, 0.14, 2.5, 0.14, e * 1.02, 0, 0); k.box('wood', 0x6a1a10, 0.2, 0.12, 0.9, e * 1.02, 0, 0); } k.box('wood', 0x6a1a10, 2.5, 0.16, 0.16, 0, 2.42, 0); k.box('gold', H.VANG, 2.1, 0.04, 0.17, 0, 2.46, 0); k.solid(2.2, 1, 2.4);
+  if (chuong) k.at(0, 0.58, 0, 0, () => X.chuong(k, 1.5)); else k.at(0, 1.35, 0, 0, () => { k.cyl('wood', 0x8a2018, 0.66, 0.66, 1, 0, -0.5, 0, 30, { rx: 90 }); for (const e of hai) { k.cyl('smooth', 0xb89a6a, 0.62, 0.62, 0.02, 0, -0.01, e * 0.51, 30, { rx: 90 }); k.fine(() => { for (let i = 0; i < 26; i++) k.ball('gold', H.VANG, 0.022, Math.sin(i * 0.2417) * 0.64, Math.cos(i * 0.2417) * 0.64, e * 0.5, 1, 6); }); } });
+}
 function lauNguPhung(k: Kit, y0: number) {
   const SN = 0x7c4131, NV = 0xc48f42, NX = 0x66806a, lau = (x: number, z: number, w: number, d: number, r: number, c: number, tren: boolean, giua = false) => k.at(x, y0, z, r, () => {
     const n = Math.max(3, Math.round(w / 2.7) | 1), g = (w - 0.6) / n, h = 3.4; k.box('stone', 0x9a9c94, w + 0.6, 0.4, d + 0.6); k.floor(w + 0.6, d + 0.6, 0.4);
@@ -56,6 +61,7 @@ function lauNguPhung(k: Kit, y0: number) {
     });
   });
   lau(0, 0, 15.5, 8.4, 0, NV, true, true); for (const s of hai) { lau(s * 13.4, 0, 10.4, 6.6, 0, NX, false); lau(s * 23.9, -0.6, 8.2, 7.6, 0, NX, true); lau(s * 23.9, 8.4, 9, 6, 90, NX, false); lau(s * 23.9, 16.4, 7.6, 6.6, 0, NX, true); }
+  k.at(23.9, y0 + 0.43, 18.6, 0, () => chungCo(k, true)); k.at(-23.9, y0 + 0.43, 18.6, 0, () => chungCo(k, false));
 }
 /** Điện Thái Hòa: 9 gian, 80 cột sơn son vẽ rồng, ngai vàng dưới bửu tán. */
 export function thaiHoa(k: Kit) {

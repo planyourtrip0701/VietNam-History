@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import * as A from './arch.ts';
 import * as D from './detail.ts';
 import * as N from './nature.ts';
@@ -9,11 +10,26 @@ import { smooth } from '../core/random.ts';
 import { C, type Kit } from './kit.ts';
 
 /** Từng hang động dựng riêng theo mô tả, số đo và hình dáng thật. Chiều dài hang lớn được rút ngắn cho vừa cảnh. */
+const dim = (c: number, f: number) => new THREE.Color(c).multiplyScalar(f).getHex();
 type S = [string, string][];
 const diem = (k: Kit, s: S, at: [number, number][]) => s.forEach(([n, t], i) => k.spot(at[i][0], at[i][1], n, t));
 const bien = (k: Kit, x: number, z: number, r: number, t: string) => k.on(x, z, r, () => { for (const s of [-1, 1]) k.box('wood', C.dark, 0.12, 2.1, 0.12, s * 1.3, 0, 0, { solid: true }); k.sign(t, 2.5, 0.6, 0, 1.7, 0.02, { bg: '#5a4630', fg: '#f4e2b4' }); });
 const den = (n: Nhu, l: [number, number, number?, number?][]) => l.forEach(([x, z, c, p]) => n.den(x, z, c, p));
 const VANG = 0xffb866, TRANG = 0xffe6c4, XANH = 0x7fd0ff, LUC = 0x9affc0, HONG = 0xff9ab0;
+
+/** Lều vòm cắm trại: vải căng trên hai gọng bắt chéo, cửa lưới tối, mái che mưa và dây chằng. `sang` đổi nhẹ độ tươi của vải cho từng chiếc. */
+function leu(k: Kit, c: number, sang: number) {
+  const W = 1.25, L = 1.45, H = 1.38, mu = (v: number) => Math.sign(v) * Math.abs(v) ** 0.62, D = Math.PI / 180;
+  const diem = (a: number, e: number, r = 1): [number, number, number] => { const g = Math.abs(Math.sin(2 * a)), c0 = Math.cos(e) ** 0.72 * r * (0.93 + 0.07 * g); return [mu(Math.sin(a)) * W * c0, 0.04 + Math.sin(e) * H * r, mu(Math.cos(a)) * L * c0]; };
+  const vai = dim(c, 0.82 + sang * 0.2), nua = Math.PI / 2; k.sheet('smooth', vai, 48, 14, (u, v) => diem(u * 2 * Math.PI, v * nua)); k.sheet('smooth', dim(c, 0.62), 48, 2, (u, v) => diem(u * 2 * Math.PI, v * 0.2 - 0.02, 1.015)); k.solid(2.3, 2.7, 1.3);
+  k.sheet('smooth', dim(c, 1.12), 48, 6, (u, v) => { const a = u * 2 * Math.PI, e = (0.62 + 0.38 * v) * nua; return diem(a, e - 0.16 * Math.abs(Math.sin(2 * a)) * (1 - v), 1.045); }); // mái che mưa
+  k.fine(() => {
+    for (const a of [45, 135]) k.tube('metal', 0x50565c, Array.from({ length: 17 }, (_, i) => { const e = (i / 16) * 180; return diem((e > 90 ? a + 180 : a) * D, (e > 90 ? 180 - e : e) * D, 1.06); }), 0.012, 6);
+    k.sheet('smooth', 0x20262a, 10, 8, (u, v) => { const x = (u - 0.5) * 0.44, e = 0.1 + v * 0.62 * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 4)); return diem(x, e, 1.02); }); // cửa lưới
+    k.tube('smooth', 0xe8e4d8, Array.from({ length: 15 }, (_, i) => { const u = i / 14; return diem((u - 0.5) * 0.44, 0.1 + 0.62 * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 4)), 1.028); }), 0.009, 5);
+    for (const a of [45, 135, 225, 315]) { const p = diem(a * D, 0.75, 1.05), q: [number, number, number] = [p[0] * 1.95, 0.02, p[2] * 1.95]; k.tube('smooth', 0xd8d4c4, [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 0.03, (p[2] + q[2]) / 2], q], 0.005, 4); k.cyl('metal', 0x9aa0a4, 0.012, 0.008, 0.16, q[0], -0.06, q[2], 6); }
+  });
+}
 
 /** Hang Sửng Sốt: leo bậc đá từ bến, ngăn ngoài như nhà hát, khe hẹp, ngăn trong mênh mông, cửa ra trên cao nhìn xuống vịnh. */
 export function sungSot(k: Kit, s: S) {
@@ -59,7 +75,7 @@ export function sonDoong(k: Kit, s: S) {
   n.thac(14, -128, 0, 44, 54, { day: 7, c: 0xd0bc94 });
   for (const l of lo) { for (let i = 0; i < 46; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / 46) * (l.r + 5), x = l.x + Math.sin(a) * r, z = l.z + Math.cos(a) * r; if (Math.abs(x - l.x + (z - l.z) * 0.16) < 2.8 && i % 3) continue; const big = i % 3 === 0; n.cay(big ? 'round' : 'bush', x, z, big ? 1.5 + (i % 5) * 0.32 : 0.9 + (i % 4) * 0.3); } for (let i = 0; i < 16; i++) { const a = i * 1.7; N.boulder(k, l.x + Math.sin(a) * (l.r - 3), l.z + Math.cos(a) * (l.r - 3), 1.4 + (i % 4) * 0.8, { color: 0xa8a48c }); } }
   for (const l of lo) k.lamp(l.x, 88, l.z, 0xcfe2ff, 130); // trời hắt xuống qua giếng
-  for (let i = 0; i < 9; i++) k.on(-24 + (i % 3) * 5, 22 + Math.floor(i / 3) * 5, 60, () => { k.slab('smooth', [0xe07a30, 0x3a8ab0, 0xd8b030][i % 3], [[-1.3, 0], [1.3, 0], [0, 1.6]], 2.8); k.solid(2.4, 2.8, 1.4); });
+  for (let i = 0; i < 9; i++) k.on(-24 + (i % 3) * 5, 22 + Math.floor(i / 3) * 5, 60, () => leu(k, [0xe07a30, 0x3a8ab0, 0xd8b030][i % 3], 0.75 + (i * 0.37) % 0.5));
   for (const [x, z, p, y] of [[26, 58, 17, 16], [14, 36, 20, 20], [-24, 34, 14, 14], [-30, -34, 14, 18], [20, -52, 14, 18], [28, -100, 18, 20], [0, -108, 18, 20]]) n.den(x, z, 0xffe2bd, p, y); /* đèn pha của đoàn đặt cao, rọi vách */ P.trees(k, [['round', 160], ['bush', 90], ['palm', 24], ['banana', 20]], 100, 142); P.people(k, 'trung', [[-16, 14], [-18, 30], [8, -70], [10, -104]]);
   diem(k, s, [[-15.5, 19], [-8, -10], [3, -75], [11.8, -114]]); k.spot(21, 26, 'Bàn tay chó', 'Măng đá cao khoảng 70 m, thuộc hàng cao nhất từng được biết, đứng canh đoạn đầu hang.'); k.spot(56, 110, 'Cửa hang', 'Cửa hang nhỏ, đoàn thám hiểm thật phải đu dây khoảng 80 m. Mô hình thay bằng dốc đi bộ.');
 }

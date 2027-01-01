@@ -51,5 +51,42 @@ const DATA: Record<string, { asset: string; rows: Row[] }> = {
     ['buc-tuong', 'Bức tường Việt Nam', 'Vách canxit phủ bùn cao khoảng 60 m.', 'conflicted', 'khop', [['ng-son-doong', '200-foot cliff']], 'National Geographic ghi 200 feet (khoảng 61 m); phần giới thiệu cũ của ứng dụng ghi 90 m, số này cũng có trên một số trang tiếng Việt.'],
     ['cua', 'Cửa hang', 'Đoàn thật phải đu dây xuống; cảnh thay bằng dốc đi bộ.', 'approximated', 'rut-gon', [], 'Đổi để đi bộ được.'],
   ] },
+  // Lô mở rộng 1: sáu nơi ở Huế. Nguồn số đo là cổng Khám phá Huế (bậc 3) và bách khoa mở (bậc 4), chưa có bản vẽ của Trung tâm Bảo tồn Di tích Cố đô Huế.
+  'ngo-mon': { asset: 'src/kit/hue-canh.ts', rows: [
+    ['mat-bang', 'Nền đài', 'Hình chữ U, đáy dài 57,96 m, mỗi cánh dài 27,5 m, cao hơn 5 m.', 'supported', 'khop', [['wiki:Ngọ Môn (Hoàng thành Huế)', '57,96 m', '27,50 m', 'cao hơn 5 m']], 'Nguồn bậc 4, dẫn Phan Thanh Hải. Cảnh dựng 57,8 m, 27 m và 5,2 m.'],
+    ['nam-cua', 'Nền đài', 'Năm lối đi: ba cửa giữa thẳng, hai cửa ngoài gấp khúc trong cánh chữ U; ba cửa giữa có xà đồng thau.', 'supported', 'khop', [['wiki:Ngọ Môn (Hoàng thành Huế)', 'năm lối đi', 'thanh đồng thau']], 'Nguồn bậc 4.'],
+    ['lau', 'Lầu Ngũ Phụng', 'Chín bộ mái; chỉ toà giữa lợp ngói hoàng lưu ly, tám toà còn lại lợp thanh lưu ly.', 'supported', 'khop', [['wiki:Ngọ Môn (Hoàng thành Huế)', 'chín bộ mái', 'hoàng lưu ly', 'thanh lưu ly']], 'Nguồn bậc 4.'],
+    ['cot', 'Lầu Ngũ Phụng', 'Khung gồm 100 cột gỗ lim, 48 cột xuyên hai tầng.', 'supported', 'rut-gon', [['wiki:Ngọ Môn (Hoàng thành Huế)', '100 cột gỗ lim', '48 cột']], 'Nguồn bậc 4. Cảnh đặt cột theo gian nên số cột khác.'],
+    ['chuong-trong', 'Lầu Ngũ Phụng', 'Góc trái đặt chuông cao khoảng 1,8 m đúc năm 1822, góc phải đặt trống.', 'supported', 'khop', [['wiki:Ngọ Môn (Hoàng thành Huế)', 'tả chung, hữu cổ', 'cao khoảng 1,8 m']], 'Nguồn bậc 4. Giá treo, cỡ trống và hoa văn là phỏng dựng; nguồn ghi chuông là hiện vật của bảo tàng.'],
+  ] },
+  'dien-thai-hoa': { asset: 'src/kit/hue-canh.ts', rows: [
+    ['cot', 'Khung gỗ', '80 cột gỗ lim sơn son thếp vàng vẽ rồng mây.', 'supported', 'khop', [['kph-thai-hoa', '80 columns', 'lim wood'], ['tt-thai-hoa', '80 chiếc cột bằng gỗ lim']], 'Cảnh dựng đủ 80 cột.'],
+    ['dien-tich', 'Toà điện', 'Diện tích toà điện.', 'conflicted', 'rut-gon', [['kph-thai-hoa', '1,360m', '1,440 m2'], ['tt-thai-hoa', '1.440m']], 'Cùng một trang ghi cả 1.360 m² và 1.440 m²; báo Tuổi Trẻ ghi 1.440 m².'],
+    ['mai', 'Mái', 'Ngói hoàng lưu ly xếp ba tầng chồng mí, cổ diêm trang trí thơ và pháp lam.', 'supported', 'khop', [['kph-thai-hoa', 'yellow-glazed tiles', 'three overlapping layers', 'adorned with poetic verses']]],
+    ['di-doi', 'Vị trí', 'Dựng năm 1805, dời về chỗ hiện nay năm 1833.', 'supported', 'khop', [['kph-thai-hoa', 'February 21, 1805', 'In 1833'], ['tt-thai-hoa', 'năm 1833']]],
+  ] },
+  'lang-khai-dinh': { asset: 'src/kit/hue-canh.ts', rows: [
+    ['khu-dat', 'Toàn khu', 'Dài khoảng 117 m, rộng 48,5 m, lên bằng 127 bậc cấp.', 'supported', 'rut-gon', [['kph-khai-dinh', '117 m', '48,5 m', '127 bậc cấp']], 'Cảnh ít bậc hơn và thoải hơn để đi bộ.'],
+    ['trinh-tu', 'Trục chính', 'Từ dưới lên: cổng, sân chầu với tượng đá, Bi Đình, cung Thiên Định.', 'supported', 'khop', [['kph-khai-dinh', 'sân chầu', 'Bi Đình và cuối cùng là cung Thiên Định']]],
+    ['noi-that', 'Cung Thiên Định', 'Tường, cột, trần khảm sành sứ và thuỷ tinh màu; tượng đồng đúc ở Pháp năm 1922 dưới bửu tán.', 'supported', 'rut-gon', [['kph-khai-dinh', 'sành sứ, thủy tinh màu', 'đúc tại Pháp năm 1922', 'bửu tán']], 'Hoa văn khảm trong cảnh là phỏng dựng.'],
+    ['nam-xay', 'Toàn khu', 'Khởi công ngày 4/9/1920, xong năm 1931.', 'supported', 'khop', [['kph-khai-dinh', '04/09/1920', 'năm 1931']]],
+  ] },
+  'lang-minh-mang': { asset: 'src/kit/hue-canh.ts', rows: [
+    ['truc', 'Trục thần đạo', 'Khoảng 40 công trình đăng đối trên trục dài khoảng 700 m.', 'supported', 'rut-gon', [['kph-minh-mang', '700 m', '40 công trình']], 'Cảnh rút trục còn khoảng 290 m.'],
+    ['trinh-tu', 'Trục thần đạo', 'Đại Hồng Môn, sân Bái Đính có tượng đá, Bi Đình, Hiển Đức Môn, điện Sùng Ân, Minh Lâu.', 'supported', 'khop', [['kph-minh-mang', 'Đại Hồng Môn', 'Bi Đình, Hiển Đức Môn, điện Sùng Ân và Minh Lâu']]],
+    ['bai-dinh', 'Sân Bái Đính', 'Sân vuông 45 × 45 m lát gạch Bát Tràng.', 'supported', 'khop', [['wiki:Lăng Minh Mạng', '45 x 45 m', 'gạch Bát Tràng']], 'Nguồn bậc 4. Cảnh dựng 44 × 44 m.'],
+    ['sung-an', 'Điện Sùng Ân', 'Mặt nền 23,45 × 22,05 m, kiểu nhà kép.', 'supported', 'rut-gon', [['wiki:Lăng Minh Mạng', '23,45m x 22,05m']], 'Nguồn bậc 4. Điện trong cảnh rộng hơn và nông hơn số này.'],
+    ['nam-xay', 'Toàn khu', 'Khảo sát tháng 4/1840, cơ bản xong năm 1843.', 'supported', 'khop', [['kph-minh-mang', 'Tháng 4/1840', 'năm 1843']]],
+  ] },
+  'lang-tu-duc': { asset: 'src/kit/hue-canh.ts', rows: [
+    ['bo-cuc', 'Toàn khu', 'Hai phần trên hai trục dọc song song, hồ Lưu Khiêm làm minh đường.', 'supported', 'khop', [['kph-tu-duc', '2 trục dọc song song', 'hồ Lưu Khiêm làm yếu tố minh đường']]],
+    ['bia', 'Bia Khiêm Cung Ký', 'Khắc 4.935 chữ Hán trên cả hai mặt.', 'supported', 'khop', [['kph-tu-duc', '4.935 chữ Hán']], 'Hình khối lấy từ bản quét 3D; chữ trên bia không đọc được trong cảnh.'],
+    ['so-cong-trinh', 'Toàn khu', 'Gần 50 công trình đều có chữ Khiêm trong tên.', 'supported', 'rut-gon', [['kph-tu-duc', 'Gần 50 công trình']], 'Cảnh chỉ dựng các công trình chính.'],
+  ] },
+  'chua-thien-mu': { asset: 'src/kit/chua-nui.ts', rows: [
+    ['thap', 'Tháp Phước Duyên', 'Cao 21 m, bảy tầng, xây năm 1844.', 'supported', 'khop', [['kph-thien-mu', 'cao 21m gồm 7 tầng', 'năm 1844']]],
+    ['loi-len', 'Lối lên', 'Bốn trụ biểu phía trước và 19 bậc từ đường lên sân chùa.', 'supported', 'rut-gon', [['kph-thien-mu', '4 trụ biểu', '19 bậc']], 'Đủ bốn trụ biểu; lối lên trong cảnh là bậc đá theo sườn đồi, chưa đúng 19 bậc.'],
+    ['tam-quan', 'Tam quan', 'Hai tầng, nằm sau tháp.', 'supported', 'khop', [['kph-thien-mu', 'Tam quan chùa được xây 2 tầng']]],
+  ] },
 };
 export const CLAIMS: Record<string, SiteClaim[]> = Object.fromEntries(Object.entries(DATA).map(([site, { asset, rows }]) => [site, rows.map(([id, part, claim, level, scene, cites, note]): SiteClaim => ({ id, part, claim, level, scene, asset, citations: cites.map(([source, ...find]) => ({ source, find })), ...(note ? { note } : {}) }))]));

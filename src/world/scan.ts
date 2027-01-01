@@ -7,8 +7,10 @@ interface Raw { f: { cs: number; gx: number; gz: number; x0: number; z0: number;
 const bytes = (s: string) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
 export interface ScanData { raw: Raw; h: Int16Array; w: Uint8Array; maps: THREE.Texture[] }
 const cache = new Map<string, Promise<ScanData>>();
-export function loadScan(url: string, id: string) {
-  let p = cache.get(id); if (!p) { p = (async () => { const r = await fetch(`${url}${id}.json`); if (!r.ok) throw new Error(id); const raw = (await r.json()) as Raw, l = new THREE.TextureLoader(), maps = await Promise.all(raw.m.map((_, i) => l.loadAsync(`${url}${id}_${i}.jpg`))); for (const t of maps) { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; } return { raw, h: new Int16Array(bytes(raw.f.h)), w: new Uint8Array(bytes(raw.f.w)), maps }; })(); p.catch(() => cache.delete(id)); cache.set(id, p); } return p;
+/** Ảnh quét thu còn một nửa mỗi chiều, cho mức Thấp: ảnh 4096 điểm chiếm 85 MB trên GPU, bản thu chiếm 21 MB. */
+function thuNho(t: THREE.Texture) { const i = t.image as HTMLImageElement, c = document.createElement('canvas'); c.width = i.width >> 1; c.height = i.height >> 1; const g = c.getContext('2d'); if (!g) return t; g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); return new THREE.CanvasTexture(c); }
+export function loadScan(url: string, id: string, thap = false) {
+  const khoa = id + (thap ? ':thap' : ''); let p = cache.get(khoa); if (!p) { p = (async () => { const r = await fetch(`${url}${id}.json`); if (!r.ok) throw new Error(id); const raw = (await r.json()) as Raw, l = new THREE.TextureLoader(), maps = (await Promise.all(raw.m.map((_, i) => l.loadAsync(`${url}${id}_${i}.jpg`)))).map((t) => (thap ? thuNho(t) : t)); for (const t of maps) { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; } return { raw, h: new Int16Array(bytes(raw.f.h)), w: new Uint8Array(bytes(raw.f.w)), maps }; })(); p.catch(() => cache.delete(khoa)); cache.set(khoa, p); } return p;
 }
 /** Độ cao và vật chắn của bản quét, trong toạ độ cảnh. */
 export function scanField(list: { s: ScanRef; d: ScanData }[]) {

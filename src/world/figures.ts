@@ -59,10 +59,10 @@ function person(id: string, pose: string, low: boolean): THREE.BufferGeometry {
   if (id === 'quan-am') { add(new THREE.LatheGeometry([[0.235, -0.42], [0.2, -0.2], [0.135, -0.06], [0.122, 0.06], [0.09, 0.145], [0.03, 0.21], [0, 0.215]].map(([x, y]) => new THREE.Vector2(x, y)), 26, 0.95, 4.38).scale(1, 1, 0.92), 0, top, 0.012); }
   out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.computeBoundingBox(); const B = out.boundingBox!, lo = pose === 'horse' ? hd.y - 1.1 : B.min.y, k = 1 / (B.max.y - B.min.y); out.translate(0, -lo, 0); out.scale(k, k, k); cache.set(key, out); c.dispose(); return out;
 }
-/** Chuyển các tượng người thành hình khối của Kit để dùng chung vật liệu đá, đồng với công trình. */
-export function bakeFigures(kit: Kit) {
+/** Chuyển các tượng người thành hình khối của Kit để dùng chung vật liệu đá, đồng với công trình. Cảnh nhiều tượng dùng lưới nhẹ cho tượng nhỏ; `thap` (mức Thấp) nới ngưỡng lên 5 m vì mỗi tượng đầy đủ tốn khoảng 27.000 tam giác. */
+export function bakeFigures(kit: Kit, thap = false) {
   const people = kit.figures.filter((f) => f.kind === 'person'), k = kit as unknown as { stack: THREE.Matrix4[]; isFine: boolean };
-  for (const f of people) { const g = person(f.id, f.pose, f.near || f.h < 1.4 || (people.length > 6 && f.h < 2.4)).clone().scale(f.h, f.h, f.h); k.stack.push(f.m.clone()); k.isFine = !!f.near; kit.add(f.mat, f.color, g); k.isFine = false; k.stack.pop(); }
+  for (const f of people) { const g = person(f.id, f.pose, f.near || f.h < 1.4 || (people.length > 6 && f.h < (thap ? 5 : 2.4))).clone().scale(f.h, f.h, f.h); k.stack.push(f.m.clone()); k.isFine = !!f.near; kit.add(f.mat, f.color, g); k.isFine = false; k.stack.pop(); }
 }
 /** Linh thú đá (voi, ngựa, trâu, chó) tạc theo mô hình thật; mô hình tải xong mới dựng. */
 export async function animalFigures(kit: Kit, url: string): Promise<Kit | null> {

@@ -19,7 +19,15 @@
   "unesco-phong-nha": "2027-01-01",
   "ng-son-doong": "2027-01-01",
   "ox-son-doong": "2027-01-01",
-  "ls-son-doong": "2027-01-01"
+  "ls-son-doong": "2027-01-01",
+  "wiki:Ngọ Môn (Hoàng thành Huế)": "2026-12-31",
+  "kph-thai-hoa": "2027-01-01",
+  "tt-thai-hoa": "2027-01-01",
+  "kph-khai-dinh": "2027-01-01",
+  "kph-minh-mang": "2027-01-01",
+  "wiki:Lăng Minh Mạng": "2026-12-31",
+  "kph-tu-duc": "2027-01-01",
+  "kph-thien-mu": "2027-01-01"
  },
  "items": {
   "van-mieu/khue-van-1805": {
@@ -207,6 +215,129 @@
   },
   "son-doong/cua": {
    "ok": []
+  },
+  "ngo-mon/mat-bang": {
+   "ok": [
+    "wiki:Ngọ Môn (Hoàng thành Huế)"
+   ]
+  },
+  "ngo-mon/nam-cua": {
+   "ok": [
+    "wiki:Ngọ Môn (Hoàng thành Huế)"
+   ]
+  },
+  "ngo-mon/lau": {
+   "ok": [
+    "wiki:Ngọ Môn (Hoàng thành Huế)"
+   ]
+  },
+  "ngo-mon/cot": {
+   "ok": [
+    "wiki:Ngọ Môn (Hoàng thành Huế)"
+   ]
+  },
+  "ngo-mon/chuong-trong": {
+   "ok": [
+    "wiki:Ngọ Môn (Hoàng thành Huế)"
+   ]
+  },
+  "dien-thai-hoa/cot": {
+   "ok": [
+    "kph-thai-hoa",
+    "tt-thai-hoa"
+   ]
+  },
+  "dien-thai-hoa/dien-tich": {
+   "ok": [
+    "kph-thai-hoa",
+    "tt-thai-hoa"
+   ]
+  },
+  "dien-thai-hoa/mai": {
+   "ok": [
+    "kph-thai-hoa"
+   ]
+  },
+  "dien-thai-hoa/di-doi": {
+   "ok": [
+    "kph-thai-hoa",
+    "tt-thai-hoa"
+   ]
+  },
+  "lang-khai-dinh/khu-dat": {
+   "ok": [
+    "kph-khai-dinh"
+   ]
+  },
+  "lang-khai-dinh/trinh-tu": {
+   "ok": [
+    "kph-khai-dinh"
+   ]
+  },
+  "lang-khai-dinh/noi-that": {
+   "ok": [
+    "kph-khai-dinh"
+   ]
+  },
+  "lang-khai-dinh/nam-xay": {
+   "ok": [
+    "kph-khai-dinh"
+   ]
+  },
+  "lang-minh-mang/truc": {
+   "ok": [
+    "kph-minh-mang"
+   ]
+  },
+  "lang-minh-mang/trinh-tu": {
+   "ok": [
+    "kph-minh-mang"
+   ]
+  },
+  "lang-minh-mang/bai-dinh": {
+   "ok": [
+    "wiki:Lăng Minh Mạng"
+   ]
+  },
+  "lang-minh-mang/sung-an": {
+   "ok": [
+    "wiki:Lăng Minh Mạng"
+   ]
+  },
+  "lang-minh-mang/nam-xay": {
+   "ok": [
+    "kph-minh-mang"
+   ]
+  },
+  "lang-tu-duc/bo-cuc": {
+   "ok": [
+    "kph-tu-duc"
+   ]
+  },
+  "lang-tu-duc/bia": {
+   "ok": [
+    "kph-tu-duc"
+   ]
+  },
+  "lang-tu-duc/so-cong-trinh": {
+   "ok": [
+    "kph-tu-duc"
+   ]
+  },
+  "chua-thien-mu/thap": {
+   "ok": [
+    "kph-thien-mu"
+   ]
+  },
+  "chua-thien-mu/loi-len": {
+   "ok": [
+    "kph-thien-mu"
+   ]
+  },
+  "chua-thien-mu/tam-quan": {
+   "ok": [
+    "kph-thien-mu"
+   ]
   }
  }
 }
