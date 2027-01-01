@@ -138,15 +138,7 @@ export function cauVang(k: Kit) {
   const hand = (a: number, flip: number) => { const p = pt(a), r = (a * 180) / Math.PI; k.at(p[0], 0, p[2], r, () => { const c = 0xa9a493, sc = flip; k.tube('rock', c, [[sc * 1.5, -24, 8.5], [sc * 0.6, -13, 7.6], [0, -5.4, 5.6]], 2.5, 12); k.ball('rock', c, 2.9, 0, -3.4, 4, 0.9, 16); for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 1.5; k.tube('rock', c, [[x * 0.9, -3.4, 4.6], [x, -1.3, 4.6 + Math.abs(i - 1.5) * -0.1], [x * 1.05, 1, 3.8], [x * 1.05, 1.9 + (i === 1 || i === 2 ? 0.5 : 0), 2.95]], 0.66, 9); k.ball('rock', c, 0.66, x * 1.05, 1.95 + (i === 1 || i === 2 ? 0.5 : 0), 2.95); } k.tube('rock', c, [[sc * -2, -3.4, 3], [sc * -3, -2, 1.4], [sc * -2.8, -1.1, -0.6]], 0.75, 9); k.ball('rock', c, 0.75, sc * -2.8, -1.1, -0.6); }); };
   hand(0.35, 1); hand(1.35, -1);
 }
-export function chuaCau(k: Kit) {
-  const L = 18; A.deck(k, 4.4, L, 1.3, 0.8, { rail: null, piers: 0 }); const day = (z: number) => 1.3 + 0.8 * Math.cos((z / L) * Math.PI);
-  // trụ gạch đá xây vòm dưới nước, dạ cầu quét vôi xám trắng, lan can gỗ con tiện
-  for (const s of [-1, 1]) { const n = 5, W = L - 1.2, B = W / n; for (let i = 0; i < n; i++) { const zc = -W / 2 + (i + 0.5) * B, r = B * 0.33; k.at(s * 2.1, 0, zc, 90, () => k.slab('stone', 0xb09a72, [[-B / 2, -4], [-r, -4], ...Array.from({ length: 11 }, (_, j): XZ => { const a = Math.PI - (j / 10) * Math.PI; return [Math.cos(a) * r, 0.12 + Math.sin(a) * r * 0.85]; }), [r, -4], [B / 2, -4], [B / 2, day(zc - B / 2) - 0.45], [0, day(zc) - 0.42], [-B / 2, day(zc + B / 2) - 0.45]], 0.5)); } for (let i = 0; i <= n; i++) k.at(s * 2.5, 0, -W / 2 + i * B, 0, () => k.box('stone', 0xa8916a, 0.7, 3.9, 0.9, 0, -4, 0)); k.sheet('plaster', 0xd8d4c8, 18, 2, (u, v) => { const z = (s > 0 ? 0.5 - u : u - 0.5) * W; return [s * 2.42, day(z) - 0.62 + v * 0.62, z]; }, [8, 1]); k.fine(() => { for (let i = 0; i < 46; i++) { const z = ((i + 0.5) / 46 - 0.5) * W; if (s > 0 && Math.abs(z) < 1.6) continue; k.cyl('wood', 0xcfc8b8, 0.045, 0.06, 0.72, s * 2.24, day(z) + 0.1, z, 6); } }); }
-  for (const x of [-1.6, 0, 1.6]) for (let i = 1; i < 5; i++) k.box('stone', 0x9a8764, 0.9, 3.8, 0.8, x, -4, -(L - 1.2) / 2 + i * (L - 1.2) / 5); for (let i = 0; i <= 6; i++) for (const s of [-1, 1]) { const z = L / 2 - (i * L) / 6, y = 1.3 + 0.8 * Math.sin((Math.PI * i) / 6); k.cyl('wood', C.lacquer, 0.14, 0.14, 2.9, s * 1.95, y, z, 10); k.post(s * 1.95, z, 0.15, 3, y); if (i < 6) { const mo = s > 0 && (i === 2 || i === 3), l = mo ? L / 6 - 1.4 : L / 6, zc = z - L / 12 + (mo ? (i === 2 ? 0.7 : -0.7) : 0); /* chừa lối giữa cầu vào miếu */ k.box('wood', 0x8c2f1c, 0.12, 0.75, l, s * 2, y + 0.12, zc); k.solid(0.25, l, 1.2, s * 2.05, zc, y - 0.3); } }
-  for (const s of [-1, 1]) k.at(0, 0, (s * L) / 2, 0, () => { for (const e of [-1, 1]) { k.box('plaster', 0xb4402f, 1.5, 4.2, 2.6, e * 2.75, -0.6, 0, { solid: true }); k.box('plaster', 0xe0d8c8, 1.7, 0.16, 2.8, e * 2.75, 3.6, 0); } }); k.at(0, 4.7, 0, 90, () => roof(k, L + 1, 5.6, 1.9, { color: 0x7d6a58, lift: 0.7, ridge: 0.8, orn: 'dragon', sag: 0.3 }));
-  k.at(4.2, 1.6, 0, -90, () => { k.box('stone', 0xa8946e, 5.4, 5.4, 4.6, 0, -5.5, 0); k.floor(5, 4.6, 0, 0, 0, 0.3); k.room(4.2, 3, 2.6, 0, 0, 0, 'Miếu Bắc Đế', 0, 0.6); N.vach(k, 5, 2.7, 0.12, 'wood', 0x8c2f1c, [{ x: 0, w: 2.6, h: 2.2 }], { z: 1.84 }); N.vach(k, 5, 2.7, 0.12, 'wood', 0x8c2f1c, [], { z: -1.84 }); for (const s of [-1, 1]) k.at(s * 2.44, 0, 0, 90, () => N.vach(k, 3.5, 2.7, 0.12, 'wood', 0x8c2f1c, [])); k.solid(5, 3.8, 0.2, 0, 0, 2.9); k.at(0, 0, -1.2, 0, () => { N.banThoNha(k, 2.2, 'BẮC ĐẾ'); k.at(0, 1.2, -0.1, 0, () => k.figure('person', 'quan-lon', 0.9, { pose: 'sit', mat: 'gold', color: 0xd8a84a })); }); k.lamp(0, 2.1, 0.4, 0xffb45a, 1.2); k.at(0, 2.6, 0, 0, () => roof(k, 6.6, 5.4, 1.8, { color: 0x8a6048, orn: 'dragon' })); }); k.sign('LAI VIỄN KIỀU', 2.4, 0.6, -2.12, 4.5, 0, { r: -90 });
-  for (const s of [-1, 1]) for (let i = 1; i < 6; i++) if (!(s > 0 && i === 3)) k.at(s * 2.5, 3.7, L / 2 - (i * L) / 6, 0, () => { k.ball('smooth', 0xf4e8d8, 0.24, 0, 0, 0, 0.9, 14); k.cyl('wood', 0x7a2a1c, 0.09, 0.09, 0.06, 0, 0.2, 0, 8); k.cyl('metal', 0x3a3a3a, 0.01, 0.01, 0.6, 0, 0.24, 0, 4); });
-}
+export { chuaCau, keChuaCau } from './chua-cau.ts';
 
 // ---------------------------------------------------------------- TP.HCM, Vũng Tàu
 export function dinhDocLap(k: Kit) {
@@ -223,7 +215,16 @@ export function chop(k: Kit, text: string, c = 0xd5dade) { k.box('rock', 0x9a958
 export function honPhuTu(k: Kit) { karst(k, 0, 0, 5, 26, { y: -4, lean: 0.06, veg: 0.5 }); karst(k, 11, 3, 3, 15, { y: -4, lean: 0.05, veg: 0.5 }); }
 export function trongMai(k: Kit) { boulder(k, 0, 0, 4.2, { y: -0.6, sy: 0.55 }); boulder(k, 0.4, 0, 3.4, { y: 3.2, sy: 0.6, solid: false }); boulder(k, 0.9, 0.2, 1.7, { y: 7, sy: 1, solid: false }); boulder(k, -6.4, 2, 2.4, { y: 0, sy: 0.85 }); boulder(k, -6.2, 2, 1.4, { y: 3.2, sy: 0.7, solid: false }); }
 /** Ghềnh đá bazan lục lăng. */
-export function basalt(k: Kit, w: number, d: number, h: number) { const s = 0.95; for (let i = 0; i < w / (s * 1.75); i++) for (let j = 0; j < d / (s * 1.52); j++) { const x = (i + (j % 2) * 0.5) * s * 1.75 - w / 2, z = j * s * 1.52 - d / 2, t = 1 - (z + d / 2) / d, e = Math.abs(x) / (w / 2), hh = Math.max(0.15, h * t * (1 - e * e * 0.7) * (0.8 + k.rand() * 0.35)); if (k.rand() < 0.05) continue; k.cyl('rock', [0x8f8a84, 0xa29c94, 0x7e7a74][(i * 3 + j) % 3], s, s, hh + 3, x, -3, z, 6); k.floor(s * 1.6, s * 1.6, hh, hh, x, z); } }
+/** Ghềnh bazan: cột năm, sáu cạnh xếp khít, thấp dần ra biển; nứt ngang thành từng khúc nên nhìn như chồng đĩa. */
+export function basalt(k: Kit, w: number, d: number, h: number) {
+  const s = 0.56, px = s * 1.74, pz = s * 1.51, MAU = [0x6e6a64, 0x7a756c, 0x605d58, 0x6a655c];
+  for (let i = 0; i < w / px; i++) for (let j = 0; j < d / pz; j++) {
+    const x = (i + (j % 2) * 0.5) * px - w / 2, z = j * pz - d / 2, t = 1 - (z + d / 2) / d, e = Math.abs(x) / (w / 2), song = Math.sin(x * 0.33 + 1) * Math.sin(z * 0.27) * 0.5;
+    const len = Math.min(1, (1 - t) * 5), hh = Math.max(0.12, h * (t * len + song * 0.25 * t) * (1 - e * e * 0.8) * (0.86 + k.rand() * 0.24)), c = MAU[(i * 3 + j * 5) % 4]; if (k.rand() < 0.03) continue;
+    const khuc = [0.24 + k.rand() * 0.2, 0.3 + k.rand() * 0.3]; let y = hh; for (const [q, kh] of khuc.entries()) { k.cyl('stone', c, s * (0.9 + q * 0.05), s * 0.985, kh - 0.025, x + (k.rand() - 0.5) * 0.05, y - kh, z + (k.rand() - 0.5) * 0.05, 6); y -= kh; }
+    k.cyl('stone', c, s * 0.965, s * 0.99, y + 2, x, -2, z, 6); k.floor(px, pz, hh, hh, x, z);
+  }
+}
 /** Bảo tàng trong lòng tượng đài, cửa ở phía sau: tường khắc tên các Mẹ, bàn thờ và tủ hiện vật. */
 /** Hồ soi bóng trước tượng, bờ đá xanh cong hình thuyền. */
 export function hoMeThu(k: Kit) {

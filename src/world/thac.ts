@@ -40,7 +40,8 @@ void main(){vec2 q=gl_PointCoord-.5;float r=length(q)*2.;if(r>1.)discard;float n
 export interface Thac { mat: THREE.ShaderMaterial; suong: THREE.ShaderMaterial; vat: THREE.Object3D[]; /** Chân thác chạm mặt nước: x, z. */ chan: Float32Array; dispose(): void }
 /** Dựng mọi dòng nước đổ của cảnh thành một lưới, kèm hơi nước bốc lên ở chân thác. */
 export function dungThac(falls: Fall[]): Thac {
-  const r = rng(falls.length * 71 + 5), mat = thacMat(), suong = suongMat(), tam: THREE.BufferGeometry[] = [], chan: number[] = [], P: number[] = [], H: number[] = [], R: number[] = [], v = new THREE.Vector3(), v2 = new THREE.Vector3(), tong = falls.reduce((a, f) => a + f.w * Math.min(14, f.h) ** 0.5, 0);
+  // Tổng số hạt theo cỡ thác: thác nhỏ mà vẫn đủ 900 hạt thì hơi nước chồng thành mảng trắng đục.
+  const r = rng(falls.length * 71 + 5), mat = thacMat(), suong = suongMat(), tam: THREE.BufferGeometry[] = [], chan: number[] = [], P: number[] = [], H: number[] = [], R: number[] = [], v = new THREE.Vector3(), v2 = new THREE.Vector3(), tong = falls.reduce((a, f) => a + f.w * Math.min(14, f.h) ** 0.5, 0), tongHat = Math.max(40, Math.min(900, tong * 2.4));
   for (const f of falls) {
     const nu = f.tam ? Math.max(4, Math.min(28, Math.round(f.w / 0.8))) : 14, nv = f.tam ? 16 : 12, g = new THREE.PlaneGeometry(f.w, f.h, nu, nv), p = g.getAttribute('position'), dai: THREE.Vector3[] = [];
     for (let i = 0; i < p.count; i++) {
@@ -49,7 +50,7 @@ export function dungThac(falls: Fall[]): Thac {
     g.applyMatrix4(f.m); g.computeVertexNormals(); const k0 = r(), co = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) co.set([f.w, f.h, k0], i * 3); g.setAttribute('co', new THREE.BufferAttribute(co, 3)); tam.push(g);
     for (let i = 0; i <= nu; i++) dai.push(new THREE.Vector3().fromBufferAttribute(p, nv * (nu + 1) + i)); if (dai[0].y < 1.2) for (let i = 0; i <= nu; i += Math.max(1, Math.round(1.6 / (f.w / nu)))) chan.push(dai[i].x, dai[i].z);
     // Hơi nước: nhiều hay ít theo bề rộng và độ cao rơi, toả ra theo hướng nước đổ.
-    v2.set(0, 0, 1).transformDirection(f.m); const n = Math.max(5, Math.round(((f.w * Math.min(14, f.h) ** 0.5) / tong) * 900)), to = Math.min(1, 0.35 + f.h / 14);
+    v2.set(0, 0, 1).transformDirection(f.m); const n = Math.max(5, Math.round(((f.w * Math.min(14, f.h) ** 0.5) / tong) * tongHat)), to = Math.min(1, 0.35 + f.h / 14);
     for (let i = 0; i < n; i++) { v.copy(dai[Math.floor(r() * dai.length)]); P.push(v.x + (r() - 0.5) * 1.5, v.y + r() * Math.min(1.6, f.h * 0.12), v.z); H.push(r(), (1.6 + r() ** 2 * 8.5) * to, 0.07 + r() * 0.16, to * (0.4 + r() * 0.6)); R.push(v2.x, 0, v2.z); }
   }
   const gop = mergeGeometries(tam); tam.forEach((g) => g.dispose()); const luoi = new THREE.Mesh(gop, mat); luoi.renderOrder = 2;

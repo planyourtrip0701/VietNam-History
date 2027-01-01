@@ -1,8 +1,9 @@
+import { LA_CHE_DO, type CheDo } from '../world/che-do.ts';
 import type { Quality } from '../world/site.ts';
 
 /** Dữ liệu người chơi, chỉ nằm trong `localStorage` của trình duyệt. Không tài khoản, không gửi đi đâu. */
 export interface Save {
-  outfit: string; localOutfit: boolean; quality: Quality | 'auto'; sound: boolean;
+  outfit: string; localOutfit: boolean; quality: Quality | 'auto'; /** Cách nhìn: di sản (màu trung thực) hay điện ảnh. */ nhin: CheDo; sound: boolean;
   /** Hiện hoa sen, danh sách và thuyết minh điểm tham quan. */
   diem: boolean;
   /** Địa điểm → số thứ tự các điểm dừng đã ghé. */
@@ -23,7 +24,7 @@ export interface Save {
 }
 export const KEY = 'vn3d-1';
 export const INIT: Save = {
-  outfit: 'aodai', localOutfit: true, quality: 'auto', sound: false, diem: true, seen: {}, onboarded: false, narrate: false, subtitles: true, volume: 0.9,
+  outfit: 'aodai', localOutfit: true, quality: 'auto', nhin: 'di-san', sound: false, diem: true, seen: {}, onboarded: false, narrate: false, subtitles: true, volume: 0.9,
   read: [], events: [], figures: [], artifacts: [], fav: [], quiz: {}, tour: null, tours: {}, badges: [], last: null,
 };
 
@@ -44,6 +45,7 @@ export function parseSave(raw: string | null): Save {
   for (const k of ['read', 'events', 'figures', 'artifacts', 'fav', 'badges'] as const) s[k] = strs(o[k]) ?? s[k];
   if (typeof o.outfit === 'string') s.outfit = o.outfit;
   if (['auto', 'low', 'medium', 'high', 'ultra'].includes(o.quality as string)) s.quality = o.quality as Save['quality'];
+  if (LA_CHE_DO(o.nhin)) s.nhin = o.nhin;
   if (typeof o.volume === 'number' && o.volume >= 0 && o.volume <= 1) s.volume = o.volume;
   if (typeof o.tour === 'string') s.tour = o.tour;
   s.seen = record(o.seen, (x) => (Array.isArray(x) ? [...new Set(x.filter((n): n is number => Number.isInteger(n) && n >= 0))] : null)) ?? s.seen;

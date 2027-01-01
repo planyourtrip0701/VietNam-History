@@ -7,9 +7,9 @@ Sinh tự động bởi `scripts/build_fidelity.ts`. Đừng sửa tay; sửa `s
 | Hạng | Số nơi | Mức 3 | Mức 2 | Mức 1 |
 | --- | ---: | ---: | ---: | ---: |
 | S: Biểu tượng | 24 | 2 | 19 | 3 |
-| A: Quan trọng, nguồn tốt | 44 | 0 | 43 | 1 |
-| B: Dữ liệu vừa đủ | 192 | 0 | 189 | 3 |
-| C: Cần thêm dữ liệu | 111 | 0 | 27 | 84 |
+| A: Quan trọng, nguồn tốt | 44 | 0 | 42 | 2 |
+| B: Dữ liệu vừa đủ | 192 | 0 | 188 | 4 |
+| C: Cần thêm dữ liệu | 111 | 0 | 28 | 83 |
 
 - Mức 3: Đã đo tỉ lệ và soát chi tiết theo ảnh.
 - Mức 2: Đã đối chiếu tổng thể với ảnh.
@@ -96,6 +96,12 @@ Ghi chú về các cột:
 - Phần phỏng dựng: Bề ngang ước theo ảnh; đá chạm ở góc chỉ gợi hình.
 - Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
 
+### Chùa Cầu (mức 2)
+
+- Căn cứ: Dài khoảng 18 m. Nhịp giữa phẳng, hai cặp vòm, trụ đá gạch, lan can song gỗ, tường đỏ hồng hai đầu, mái ba đoạn võng theo cầu và đồ khảm sứ xanh so với ba ảnh chụp từ mặt nước.
+- Phần phỏng dựng: Bề cao trụ, vị trí từng cột, lòng miếu và hình khảm ước theo ảnh. Tượng khỉ và chó ở hai đầu cầu chưa dựng.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
 ### Thánh địa Mỹ Sơn (mức 3)
 
 - Căn cứ: Tháp G4 là bản quét năm 2019, một pho tượng dựng từ 8 ảnh chụp năm 2018. Dáng thân và tầng trên của tháp C1 đo trên ảnh.
@@ -108,10 +114,64 @@ Ghi chú về các cột:
 - Phần phỏng dựng: Chiều cao mảng tường và chỗ sứt là phỏng dựng.
 - Loại: Phỏng dựng theo ảnh và mô tả.
 
+### Thành nhà Hồ (mức 2)
+
+- Căn cứ: Cổng Nam 33,8 × 15,17 × 9,5 m, vòm giữa 5,82 × 5,75 m, vòm bên 5,45 × 5,35 m theo nguồn công bố. Khối đá dài 1,4 tới 5 m xếp không vữa; đôi rồng mất đầu so với ảnh chụp.
+- Phần phỏng dựng: Vị trí từng khối đá và mạch ghép là phỏng dựng; ảnh hiện có của cổng chụp từ xa. Khoảng cách trong thành được rút ngắn.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Đình làng Đình Bảng (mức 2)
+
+- Căn cứ: Bảy gian hai chái, sáu hàng cột ngang và mười hàng cột dọc kê đá xanh, sàn gỗ cao 0,7 m theo báo chí. Vách ván bưng, gầm sàn rỗng, bờ nóc trơn và khúc nguỷnh trên bờ dải so với ảnh chụp mặt trước.
+- Phần phỏng dựng: Bước gian đo ước trên một ảnh. Chiều sâu 13 m, cao nóc, khung vì, đồ thờ và hậu cung là phỏng dựng; nguồn khác ghi năm gian hai chái hai dĩ.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
 ### Văn Miếu – Quốc Tử Giám (mức 3)
 
 - Căn cứ: Khuê Văn Các dựng theo cạnh nền 6,8 m, trụ 1 m (Wikipedia tiếng Việt) và tỉ lệ đo trên ảnh Léon Busy 1915. Một nguồn khác ghi trụ 0,85 m.
 - Phần phỏng dựng: Khoảng cách giữa các lớp sân được rút ngắn; hoa văn phù điêu, bên trong các nhà và Văn Miếu Môn phỏng theo ảnh.
+- Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
+
+### Đình Tây Đằng (mức 1)
+
+- Căn cứ: Năm gian, 48 cột, không có ván bưng quanh đình, nơi thờ đặt trên gác lửng gian giữa, theo báo chí.
+- Phần phỏng dựng: Chưa có ảnh rõ của đình để so với bản dựng mới. Kích thước, độ cao mái và lan can là phỏng dựng.
+- Loại: Phỏng dựng theo ảnh và mô tả.
+
+### Đình Tường Phiêu (mức 1)
+
+- Căn cứ: Ba gian hai chái theo Tạp chí Toà án.
+- Phần phỏng dựng: Kích thước, vách và độ cao sàn là phỏng dựng; chưa có ảnh rõ để so.
+- Loại: Phỏng dựng theo ảnh và mô tả.
+
+### Đình So (mức 1)
+
+- Căn cứ: Bảy gian, tường hoa chữ thập quét vôi trắng chạy dưới gầm sàn theo báo chí.
+- Phần phỏng dựng: Kích thước, khung vì và hậu đình là phỏng dựng; chưa có ảnh rõ để so.
+- Loại: Phỏng dựng theo ảnh và mô tả.
+
+### Đình Chèm (mức 1)
+
+- Căn cứ: Nội công ngoại quốc; nghi môn ngoại, nghi môn nội ba gian hai chái, phương đình và hai tiểu phương đình; đại đình năm gian hai chái, sáu hàng cột trên đá xanh, theo báo chí.
+- Phần phỏng dựng: Kích thước từng toà và khoảng sân là phỏng dựng; ảnh hiện có chỉ thấy một mảng tường gạch.
+- Loại: Phỏng dựng theo ảnh và mô tả.
+
+### Đình Đại Phùng (mức 1)
+
+- Căn cứ: Mái lớn, thân thấp, khung gỗ xoan, có giếng cổ ở đầu hồi bên phải, theo báo chí.
+- Phần phỏng dựng: Số gian, kích thước và cách làm vách là phỏng dựng; toà tiền tế nêu trong tư liệu chưa dựng.
+- Loại: Phỏng dựng theo ảnh và mô tả.
+
+### Đình Hạ Hiệp (mức 2)
+
+- Căn cứ: Đầu đao cong, cột tròn sẫm trên tảng vuông, hiên để trống và cây đa cổ so với ảnh chụp góc đình.
+- Phần phỏng dựng: Chỉ có ảnh một góc; số gian, kích thước và hậu cung là phỏng dựng.
+- Loại: Phỏng dựng theo ảnh và mô tả.
+
+### Đình Thổ Tang (mức 1)
+
+- Căn cứ: Mặt bằng chữ Đinh, đại bái năm gian, khung chồng rường giá chiêng theo báo chí; dài khoảng 25,3 m theo số liệu đang dùng trong phần giới thiệu.
+- Phần phỏng dựng: Kích thước chưa đối chiếu được với hồ sơ di tích; vách và sàn là phỏng dựng.
 - Loại: Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả.
 
 ### Thác Bản Giốc (mức 2)
@@ -127,7 +187,7 @@ Ghi chú về các cột:
 | Dinh Độc Lập | TP. Hồ Chí Minh | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Địa đạo Củ Chi | TP. Hồ Chí Minh | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Tháp Po Klong Garai | Khánh Hòa | S | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-31 |
-| Chùa Cầu | Đà Nẵng | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Chùa Cầu | Đà Nẵng | S | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2027-01-01 |
 | Phố cổ Hội An | Đà Nẵng | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Thánh địa Mỹ Sơn | Đà Nẵng | S | 3 | Bản quét 3D hiện vật thật; Dựng từ ảnh chụp nhiều góc (photogrammetry); Phỏng dựng theo ảnh và mô tả | đã so | 1 | my-son-g4, tuong-my-son | Trung bình | 2026-12-31 |
 | Ngọ Môn – Đại Nội Huế | Huế | S | 2 | Phỏng dựng theo ảnh và mô tả | 1, đã so | 1 | – | Trung bình | 2026-12-30 |
@@ -137,7 +197,7 @@ Ghi chú về các cột:
 | Lăng Minh Mạng | Huế | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Lăng Khải Định | Huế | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Động Phong Nha | Quảng Trị | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Thành nhà Hồ | Thanh Hóa | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Thành nhà Hồ | Thanh Hóa | S | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2027-01-01 |
 | Tràng An | Ninh Bình | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Chùa Keo Thái Bình | Hưng Yên | S | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Vịnh Hạ Long | Quảng Ninh | S | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
@@ -187,7 +247,7 @@ Ghi chú về các cột:
 | Cột cờ Hà Nội | Hà Nội | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Đền Hai Bà Trưng – Mê Linh | Hà Nội | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 2 | – | Trung bình | 2026-12-30 |
 | Đền Phù Đổng | Hà Nội | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Đình So | Hà Nội | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Đình So | Hà Nội | A | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Tây Thiên | Phú Thọ | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 3 | – | Trung bình | 2026-12-30 |
 | Hồ Ba Bể | Thái Nguyên | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Nhà tù Sơn La | Sơn La | A | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
@@ -336,7 +396,7 @@ Ghi chú về các cột:
 | Đảo Bạch Long Vĩ | Hải Phòng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Khu tưởng niệm Vương triều Mạc | Hải Phòng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Bến K15 – Đường Hồ Chí Minh trên biển | Hải Phòng | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Đình làng Đình Bảng | Bắc Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Đình làng Đình Bảng | Bắc Ninh | B | 2 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2027-01-01 |
 | Thành Xương Giang | Bắc Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Đình, đền, chùa Tiên Lục | Bắc Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 2 | – | Trung bình | 2026-12-30 |
 | Hang Sửng Sốt | Quảng Ninh | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
@@ -357,7 +417,7 @@ Ghi chú về các cột:
 | Đền Quán Thánh | Hà Nội | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Ô Quan Chưởng và phố cổ | Hà Nội | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Đền Hát Môn | Hà Nội | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
-| Đình Chèm | Hà Nội | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
+| Đình Chèm | Hà Nội | B | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Chùa Bối Khê | Hà Nội | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Đền Bạch Mã | Hà Nội | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
 | Đền Voi Phục | Hà Nội | B | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2026-12-30 |
@@ -454,11 +514,11 @@ Ghi chú về các cột:
 | Đình Tường Phiêu | Hà Nội | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Gò Đống Đa | Hà Nội | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Đình Đại Phùng | Hà Nội | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
-| Đình Hạ Hiệp | Hà Nội | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
+| Đình Hạ Hiệp | Hà Nội | C | 2 | Phỏng dựng theo ảnh và mô tả | đã so | 1 | – | Trung bình | 2027-01-01 |
 | Đền Hai Bà Trưng – Đồng Nhân | Hà Nội | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Đền Kim Liên | Hà Nội | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Tháp Bình Sơn | Phú Thọ | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
-| Đình Thổ Tang | Phú Thọ | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
+| Đình Thổ Tang | Phú Thọ | C | 1 | Phục dựng theo tư liệu có số đo; Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Cụm đình Hương Canh | Phú Thọ | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | Hang Xóm Trại | Phú Thọ | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 1 | – | Trung bình |  |
 | ATK Định Hóa | Thái Nguyên | C | 1 | Phỏng dựng theo ảnh và mô tả | chưa có | 2 | – | Trung bình |  |

@@ -87,6 +87,18 @@ Chọn từ hạng S (24 nơi, bỏ Mỹ Sơn, Po Klong Garai, Văn Miếu đã 
 4. Tách khuôn đình, khuôn đền, nhà trưng bày theo vùng.
 5. Heritage Mode và Cinematic Mode, rồi mở rộng theo từng lô tới đủ 371 nơi.
 
+## Đã sửa sau khảo sát
+
+Các điểm trong bảng phía dưới là điểm lúc khảo sát, chưa chấm lại.
+
+- Mười một đình không còn chung một khuôn: số gian, chiều sâu, cao sàn, kiểu vách, gác thờ và sân khác nhau theo tư liệu từng nơi.
+- Chùa Cầu và cổng thành nhà Hồ dựng lại theo ảnh và số đo.
+- Tường đá tách thành năm loại: đá đục, khối đá có mạch, đá hộc, đá ong, bê tông.
+- Vách núi hết ngả tím vàng và bớt kéo vân. Cát biển mịn hơn, Bãi Sao trắng hơn.
+- Gành Đá Đĩa có cột nhỏ, thấp, nứt ngang; cây cổ thụ Cát Tiên có thớ dọc; hàng rào dâm bụt ở Làng Sen, Hoàng Trù thành bụi lá thật.
+- Chiếc ô che lối vào bến Ninh Kiều đã dời. Khi lùi máy gặp cột đèn hay thân cây, máy tự nhích lên trước.
+- Hơi nước thác theo đúng cỡ thác, Đatanla không còn bị phủ trắng.
+
 ## Bảng từng nơi
 
 KT: kiến trúc. MT: môi trường. VL: vật liệu. CT: chi tiết. “Tin cậy sử liệu” lấy từ `docs/FIDELITY_REGISTRY.md`. “Tư liệu”: mức có sẵn nguồn và ảnh để đối chiếu. “Hiệu năng”: số tam giác và lượt vẽ lớn nhất trong ba góc. In đậm là năm nơi chuẩn.

@@ -4,7 +4,7 @@ import { Kit } from '../kit/kit.ts';
 /** Vật liệu quét thật (Poly Haven, CC0) đóng gói bởi scripts/build_textures.py. */
 let base = 'data/tex/', hd = false; const loader = new THREE.TextureLoader(), cache = new Map<string, THREE.Texture>();
 /** Bản nét gấp đôi mỗi chiều cho máy đủ mạnh; máy yếu dùng bản nhẹ. */
-const HD = /^(tile|plaster|brick|stone|wood|thatch|rock)_[cn]\.jpg$/; export const isHd = () => hd;
+const HD = /^(tile|plaster|brick|stone|dahoc|daong|betong|wood|thatch|rock)_[cn]\.jpg$/; export const isHd = () => hd;
 export const tex = (f: string, srgb = true, repeat = true): THREE.Texture => {
   let t = cache.get(f); if (t) return t; t = loader.load(base + (hd && HD.test(f) ? 'hd/' : '') + f); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = hd ? 16 : 8; cache.set(f, t); return t;
 };

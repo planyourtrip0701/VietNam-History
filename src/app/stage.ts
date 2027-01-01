@@ -4,6 +4,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { Drs } from '../core/drs.ts';
+import { NHIN } from '../world/che-do.ts';
 import { ContactPass, KhongKhiPass, SharpenPass } from '../world/post.ts';
 import { cao, tile, type Quality, type SiteWorld } from '../world/site.ts';
 
@@ -45,7 +46,7 @@ export class Stage {
   fit(cameras: THREE.PerspectiveCamera[], world: SiteWorld | null, glow: boolean) {
     const w = innerWidth, h = innerHeight;
     this.renderer.setPixelRatio(this.ratio(world)); this.renderer.setSize(w, h, false);
-    for (const c of cameras) { c.aspect = w / h; if (c === world?.camera) c.fov = w < h ? 68 : 56; c.updateProjectionMatrix(); }
+    for (const c of cameras) { c.aspect = w / h; if (c === world?.camera) c.fov = NHIN.goc(w < h); c.updateProjectionMatrix(); }
     if (world) this.compose(world, glow); else this.drop();
   }
   /** Đổi độ phân giải khung vẽ mà không dựng lại cảnh. */

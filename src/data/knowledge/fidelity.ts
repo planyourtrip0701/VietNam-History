@@ -32,6 +32,16 @@ const REVIEWED: Record<string, { level: Level; date: string; origins: Origin[]; 
   'thap-vinh-hung': { level: 2, date: '2026-12-31', origins: ['historical', 'artistic'], basis: 'Không phải tháp Chăm, thuộc văn hoá Óc Eo. Bệ khoảng 9,4 m, thân 5,6 × 6,9 m, cao 8,2 m.', guess: 'Nguồn khác ghi cao khoảng 10 m; bệ trong cảnh chỉ gần đúng, vị trí gạch sứt là phỏng dựng.' },
   'thanh-dia-cat-tien': { level: 1, date: '2026-12-31', origins: ['historical', 'artistic'], basis: 'Chủ nhân di tích còn được tranh luận, chưa nên gọi là tháp Chăm. Linga cao 2,1 m, yoni 2,26 m, gò chính 12 × 12 m, tường còn cao 2 tới 2,5 m theo báo chí.', guess: 'Mặt bằng các gò phụ, khung cửa đá, đường kính linga và cách xếp phế tích là phỏng dựng.' },
   'thac-ban-gioc': { level: 2, date: '2026-12-31', origins: ['artistic'], basis: 'Ba tầng, hai nhánh thác Chính và thác Phụ, vách phủ cây theo ảnh chụp.', guess: 'Các nguồn ghi chiều cao từ 30 m tới 60 m, chưa thống nhất; cảnh dùng chừng 30 m. Vị trí từng dòng nước là phỏng dựng.' },
+  'dinh-dinh-bang': { level: 2, date: '2027-01-01', origins: ['historical', 'artistic'], basis: 'Bảy gian hai chái, sáu hàng cột ngang và mười hàng cột dọc kê đá xanh, sàn gỗ cao 0,7 m theo báo chí. Vách ván bưng, gầm sàn rỗng, bờ nóc trơn và khúc nguỷnh trên bờ dải so với ảnh chụp mặt trước.', guess: 'Bước gian đo ước trên một ảnh. Chiều sâu 13 m, cao nóc, khung vì, đồ thờ và hậu cung là phỏng dựng; nguồn khác ghi năm gian hai chái hai dĩ.' },
+  'dinh-tay-dang': { level: 1, date: '2027-01-01', origins: ['artistic'], basis: 'Năm gian, 48 cột, không có ván bưng quanh đình, nơi thờ đặt trên gác lửng gian giữa, theo báo chí.', guess: 'Chưa có ảnh rõ của đình để so với bản dựng mới. Kích thước, độ cao mái và lan can là phỏng dựng.' },
+  'dinh-so': { level: 1, date: '2027-01-01', origins: ['artistic'], basis: 'Bảy gian, tường hoa chữ thập quét vôi trắng chạy dưới gầm sàn theo báo chí.', guess: 'Kích thước, khung vì và hậu đình là phỏng dựng; chưa có ảnh rõ để so.' },
+  'dinh-chem': { level: 1, date: '2027-01-01', origins: ['artistic'], basis: 'Nội công ngoại quốc; nghi môn ngoại, nghi môn nội ba gian hai chái, phương đình và hai tiểu phương đình; đại đình năm gian hai chái, sáu hàng cột trên đá xanh, theo báo chí.', guess: 'Kích thước từng toà và khoảng sân là phỏng dựng; ảnh hiện có chỉ thấy một mảng tường gạch.' },
+  'dinh-dai-phung': { level: 1, date: '2027-01-01', origins: ['artistic'], basis: 'Mái lớn, thân thấp, khung gỗ xoan, có giếng cổ ở đầu hồi bên phải, theo báo chí.', guess: 'Số gian, kích thước và cách làm vách là phỏng dựng; toà tiền tế nêu trong tư liệu chưa dựng.' },
+  'dinh-ha-hiep': { level: 2, date: '2027-01-01', origins: ['artistic'], basis: 'Đầu đao cong, cột tròn sẫm trên tảng vuông, hiên để trống và cây đa cổ so với ảnh chụp góc đình.', guess: 'Chỉ có ảnh một góc; số gian, kích thước và hậu cung là phỏng dựng.' },
+  'dinh-tuong-phieu': { level: 1, date: '2027-01-01', origins: ['artistic'], basis: 'Ba gian hai chái theo Tạp chí Toà án.', guess: 'Kích thước, vách và độ cao sàn là phỏng dựng; chưa có ảnh rõ để so.' },
+  'dinh-tho-tang': { level: 1, date: '2027-01-01', origins: ['historical', 'artistic'], basis: 'Mặt bằng chữ Đinh, đại bái năm gian, khung chồng rường giá chiêng theo báo chí; dài khoảng 25,3 m theo số liệu đang dùng trong phần giới thiệu.', guess: 'Kích thước chưa đối chiếu được với hồ sơ di tích; vách và sàn là phỏng dựng.' },
+  'chua-cau': { level: 2, date: '2027-01-01', origins: ['historical', 'artistic'], basis: 'Dài khoảng 18 m. Nhịp giữa phẳng, hai cặp vòm, trụ đá gạch, lan can song gỗ, tường đỏ hồng hai đầu, mái ba đoạn võng theo cầu và đồ khảm sứ xanh so với ba ảnh chụp từ mặt nước.', guess: 'Bề cao trụ, vị trí từng cột, lòng miếu và hình khảm ước theo ảnh. Tượng khỉ và chó ở hai đầu cầu chưa dựng.' },
+  'thanh-nha-ho': { level: 2, date: '2027-01-01', origins: ['historical', 'artistic'], basis: 'Cổng Nam 33,8 × 15,17 × 9,5 m, vòm giữa 5,82 × 5,75 m, vòm bên 5,45 × 5,35 m theo nguồn công bố. Khối đá dài 1,4 tới 5 m xếp không vữa; đôi rồng mất đầu so với ảnh chụp.', guess: 'Vị trí từng khối đá và mạch ghép là phỏng dựng; ảnh hiện có của cổng chụp từ xa. Khoảng cách trong thành được rút ngắn.' },
 };
 /** Đợt đối chiếu ảnh cho mọi nơi tìm được ảnh. */
 const COMPARED = '2026-12-30';
@@ -40,11 +50,11 @@ export interface Fidelity {
   tier: Tier; level: Level; origins: Origin[]; confidence: Confidence;
   /** Ảnh tham khảo có giấy phép mở, dẫn lại được. */ images: PastPhoto[];
   /** Đã so với ảnh chụp trên mạng; ảnh đó không được lưu hay phát lại. */ compared: boolean;
-  sources: number; reviewed: string | null; basis?: string; guess?: string;
+  sources: number; reviewed: string | null; /** Ngày lập hồ sơ căn cứ. */ dossierDate?: string; basis?: string; guess?: string;
 }
 export function fidelityOf(id: string): Fidelity {
   const m = metaOf(id), r = REVIEWED[id], cls = m.recon.class, co = cls !== 4, ok = m.status !== 'review';
   const tier: Tier = ICON.has(id) ? 'S' : !co || !ok ? 'C' : (isWorld(id) || isNational(id)) && m.milestones >= 3 ? 'A' : 'B';
-  return { tier, level: r?.level ?? (co ? 2 : 1), origins: r?.origins ?? (cls === 1 ? ['scan', 'artistic'] : ['artistic']), confidence: ok ? 'medium' : 'low', images: pastOf(id), compared: r ? r.level > 1 : co, sources: m.sources, reviewed: r ? (r.level > 1 ? r.date : null) : co ? COMPARED : null, ...(r ? { basis: r.basis, guess: r.guess } : {}) };
+  return { tier, level: r?.level ?? (co ? 2 : 1), origins: r?.origins ?? (cls === 1 ? ['scan', 'artistic'] : ['artistic']), confidence: ok ? 'medium' : 'low', images: pastOf(id), compared: r ? r.level > 1 : co, sources: m.sources, reviewed: r ? (r.level > 1 ? r.date : null) : co ? COMPARED : null, ...(r ? { dossierDate: `${r.date}: lập hồ sơ căn cứ`, basis: r.basis, guess: r.guess } : {}) };
 }
 export const REVIEWED_IDS = Object.keys(REVIEWED);

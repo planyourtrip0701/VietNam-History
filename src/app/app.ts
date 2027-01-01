@@ -28,6 +28,7 @@ import { siteStory } from '../ui/story.ts';
 import { gioDep } from '../world/anh-sang.ts';
 import { openTimeline } from '../ui/timeline.ts';
 import { openWardrobe } from '../ui/wardrobe.ts';
+import { NHIN, type CheDo } from '../world/che-do.ts';
 import { loadSky, type TimeOfDay } from '../world/env.ts';
 import { loadPbr } from '../world/pbr.ts';
 import { loadPeople } from '../world/people.ts';
@@ -64,6 +65,7 @@ export class App {
 
   // ---------------------------------------------------------------- khởi động
   async boot() {
+    NHIN.cheDo = save.nhin; NHIN.phim = NHIN.dich;
     const bar = document.getElementById('boot-b')!, text = document.getElementById('boot-t')!;
     try { this.stage = new Stage(this.canvas); } catch { document.documentElement.classList.add('flat'); }
     if (this.stage) {
@@ -99,7 +101,7 @@ export class App {
       if (this.view.view === 'home' && this.page.scrollTop > innerHeight) return;
       this.map!.update(dt); st.renderer.render(this.map!.scene, this.map!.camera); if (this.view.view === 'map') this.mapView!.place(); return;
     }
-    w.update(dt, hasDialog() ? { x: 0, y: 0, run: false, jump: false } : this.controls.take()); st.render(w); this.sounds(w, dt);
+    w.update(dt, hasDialog() ? { x: 0, y: 0, run: false, jump: false } : this.controls.take()); NHIN.troi(dt); st.render(w); this.sounds(w, dt);
     if (this.busy || document.visibilityState !== 'visible') return;
     const lower = st.pace(raw, w, save.quality === 'auto'); if (lower) { st.quality = lower; st.resetDrs(); this.resize(); toast('Đã giảm chất lượng để chạy mượt hơn'); }
     this.beat += dt; if (this.beat > 0.4) { this.beat = 0; this.hud.tick(); this.remember(); }
@@ -177,7 +179,7 @@ export class App {
     // Tự dẫn tham quan đứng lại đủ lâu để đọc, hoặc tới khi lời thuyết minh dứt.
     w.stay = (q) => (this.narrator.active ? Infinity : Math.min(20, 6.5 + this.milestonesAt(q).reduce((a, [, b]) => a + 1.2 + b.length / 26, 0)));
     w.addGuide(w.hero.outfit.id === 'aodai' ? 'aodaido' : 'aodai'); if (pose) w.placeAt(pose.x, pose.y, pose.z, pose.yaw);
-    if (!this.tuChon) this.time = gioDep(kit, s.kind); await loadSky(this.time); await w.setTime(this.time, stage.renderer); this.resize();
+    if (!this.tuChon) this.time = this.gioTuNhien(kit, s.kind); await loadSky(this.time); await w.setTime(this.time, stage.renderer); this.resize();
     w.onDon = (on) => { this.hud.root.dataset.don = on ? '1' : ''; }; w.onNear = (q) => this.near(q); w.onAuto = (q) => { if (!q) this.hud.setAuto(false); }; w.onCua = () => this.music.cua(); w.onGuide = () => this.prompt();
     this.music.setPlace(nenAm(kit, s.kind, this.time === 'night'), this.time); this.music.mua = MUA.on && !kit.cave ? 0.16 : 0;
     await step(80); await stage.renderer.compileAsync(w.scene, w.camera).catch(() => undefined); old?.dispose(); // huỷ sau khi biên dịch để dùng lại shader
@@ -217,9 +219,12 @@ export class App {
     w.heading = w.openView(Math.hypot(r.x - b.x, r.z - b.z) > 0.4 ? Math.atan2(r.x - b.x, r.z - b.z) : Math.atan2(-r.s, -r.c)); w.yaw = w.heading + Math.PI; w.pitch = w.fp ? 0.02 : 0.16;
   }
   /** Người chơi chọn giờ; null là trả về giờ hợp với từng nơi. */
-  async chonGio(t: TimeOfDay | null) { this.tuChon = t !== null; await this.setTime(t ?? (this.world ? gioDep(this.world.kit, this.site!.kind) : 'day')); }
+  async chonGio(t: TimeOfDay | null) { this.tuChon = t !== null; await this.setTime(t ?? (this.world ? this.gioTuNhien() : 'day')); }
   async setTime(t: TimeOfDay) { const w = this.world; this.time = t; if (!w) return; this.music.setPlace(nenAm(w.kit, this.site!.kind, t === 'night'), t); await loadSky(t).catch(() => undefined); await w.setTime(t, this.renderer); this.resize(); }
   async setRain(on: boolean) { MUA.on = on; const w = this.world; this.music.mua = on && !w?.kit.cave ? 0.16 : 0; this.music.setWater(this.music.water); if (w) await this.setTime(this.time); }
+  /** Đổi cách nhìn: không dựng lại cảnh. Đang để giờ tự động thì điện ảnh lấy nắng xiên, trở về di sản thì trả lại giờ hợp với nơi ấy. */
+  async setNhin(c: CheDo) { save.nhin = NHIN.cheDo = c; persist(); if (this.world) await this.setTime(this.tuChon ? this.time : this.gioTuNhien()); }
+  private gioTuNhien(kit = this.world!.kit, kind: string = this.site!.kind): TimeOfDay { const g = gioDep(kit, kind); return NHIN.cheDo === 'dien-anh' && !kit.cave && g === 'day' ? 'chieu' : g; }
   setQuality(q: Save['quality']) { save.quality = q; persist(); const st = this.stage!; st.quality = q === 'auto' ? st.guess() : q; const p = this.pose(); if (p) void this.enter(p.site, p); }
   async photo() {
     const w = this.world!, s = this.site!; w.showSpots(false); const b = await this.stage!.snapshot(w); w.showSpots(save.diem); if (!b) { toast('Trình duyệt không cho lưu ảnh'); return; }

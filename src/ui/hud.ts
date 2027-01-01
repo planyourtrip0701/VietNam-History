@@ -13,6 +13,7 @@ import { MUA } from '../world/thoi-tiet.ts';
 import { button, dialog, el, ico, iconButton, toast } from './dom.ts';
 
 export const TIMES: [TimeOfDay, string][] = [['dawn', 'Bình minh'], ['morning', 'Buổi sáng'], ['day', 'Buổi trưa'], ['chieu', 'Nắng chiều'], ['dusk', 'Hoàng hôn'], ['night', 'Ban đêm']];
+const NHIN_MENU = [['di-san', 'Chế độ di sản: màu trung thực'], ['dien-anh', 'Chế độ điện ảnh: nắng xiên']] as const;
 const GRAPHICS = [['auto', 'Tự động'], ['low', 'Nhẹ'], ['medium', 'Vừa'], ['high', 'Đẹp'], ['ultra', 'Siêu nét 4K']] as const;
 /** Góc nhìn: tên, khoảng cách (m), độ ngẩng (rad). */
 const GOC: [string, number, number][] = [['Gần', 3.2, 0.12], ['Vừa', 5.6, 0.2], ['Xa', 12, 0.3], ['Toàn cảnh', 24, 0.52]];
@@ -57,7 +58,7 @@ export class Hud {
     const sound = iconButton('music', 'Nhạc và tiếng động', (b) => { save.sound = !save.sound; persist(); app.music.toggle(save.sound); press(b, save.sound); }); press(sound, save.sound && app.music.on);
     const voice = iconButton('speak', 'Tự đọc thuyết minh khi tới điểm dừng', (b) => { save.narrate = !save.narrate; persist(); press(b, save.narrate); if (save.narrate) app.narrateHere(); else app.narrator.stop(); }, 'voice'); press(voice, save.narrate);
     const time = iconButton('sun', 'Giờ và thời tiết', (b) => this.menu(b, [['Hợp với nơi này', !app.tuChon, () => void app.chonGio(null)] as MenuItem, ...TIMES.map(([k, n]): MenuItem => [n, app.tuChon && app.time === k, () => void app.chonGio(k)]), ...(w.kit.cave ? [] : [[MUA.on ? 'Tạnh mưa' : 'Trời mưa', MUA.on, () => void app.setRain(!MUA.on)] as MenuItem])]));
-    const more = iconButton('gear', 'Cài đặt', (b) => this.menu(b, [...GRAPHICS.map(([k, n]): MenuItem => [`Hình ảnh: ${n}`, save.quality === k, () => app.setQuality(k)])]));
+    const more = iconButton('gear', 'Cài đặt', (b) => this.menu(b, [...NHIN_MENU.map(([k, n]): MenuItem => [n, save.nhin === k, () => void app.setNhin(k)]), ...GRAPHICS.map(([k, n]): MenuItem => [`Hình ảnh: ${n}`, save.quality === k, () => app.setQuality(k)])]));
     const out = [this.auto, voice];
     if (app.history) out.push(iconButton('history', 'Dòng thời gian lịch sử (H)', () => app.openTimeline(), 'time'));
     out.push(this.pin, this.eye, time, iconButton('camera', 'Chụp ảnh lưu niệm', () => void app.photo()), iconButton('dress', 'Chọn trang phục', () => app.openWardrobe()), sound, more, iconButton('help', 'Hướng dẫn', () => app.openHelp()));

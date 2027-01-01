@@ -1,3 +1,4 @@
+import { laTuong, TUONG_DA } from './da.ts';
 import type { NhaPho } from './mat-tien.ts';
 import * as THREE from 'three';
 import { fbm, hash, rng, smooth, type Rng } from '../core/random.ts';
@@ -10,7 +11,7 @@ import { CANH, chonDang, moiTruong, TAN, type Dang, type MoiTruong } from './moi
  * nên chạy được trong Node để kiểm thử; `realize.ts` mới biến nó thành mesh.
  * Đơn vị: mét. Trục +x = đông, +z = nam. Mặt trước công trình quay về +z.
  */
-export type Mat = 'plaster' | 'brick' | 'stone' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | /** mặt ruộng lúa dày bông */ 'ruong' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | /** tường vôi lâu năm, địa y đen chảy thành vệt */ 'voico' | 'nha1' | 'nha2' | 'nha3' | /** căn phòng vẽ bằng shader sau ô cửa */ 'phong' | /** bảng hiệu dùng chung một ảnh chữ */ 'bien';
+export type Mat = 'plaster' | 'brick' | /** đá đục phẳng */ 'stone' | /** đá đục phẳng xây thành khối, có mạch */ 'dakhoi' | /** tường đá hộc xếp mạch */ 'dahoc' | /** đá ong */ 'daong' | 'betong' | 'wood' | 'tile' | 'metal' | 'gold' | 'rock' | 'thatch' | /** mặt ruộng lúa dày bông */ 'ruong' | 'glow' | 'glass' | 'smooth' | /** gạch bông */ 'bong' | /** vách kính nhà cao tầng */ 'kinh' | /** gạch Chăm mạch rất mảnh */ 'cham' | /** tường vôi lâu năm, địa y đen chảy thành vệt */ 'voico' | 'nha1' | 'nha2' | 'nha3' | /** căn phòng vẽ bằng shader sau ô cửa */ 'phong' | /** bảng hiệu dùng chung một ảnh chữ */ 'bien';
 export type Pave = 'brick' | 'stone' | 'dirt' | 'sand' | 'asphalt' | 'grass' | 'rice' | 'riceripe' | 'concrete' | 'tea' | 'flower' | 'salt' | 'wood';
 export type Plant = 'round' | 'banyan' | 'pine' | 'palm' | 'areca' | 'bamboo' | 'banana' | 'mangrove' | 'melaleuca' | 'frangipani' | 'flame' | 'peach' | 'bush' | 'hedge' | 'tea' | 'rice' | 'lotus' | 'reed' | 'cactus' | 'buckwheat';
 export type Biome = 'grass' | 'forest' | 'sand' | 'dry' | 'rock' | 'red' | 'mud' | 'city';
@@ -93,7 +94,7 @@ export class Kit {
   chim: ((x: number, z: number) => number) | null = null; /** Thửa ruộng tại một điểm đang xanh hay chín, khi bậc ruộng tự quyết định thay cho nền lát. */ thua: ((x: number, z: number) => 'rice' | 'riceripe' | null) | null = null;
   /** Hang động khoét trong khối núi của cảnh. */
   hang: import('./hang.ts').Hang | null = null;
-  biome: Biome = 'grass';
+  /** Nhân vào màu cát của nền, cho bãi cát trắng. */ cat: V3 = [1, 1, 1]; biome: Biome = 'grass';
   start: { x: number; z: number; r: number; y?: number } = { x: 0, z: 70, r: 180 };
   /** Bán kính khu dựng tay. */
   radius = 130;
@@ -132,7 +133,9 @@ export class Kit {
 
   /** Việc hoãn tới lúc dựng xong, ví dụ rải cây khi đã biết hết lối đi và nền nhà. */
   later: (() => void)[] = [];
-  constructor(id: string) { this.id = id; this.rand = rng(hash(id)); }
+  /** Vật liệu thay cho `stone` ở mảng tường lớn. */
+  tuongDa: Mat;
+  constructor(id: string) { this.id = id; this.rand = rng(hash(id)); this.tuongDa = TUONG_DA[id] ?? 'dakhoi'; }
 
   // ---------- hệ toạ độ ----------
   get m() { return this.stack[this.stack.length - 1]; }
@@ -235,6 +238,7 @@ export class Kit {
   }
   /** Hộp, y là đáy. */
   box(mat: Mat, color: number, w: number, h: number, d: number, x = 0, y = 0, z = 0, o?: PartOpt) {
+    if (mat === 'stone' && laTuong(Math.max(w, d), h)) mat = this.tuongDa;
     this.addBox(mat, color, w, h, d, this.local(x, y + h / 2, z, o));
     if (o?.solid) this.at(x, y, z, o.ry ?? 0, () => this.solid(w, d, h));
   }
@@ -257,15 +261,16 @@ export class Kit {
   }
   /** Đùn biên dạng 2D (xy) theo z, căn giữa. */
   slab(mat: Mat, color: number, pts: [number, number][], depth: number, x = 0, y = 0, z = 0, holes: [number, number][][] = [], o?: PartOpt) {
+    if (mat === 'stone') { const X = pts.map((p) => p[0]), Y = pts.map((p) => p[1]); if (laTuong(Math.max(depth, Math.max(...X) - Math.min(...X)), Math.max(...Y) - Math.min(...Y))) mat = this.tuongDa; }
     const s = new THREE.Shape(pts.map((p) => new THREE.Vector2(...p)));
     for (const h of holes) s.holes.push(new THREE.Path(h.map((p) => new THREE.Vector2(...p))));
     const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); g.translate(0, 0, -depth / 2);
     this.add(mat, color, g, this.local(x, y, z, o), true);
   }
   /** Lưới tham số (u, v ∈ [0,1]) → điểm. */
-  sheet(mat: Mat, color: number, nu: number, nv: number, f: (u: number, v: number) => V3, uvScale: [number, number] = [1, 1], tint?: (p: V3, ny: number) => V3) {
+  sheet(mat: Mat, color: number, nu: number, nv: number, f: (u: number, v: number) => V3, uvScale: [number, number] = [1, 1], tint?: (p: V3, ny: number) => V3, /** Thớ vật liệu chạy theo chiều v thay vì chiều u. */ doc = false) {
     const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { pos.push(...f(i / nu, j / nv)); uv.push((i / nu) * uvScale[0], (j / nv) * uvScale[1]); }
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { pos.push(...f(i / nu, j / nv)); if (doc) uv.push((j / nv) * uvScale[1], (i / nu) * uvScale[0]); else uv.push((i / nu) * uvScale[0], (j / nv) * uvScale[1]); }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
