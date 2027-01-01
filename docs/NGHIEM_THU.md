@@ -31,3 +31,20 @@ node --no-warnings --experimental-strip-types scripts/build_registry.ts
 
 `tests/so-tai-san.test.ts` báo lỗi khi có tệp vật liệu, bầu trời, bản quét hay thú vật chưa vào sổ.
 Sổ hiện chưa có mục riêng cho từng người, giọng đọc, địa hình và ảnh tư liệu; các nhóm đó nằm trong `docs/ASSET_PROVENANCE.md`. Mô hình chỉ vào sổ khi đã có hồ sơ căn cứ, nên phần lớn 371 nơi chưa có mục.
+
+## Lần nghiệm thu 2027-01-01
+
+| Phần | Kết quả |
+| --- | --- |
+| Kiểm kiểu và build | Sạch |
+| Unit và integration | 846 kiểm thử trong 26 tệp đạt |
+| E2E | 4 nhóm đạt: điện thoại giả lập, máy tính, các trang, máy không có WebGL |
+| Mở đủ 371 cảnh | 371 cảnh mở được, không lỗi JavaScript hay shader |
+| Chi phí vẽ | Trung bình 741 lệnh vẽ và 3,19 triệu tam giác mỗi cảnh, bằng đợt trước. Gành Đá Đĩa tăng 0,9 triệu |
+| Bộ nhớ | Ra vào hai cảnh bốn lượt, bộ nhớ không tăng dần |
+| FPS trên máy thật | Chưa kiểm |
+| Chuyên gia di sản xem | Chưa có |
+
+![Công trình, trước và sau](anh/p1-cong-trinh.jpg)
+
+![Vật liệu, trước và sau](anh/p1-vat-lieu.jpg)

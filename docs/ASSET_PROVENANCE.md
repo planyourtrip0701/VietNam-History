@@ -2,7 +2,7 @@
 
 Sinh bởi `scripts/check_assets.ts`. Đừng sửa tay. Dấu vết từng tệp ở `docs/asset-manifest.json`.
 
-1036 tệp, 174,0 MB. Không dùng ảnh hay dữ liệu Google Maps vì điều khoản không cho phép. Ảnh chụp thật dùng để đối chiếu khi dựng cảnh không nằm trong kho mã.
+1036 tệp, 173,9 MB. Không dùng ảnh hay dữ liệu Google Maps vì điều khoản không cho phép. Ảnh chụp thật dùng để đối chiếu khi dựng cảnh không nằm trong kho mã.
 
 | Nhóm | Số tệp | MB | Nguồn | Giấy phép | Thay đổi | Dựng bằng |
 | --- | ---: | ---: | --- | --- | --- | --- |
