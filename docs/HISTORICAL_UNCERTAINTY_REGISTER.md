@@ -5,11 +5,11 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | Mức | Nghĩa | Số khẳng định |
 | --- | --- | ---: |
 | Đã kiểm chứng | Ít nhất hai nguồn độc lập, trong đó có nguồn bậc 1, cùng ghi. | 2 |
-| Có nguồn | Một nguồn bậc 1 tới 3 có ghi. | 47 |
+| Có nguồn | Một nguồn bậc 1 tới 3 có ghi. | 71 |
 | Suy luận | Suy ra từ ảnh hoặc từ công trình cùng loại. | 2 |
 | Ước lượng | Con số hoặc dáng chỉ gần đúng để dựng cảnh. | 4 |
-| Chưa rõ | Đã tìm mà chưa có tư liệu. | 1 |
-| Nguồn mâu thuẫn | Các nguồn ghi khác nhau. | 6 |
+| Chưa rõ | Đã tìm mà chưa có tư liệu. | 4 |
+| Nguồn mâu thuẫn | Các nguồn ghi khác nhau. | 9 |
 
 "Đã kiểm chứng" ở đây là máy tìm thấy nội dung trên nguồn, chưa phải chuyên gia di sản duyệt.
 
@@ -121,6 +121,61 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | Toàn khu | Hai phần trên hai trục dọc song song, hồ Lưu Khiêm làm minh đường. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Tu-Duc-Khiem-Lang.html/pid/12882/cid/43) (3, 2027-01-01) |  |
 | Bia Khiêm Cung Ký | Khắc 4.935 chữ Hán trên cả hai mặt. | Có nguồn | cảnh theo đúng | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Tu-Duc-Khiem-Lang.html/pid/12882/cid/43) (3, 2027-01-01) | Hình khối lấy từ bản quét 3D; chữ trên bia không đọc được trong cảnh. |
 | Toàn khu | Gần 50 công trình đều có chữ Khiêm trong tên. | Có nguồn | cảnh rút gọn | [Khám phá Huế (HueCIT)](https://khamphahue.com.vn/Van-hoa/Chi-tiet/tid/Lang-vua-Tu-Duc-Khiem-Lang.html/pid/12882/cid/43) (3, 2027-01-01) | Cảnh chỉ dựng các công trình chính. |
+
+## Hoàng thành Thăng Long
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Đoan Môn | Mặt bằng chữ U, dài khoảng 47,5 m theo chiều đông – tây, phần giữa rộng 13 m, hai cánh 26,5 m, cao gần 6 m. | Có nguồn | cảnh theo đúng | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/doan-mon/) (1, 2027-01-01) | Nguồn không ghi hai cánh vươn về phía nào và rộng bao nhiêu. Cảnh đặt cánh phía trong thành, rộng 5 m: phỏng dựng. |
+| Đoan Môn | Cửa giữa cao 4 m, rộng 2,7 m; bốn cửa bên cao 3,8 m, rộng 2,5 m. | Có nguồn | cảnh theo đúng | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/doan-mon/) (1, 2027-01-01) |  |
+| Đoan Môn | Biển đá khắc chữ "Đoan Môn" dài 1,5 m, rộng 0,7 m, ở trên cửa chính. | Có nguồn | cảnh rút gọn | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/doan-mon/) (1, 2027-01-01) | Biển trong cảnh ghi chữ quốc ngữ để người xem đọc được. |
+| Nền điện Kính Thiên | Dài khoảng 57 m, rộng 41,5 m, cao khoảng 2,3 m. | Có nguồn | cảnh theo đúng | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/dien-kinh-thien/) (1, 2027-01-01) |  |
+| Nền điện Kính Thiên | Thềm đá 10 bậc, chia ba lối; rồng đá chạm năm 1467. | Có nguồn | cảnh rút gọn | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/dien-kinh-thien/) (1, 2027-01-01) | Cảnh có bốn con rồng chia ba lối ở thềm phía nam; đoạn sấu mây và hoa văn chỉ gợi hình. |
+| Điện Kính Thiên | Hình dáng toà điện gỗ thời Lê. | Chưa rõ | cảnh chưa dựng | – | Chỉ còn nền. Cảnh giữ toà nhà Pháp năm 1886 đứng trên nền, không dựng lại điện. |
+
+## Thành Cổ Loa
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Thành Nội | Hình chữ nhật, cao trung bình 5 m, chu vi 1.650 m, chân rộng 20 – 30 m. | Có nguồn | cảnh rút gọn | [Tri thức và Cuộc sống](https://kienthuc.net.vn/di-san/giai-mat-ly-do-khien-thanh-co-loa-la-toa-thanh-khong-the-cong-pha-1943754.html) (4, 2027-01-01) | Nguồn là báo chí. Luỹ trong cảnh cao hơn 5 m một chút, nhưng chu vi rút ngắn và uốn tròn. |
+| Giếng Ngọc | Hồ hình bán nguyệt trước đền, giữa đắp bờ tạo thành giếng. | Có nguồn | cảnh theo đúng | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/di-tich-co-loa/) (1, 2027-01-01) | Cỡ hồ và giếng ước theo ảnh; cạnh thẳng quay về đền là phỏng dựng. |
+| Am Bà Chúa | Gốc đa rẽ đôi thành cửa tò vò tự nhiên vào am; tượng Mỵ Châu là tảng đá hình người cụt đầu. | Có nguồn | cảnh theo đúng | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/di-tich-co-loa/) (1, 2027-01-01) |  |
+| Đình Ngự Triều Di Quy | Dựng năm 1907 trên nền tương truyền là điện thiết triều cũ. | Có nguồn | cảnh theo đúng | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/di-tich-co-loa/) (1, 2027-01-01) | Việc đây là nền điện thời An Dương Vương là lời truyền. Trước đây cảnh treo nhầm biển này ở đền Thượng, đã sửa. |
+| Am Bà Chúa | Mỵ Châu hoá đá, Trọng Thuỷ tự vẫn ở giếng. | Chưa rõ | cảnh theo đúng | [Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội](https://hoangthanhthanglong.vn/di-tich-co-loa/) (1, 2027-01-01) | Truyền thuyết, không phải sự kiện có chứng cứ. |
+
+## Đền Hùng
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Cổng đền | Xây năm 1917, vòm cuốn, hai tầng tám mái, cao 8,5 m; mặt trước đắp hai võ sĩ cầm giáo và cầm rìu chiến. | Có nguồn | cảnh theo đúng | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01); [VnExpress](https://vnexpress.net/nhung-bau-vat-o-den-hung-4640832.html) (4, 2027-01-01) |  |
+| Đền Hạ | Kiểu chữ nhị, tiền bái và hậu cung mỗi toà ba gian, cách nhau 1,5 m. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Hai toà ba gian đúng bố cục; khe giữa trong cảnh để khít hơn. |
+| Đền Trung | Kiểu chữ nhất, ba gian, dài 7,2 m, rộng 3,7 m, hiên cao 1,8 m. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Đúng dài và rộng; hiên nâng lên 2,3 m để người xem đi lọt. |
+| Lăng Hùng Vương | Hình vuông, hai tầng mái; mộ dài 1,3 m, rộng 1,8 m, cao 1 m. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Mộ đúng cỡ. Rồng, hổ phù và kỳ lân đắp trên lăng chưa dựng; lăng trong cảnh mở cả bốn mặt. |
+| Đền Giếng | Tên chữ Ngọc Tỉnh, kiểu chữ công, tiền bái và hậu cung ba gian nối bằng phương đình, quay đông nam. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Chưa dựng chuôi vồ và hai nhà oản. |
+| Đền Giếng | Giếng rộng khoảng 2 m, có mái che. | Có nguồn | cảnh theo đúng | [VnExpress](https://vnexpress.net/nhung-bau-vat-o-den-hung-4640832.html) (4, 2027-01-01) | Nguồn là báo chí. |
+| Chùa Thiên Quang | Cây vạn tuế cao hơn 5 m, thân nghiêng chừng 30 độ, ba nhánh, có cột chống. | Có nguồn | cảnh theo đúng | [VnExpress](https://vnexpress.net/nhung-bau-vat-o-den-hung-4640832.html) (4, 2027-01-01) | Nguồn là báo chí. Tuổi 800 năm là ước tính nguồn dẫn lại. |
+| Lối lên | Số bậc đá giữa các đền. | Nguồn mâu thuẫn | cảnh rút gọn | [VnExpress](https://vnexpress.net/nhung-bau-vat-o-den-hung-4640832.html) (4, 2027-01-01) | Các báo ghi 168 hoặc 159 bậc từ đền Hạ lên đền Trung. Cảnh rút ngắn lối lên nên không đủ số bậc. |
+| Lăng Hùng Vương | Mộ vua Hùng thứ sáu. | Chưa rõ | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_H%C3%B9ng) (4, 2026-12-31) | Lời truyền, không có chứng cứ khảo cổ trong các nguồn đã mở. |
+
+## Chùa Keo Thái Bình
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Gác chuông | Cao 11,04 m. | Nguồn mâu thuẫn | cảnh theo đúng | [Báo Văn hóa](https://baovanhoa.vn/van-hoa/chua-keo-di-san-kien-truc-doc-nhat-vo-nhi-va-kho-tang-bao-vat-quoc-gia-giua-long-dong-bang-bac-bo-184039.html) (4, 2027-01-01); [Tri thức và Cuộc sống](https://kienthuc.net.vn/kho-tri-thuc/soi-chi-tiet-gac-chuong-co-dep-nhat-viet-nam-1689964.html) (4, 2027-01-01) | Nguồn khác ghi 11,5 m từ nền tới bờ nóc. Mô hình nằm giữa hai số, có kiểm tự động. |
+| Gác chuông | Mặt bằng 8,53 x 8,92 m, ba tầng, mười hai mái. | Có nguồn | cảnh theo đúng | [Tri thức và Cuộc sống](https://kienthuc.net.vn/kho-tri-thuc/soi-chi-tiet-gac-chuong-co-dep-nhat-viet-nam-1689964.html) (4, 2027-01-01) | Nguồn là báo chí. |
+| Gác chuông | Bốn cột cái xuyên tầng và mười hai cột quân. | Có nguồn | cảnh theo đúng | [VietnamPlus](https://www.vietnamplus.vn/gac-chuong-chua-keo-kien-truc-go-dac-sac-gan-400-nam-tuoi-tai-hung-yen-post1145533.vnp) (4, 2027-01-01) | Nguồn là báo chí. |
+| Gác chuông | Khánh đá ở tầng một, ba quả chuông đồng ở các tầng trên. | Có nguồn | cảnh theo đúng | [VietnamPlus](https://www.vietnamplus.vn/gac-chuong-chua-keo-kien-truc-go-dac-sac-gan-400-nam-tuoi-tai-hung-yen-post1145533.vnp) (4, 2027-01-01); [Báo Văn hóa](https://baovanhoa.vn/van-hoa/chua-keo-di-san-kien-truc-doc-nhat-vo-nhi-va-kho-tang-bao-vat-quoc-gia-giua-long-dong-bang-bac-bo-184039.html) (4, 2027-01-01) | Nguồn là báo chí. |
+| Gác chuông | Chuông lớn đúc năm 1686. | Nguồn mâu thuẫn | cảnh chưa dựng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/Ch%C3%B9a_Keo_(Th%C3%A1i_B%C3%ACnh)) (4, 2027-01-01); [VietnamPlus](https://www.vietnamplus.vn/gac-chuong-chua-keo-kien-truc-go-dac-sac-gan-400-nam-tuoi-tai-hung-yen-post1145533.vnp) (4, 2027-01-01) | Hai nguồn ghi 1686 và 1698. Cảnh không ghi niên đại trên chuông. |
+| Sân trước | Cột cờ gỗ chò cao 25 m. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/Ch%C3%B9a_Keo_(Th%C3%A1i_B%C3%ACnh)) (4, 2027-01-01) | Chỉ có bách khoa mở ghi số này. |
+
+## Phố cổ Hội An
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Toàn khu | 1.107 ngôi nhà khung gỗ, tường gạch hoặc gỗ, mái ngói, xếp sát nhau dọc phố đi bộ hẹp. | Có nguồn | cảnh rút gọn | [UNESCO World Heritage Centre](https://whc.unesco.org/en/list/948/) (1, 2026-12-31) | Cảnh chỉ dựng ba phố và một quãng bờ sông. |
+| Toàn khu | Từ bờ sông vào lần lượt là đường Bạch Đằng, Nguyễn Thái Học, Trần Phú. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/H%E1%BB%99i_An) (4, 2027-01-01) | Nguồn là bách khoa mở. |
+| Nhà phố | Trần Phú có nhà một tầng vách gỗ và hai tầng có mái hiên; Nguyễn Thái Học có nhà hai tầng vách gỗ ban công và nhà tường gạch. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/H%E1%BB%99i_An) (4, 2027-01-01) | Nguồn là bách khoa mở. Kiểu đúng theo phố, còn thứ tự từng căn là phỏng dựng. |
+| Hội quán Phúc Kiến | Hội quán lớn nhất trong năm hội quán, số 46 Trần Phú; thương nhân Phúc Kiến mua lại năm 1759. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/H%E1%BB%99i_An) (4, 2027-01-01) | Nguồn là bách khoa mở. Cổng, sân và chính điện dựng theo ảnh, không có số đo. |
 
 ## Chùa Thiên Mụ
 

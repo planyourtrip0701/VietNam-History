@@ -83,13 +83,13 @@ Việc cần làm để lên điểm: bản vẽ đo đạc cho tháp Mỹ Sơn;
 | Phần | Kết quả |
 | --- | --- |
 | Kiểm kiểu và build | Sạch |
-| Unit và integration | 857 kiểm thử trong 29 tệp đạt |
+| Unit và integration | 860 kiểm thử trong 30 tệp đạt |
 | E2E | 4 nhóm đạt |
 | Quét 371 cảnh, mức Thấp | 371 mở được, không lỗi, đều đứng và bước đi được |
 | Tam giác mỗi khung, mức Thấp | Trung bình 1,03 triệu, cao nhất 1,78 triệu (trước khi giảm lưới tượng là 2,58 triệu), trần 2,2 triệu |
-| Lệnh vẽ mỗi khung, mức Thấp | Trung bình 335, cao nhất 531, trần 900 |
+| Lệnh vẽ mỗi khung, mức Thấp | Trung bình 335, cao nhất 528, trần 900 |
 | Ảnh trên GPU, mức Thấp | Trung bình 91 MB, cao nhất 141 MB ở Nhà thờ Lớn Hà Nội; trần 140 MB, riêng nơi này nới lên 145 MB |
-| Sổ khẳng định | 62 câu ở 11 nơi: 2 đã kiểm chứng, 47 có nguồn đỡ, 6 mâu thuẫn, 7 suy luận, ước lượng hoặc chưa rõ |
+| Sổ khẳng định | 92 câu ở 16 nơi: 2 đã kiểm chứng, 71 có nguồn đỡ, 9 mâu thuẫn, 10 suy luận, ước lượng hoặc chưa rõ |
 | FPS trên máy thật | Chưa kiểm |
 | Chuyên gia di sản xem | Chưa có |
 
@@ -103,6 +103,20 @@ Mỗi lô đi qua cùng các bước: thu nguồn, ghi sổ khẳng định, ch�
 | --- | --- | --- |
 | Chuẩn | Văn Miếu, Mỹ Sơn, Tràng An, Bản Giốc, Sơn Đoòng | Có sổ khẳng định và bảng chấm |
 | 1 | Ngọ Môn, điện Thái Hoà, lăng Khải Định, Minh Mạng, Tự Đức, chùa Thiên Mụ | Có sổ khẳng định. Mới sửa cảnh ở Ngọ Môn; năm nơi còn lại chưa đủ năm góc và chưa chấm |
-| 2 | Hoàng thành Thăng Long, phố cổ Hội An, chùa Keo, Đền Hùng, Cổ Loa | Chưa làm |
+| 2 | Hoàng thành Thăng Long, phố cổ Hội An, chùa Keo, Đền Hùng, Cổ Loa | Có sổ khẳng định, đã sửa cảnh cả năm nơi (mục "Lô 2" bên dưới). Chưa chấm đủ năm góc |
 | 3 | Phong Nha, vịnh Hạ Long, đồi A1, địa đạo Củ Chi | Chưa làm |
 | Sau đó | 351 nơi còn lại, ưu tiên nơi điểm thấp trong `AUDIT_371.md` | Chưa làm |
+
+## Lô 2
+
+Ảnh: [trước và sau](anh/lo2-truoc-sau.jpg), cột trái là trước, mỗi cặp cùng một góc máy.
+
+| Nơi | Đã sửa theo nguồn | Còn phỏng dựng hoặc thiếu |
+| --- | --- | --- |
+| Hoàng thành Thăng Long | Đoan Môn mặt bằng chữ U, cỡ năm cửa và biển; nền Kính Thiên sâu 41,5 m, thềm 10 bậc | Hướng và bề rộng hai cánh Đoan Môn |
+| Cổ Loa | Trả biển "Ngự Triều Di Quy" về đúng đình; hồ bán nguyệt; gốc đa thành cửa vòm trước am | Thành Nội rút ngắn và uốn tròn; cỡ hồ |
+| Đền Hùng | Cổng cao 8,5 m với hai võ sĩ; đền Trung 7,2 × 3,7 m; bàn đá tám chỗ; cây vạn tuế; dựng mới đền Giếng | Số bậc đá; đồ đắp trên lăng; nhà oản của đền Giếng |
+| Chùa Keo | Gác chuông 8,92 × 8,53 m, bốn cột cái, khánh đá, ba chuông; cột cờ 25 m | Niên đại chuông mâu thuẫn giữa các nguồn |
+| Hội An | Kiểu mặt nhà theo từng phố; dây đèn ven sông có cột; mặt cầu hết lẫn màu gỗ | Thứ tự từng căn; hội quán chưa có số đo |
+
+`tests/so-do.test.ts` đo lại chiều cao gác chuông chùa Keo, cổng Đền Hùng và Đoan Môn trên mô hình.

@@ -61,7 +61,7 @@ function thapBaoNghiem(k: Kit) {
 
 export function keoThaiBinh(k: Kit, s: S) { k.ngoi = 0x73503e;
   k.rough(1, 0.015, 90); k.start = { x: 0, z: 102, r: 180 }; k.path([[0, 128], [0, 78]], 6, 'stone'); X.cay(k, [['round', 26], ['areca', 30], ['bamboo', 14], ['bush', 30], ['banana', 10]], 62);
-  k.at(0, 0, 88, 0, () => { k.pave(0, 88, 22, 14, 'brick'); k.box('stone', C.stone, 2.2, 0.6, 2.2); k.cyl('wood', 0x7a5a3a, 0.09, 0.17, 17, 0, 0.6, 0, 12); k.post(0, 0, 1.1, 4); k.flag(0, 16.2, 0, 3.2, 'fest'); });
+  k.at(0, 0, 88, 0, () => { k.pave(0, 88, 22, 14, 'brick'); k.box('stone', C.stone, 2.2, 0.6, 2.2); k.cyl('wood', 0x7a5a3a, 0.1, 0.22, 25, 0, 0.6, 0, 12); k.post(0, 0, 1.1, 4); k.flag(0, 24, 0, 3.2, 'fest'); });
   k.at(0, 0, 76, 0, () => X.dien(k, 11, 5.6, { bays: 3, front: 'mo', back: 'mo', kieu: 'bit', base: 0.35, h: 2.8 }));
   X.hoSen(k, 0, 53, 21, 12.5, { square: true, sen: 110 }); for (const q of [-1, 1]) { k.path([[0, 71], [q * 25.5, 71], [q * 25.5, 34], [0, 34]], 4.4, 'brick'); X.hoSen(k, q * 42, 8, 9, 40, { square: true, sen: 60 }); for (let i = 0; i < 6; i++) k.tree('areca', q * 29.2, 68 - i * 7, 1); }
   k.pave(0, 33, 46, 10, 'brick'); k.at(0, 0, 29, 0, () => { X.dien(k, 13, 6.4, { bays: 3, back: 'mo', front: 'mo', kieu: 'bit', name: 'THẦN QUANG TỰ', base: 0.4 }); cuaRong(k); for (const q of [-1, 1]) k.at(q * 10.4, 0, 0, 0, () => { k.slab('brick', GACH, [[-1.9, -0.6], [1.9, -0.6], [1.9, 3.6], [-1.9, 3.6]], 1, 0, 0, 0, [A.archWin(1.5, 2.4).map(([a, b]): XZ => [a, b + 0.01])]); for (const e of [-1, 1]) k.solid(1.1, 1, 4, e * 1.32, 0); k.at(0, 3.5, 0, 0, () => A.roof(k, 4.8, 2.2, 0.9, { orn: 'plain', color: X.NAU })); }); });
@@ -69,7 +69,7 @@ export function keoThaiBinh(k: Kit, s: S) { k.ngoi = 0x73503e;
   san(k, 25.5, 19, 36, { lu: true }); k.pave(0, -20, 46, 88, 'brick');
   const cs = X.lienHoan(k, 18, [{ w: 21, d: 7.4, o: { bays: 7, kieu: 'bit' }, in: tienDuong(21, 7.4) }, { w: 5, d: 5, t: 'ong' }, { w: 15, d: 10, o: { bays: 3, back: 'mo', gapB: 2.6 }, in: thuongDien(15, 10, { lh: 5, pw: 5.4 }) }, { w: 0, d: 7, t: 'san' },
     { w: 18, d: 6, o: { bays: 5, kieu: 'bit' }, in: (q) => { for (const e of [-1, 1]) kieu(q, e * 5.4, 0); } }, { w: 5, d: 4.6, t: 'ong' }, { w: 15, d: 6, o: { bays: 3 }, in: (q) => { for (const e of [-1, 1]) giaRoi(q, e * 4.6, 0); } }, { w: 5, d: 3, t: 'ong' }, { w: 13, d: 9, o: { bays: 3 }, in: (q) => { nhaTho(13, 9, 'mu', 0x9a7428)(q); } }]);
-  k.at(0, 0, -50, 0, () => X.gac(k, 8.6, 3, { d: 8, h: 3.1, up: 1.15, dau: 4, bell: true, top: 0.36, open: true })); san(k, -40, -44, 20, { lu: false, dai: false });
+  k.at(0, 0, -50, 0, () => X.gac(k, 8.92, 3, { d: 8.53, h: 3.1, up: 1.15, dau: 4, khanh: true, top: 0.36, open: true })); san(k, -40, -44, 20, { lu: false, dai: false });
   for (const q of [-1, 1]) { k.at(q * 20, 0, -16, -q * 90, () => X.hanhLang(k, 74, { d: 4 })); k.tree('round', q * 14, -52, 1.2); }
   P.people(k, 'bac', [[4, 92], [-24, 60], [6, 22], [-5, -42], [11, -20]]);
   dat(k, s, [[0, 34.6], [0, 13], [0, 68], [9, -45], [0, -43.6], [0, cs[8] + 1.8], [18.2, -10]]);

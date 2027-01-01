@@ -116,13 +116,13 @@ export function hanhLang(k: Kit, len: number, o: { n?: number; d?: number; tuong
   });
 }
 /** Gác vuông nhiều tầng mái, khung gỗ, đấu củng đỡ mái; treo chuông hoặc trống. */
-export function gac(k: Kit, w: number, tiers: number, o: { h?: number; bell?: boolean; drum?: boolean; roofC?: number; col?: number; d?: number; base?: number; dau?: number; up?: number; open?: boolean; top?: number } = {}) {
+export function gac(k: Kit, w: number, tiers: number, o: { h?: number; bell?: boolean; drum?: boolean; roofC?: number; col?: number; d?: number; base?: number; dau?: number; up?: number; open?: boolean; top?: number; /** Bốn cột cái xuyên tầng, khánh đá tầng một, chuông lớn tầng hai, hai chuông nhỏ tầng ba. */ khanh?: boolean } = {}) {
   const d0 = o.d ?? w, h = o.h ?? 3, b = o.base ?? 0.5, col = o.col ?? LIM, up = o.up ?? 1.7, G = dim(col, 1.25), dc = o.dau ?? 2;
   A.plinth(k, w + 1.6, d0 + 1.6, b, { steps: Math.min(3.4, w * 0.45), back: true });
   k.at(0, b, 0, 0, () => {
-    let y = 0, W = w, Q = d0;
+    let y = 0, W = w, Q = d0; const ys: number[] = [];
     for (let t = 0; t < tiers; t++) {
-      const H = t ? up : h, last = t === tiers - 1, rh = last ? Q * (o.top ?? 0.46) : Q * 0.2, nx = W > 9 ? 5 : 3;
+      const H = t ? up : h, last = t === tiers - 1; ys.push(y); const rh = last ? Q * (o.top ?? 0.46) : Q * 0.2, nx = W > 9 ? 5 : 3;
       for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) A.column(k, a * W / 2, c * Q / 2, H + (last ? 0.5 : up), { r: 0.21 - t * 0.02, y, color: col });
       for (let i = 1; i < nx; i++) for (const s of [-1, 1]) { const x = (i / nx - 0.5) * W; k.cyl('wood', col, 0.15, 0.16, H + 0.2, x, y, s * Q / 2, 10); if (!t) k.post(x, s * Q / 2, 0.18, 3); if (nx === 3) { const z = (i / nx - 0.5) * Q; k.cyl('wood', col, 0.15, 0.16, H + 0.2, s * W / 2, y, z, 10); if (!t) k.post(s * W / 2, z, 0.18, 3); } }
       const yy = y, WW = W, QQ = Q;
@@ -132,7 +132,11 @@ export function gac(k: Kit, w: number, tiers: number, o: { h?: number; bell?: bo
       k.at(0, y, 0, 0, () => A.roof(k, WW + 2.5, QQ + 2.5, rh, { color: o.roofC ?? NAU, orn: last ? 'dragon' : 'plain', ridge: last ? Math.max(0.42, 1 - Q / W * 0.55) : 0.8, lift: Math.min(1.25, 0.5 + WW * 0.07) }));
       if (last) break; y += rh * 0.6; W *= 0.8; Q *= 0.78;
     }
-    if (o.bell !== false) k.at(0, h - 1.7, 0, 0, () => { chuong(k, 1.5); k.fine(() => k.beam('wood', col, [-w / 2, 1.75, 0], [w / 2, 1.75, 0], 0.2, 0.26)); });
+    if (o.khanh) {
+      for (const a of [-1, 1]) for (const c of [-1, 1]) { A.column(k, a * w * 0.19, c * d0 * 0.19, ys[2] + 0.4, { r: 0.24, color: col }); k.post(a * w * 0.19, c * d0 * 0.19, 0.28, 3); }
+      k.beam('wood', col, [-w * 0.19, 2.62, 0], [w * 0.19, 2.62, 0], 0.18, 0.24); k.slab('stone', 0x6f7068, [[-0.8, 0.3], [-0.72, 0.02], [-0.45, 0], [-0.3, 0.2], [0, 0.3], [0.3, 0.2], [0.45, 0], [0.72, 0.02], [0.8, 0.3], [0.62, 0.62], [0.36, 0.78], [0.2, 1.1], [0, 1.2], [-0.2, 1.1], [-0.36, 0.78], [-0.62, 0.62]], 0.11, 0, 1.2, 0); for (const e of [-1, 1]) k.beam('metal', 0x4a4a46, [e * 0.12, 2.3, 0], [e * 0.12, 2.6, 0], 0.03); k.solid(1.6, 0.3, 1.2, 0, 0, 1.2);
+      k.at(0, ys[1] + 0.35, 0, 0, () => chuong(k, 1.3)); k.beam('wood', col, [-w * 0.19, ys[1] + 1.7, 0], [w * 0.19, ys[1] + 1.7, 0], 0.16, 0.2); for (const e of [-1, 1]) k.at(e * 0.95, ys[2] + 0.25, 0, 0, () => chuong(k, 0.8));
+    } else if (o.bell !== false) k.at(0, h - 1.7, 0, 0, () => { chuong(k, 1.5); k.fine(() => k.beam('wood', col, [-w / 2, 1.75, 0], [w / 2, 1.75, 0], 0.2, 0.26)); });
     if (o.drum) k.at(0, 0, 0, 0, () => { k.cyl('wood', 0x8a1f14, 0.75, 0.75, 1.3, 0, 0.75, 0, 24, { rz: 90 }); for (const s of [-1, 1]) { k.cyl('smooth', 0xd8c49a, 0.76, 0.76, 0.05, s * 0.67, 1.38, 0, 24, { rz: 90 }); for (const q of [-0.5, 0.5]) k.beam('wood', col, [s * 0.45, 0, q], [s * 0.45, 1, q * 0.7], 0.12); } k.post(0, 0, 0.8, 2); });
   });
 }

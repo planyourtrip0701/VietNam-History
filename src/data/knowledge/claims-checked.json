@@ -27,6 +27,19 @@
   "kph-minh-mang": "2027-01-01",
   "wiki:Lăng Minh Mạng": "2026-12-31",
   "kph-tu-duc": "2027-01-01",
+  "ht-doan-mon": "2027-01-01",
+  "ht-kinh-thien": "2027-01-01",
+  "kt-co-loa": "2027-01-01",
+  "ht-di-tich-co-loa": "2027-01-01",
+  "vufo-den-hung": "2027-01-01",
+  "vne-den-hung": "2027-01-01",
+  "wiki:Đền Hùng": "2026-12-31",
+  "bvh-keo": "2027-01-01",
+  "kt-gac-keo": "2027-01-01",
+  "vnp-keo": "2027-01-01",
+  "wiki:Chùa Keo (Thái Bình)": "2027-01-01",
+  "unesco-hoi-an": "2026-12-31",
+  "wiki:Hội An": "2027-01-01",
   "kph-thien-mu": "2027-01-01"
  },
  "items": {
@@ -322,6 +335,158 @@
   "lang-tu-duc/so-cong-trinh": {
    "ok": [
     "kph-tu-duc"
+   ]
+  },
+  "hoang-thanh/doan-mon-chu-u": {
+   "ok": [
+    "ht-doan-mon"
+   ]
+  },
+  "hoang-thanh/doan-mon-cua": {
+   "ok": [
+    "ht-doan-mon"
+   ]
+  },
+  "hoang-thanh/doan-mon-bien": {
+   "ok": [
+    "ht-doan-mon"
+   ]
+  },
+  "hoang-thanh/kinh-thien-nen": {
+   "ok": [
+    "ht-kinh-thien"
+   ]
+  },
+  "hoang-thanh/kinh-thien-them": {
+   "ok": [
+    "ht-kinh-thien"
+   ]
+  },
+  "hoang-thanh/kinh-thien-dien": {
+   "ok": []
+  },
+  "co-loa/thanh-noi": {
+   "ok": [
+    "kt-co-loa"
+   ]
+  },
+  "co-loa/gieng-ngoc": {
+   "ok": [
+    "ht-di-tich-co-loa"
+   ]
+  },
+  "co-loa/am-ba-chua": {
+   "ok": [
+    "ht-di-tich-co-loa"
+   ]
+  },
+  "co-loa/dinh-ngu-trieu": {
+   "ok": [
+    "ht-di-tich-co-loa"
+   ]
+  },
+  "co-loa/my-chau": {
+   "ok": [
+    "ht-di-tich-co-loa"
+   ]
+  },
+  "den-hung/cong": {
+   "ok": [
+    "vufo-den-hung",
+    "vne-den-hung"
+   ]
+  },
+  "den-hung/den-ha": {
+   "ok": [
+    "vufo-den-hung"
+   ]
+  },
+  "den-hung/den-trung": {
+   "ok": [
+    "vufo-den-hung"
+   ]
+  },
+  "den-hung/lang": {
+   "ok": [
+    "vufo-den-hung"
+   ]
+  },
+  "den-hung/den-gieng": {
+   "ok": [
+    "vufo-den-hung"
+   ]
+  },
+  "den-hung/gieng": {
+   "ok": [
+    "vne-den-hung"
+   ]
+  },
+  "den-hung/van-tue": {
+   "ok": [
+    "vne-den-hung"
+   ]
+  },
+  "den-hung/so-bac": {
+   "ok": [
+    "vne-den-hung"
+   ]
+  },
+  "den-hung/mo": {
+   "ok": [
+    "wiki:Đền Hùng"
+   ]
+  },
+  "chua-keo-thai-binh/gac-cao": {
+   "ok": [
+    "bvh-keo",
+    "kt-gac-keo"
+   ]
+  },
+  "chua-keo-thai-binh/gac-nen": {
+   "ok": [
+    "kt-gac-keo"
+   ]
+  },
+  "chua-keo-thai-binh/gac-cot": {
+   "ok": [
+    "vnp-keo"
+   ]
+  },
+  "chua-keo-thai-binh/chuong-khanh": {
+   "ok": [
+    "vnp-keo",
+    "bvh-keo"
+   ]
+  },
+  "chua-keo-thai-binh/chuong-nien-dai": {
+   "ok": [
+    "wiki:Chùa Keo (Thái Bình)",
+    "vnp-keo"
+   ]
+  },
+  "chua-keo-thai-binh/cot-co": {
+   "ok": [
+    "wiki:Chùa Keo (Thái Bình)"
+   ]
+  },
+  "pho-co-hoi-an/so-nha": {
+   "ok": [
+    "unesco-hoi-an"
+   ]
+  },
+  "pho-co-hoi-an/ba-pho": {
+   "ok": [
+    "wiki:Hội An"
+   ]
+  },
+  "pho-co-hoi-an/mat-nha": {
+   "ok": [
+    "wiki:Hội An"
+   ]
+  },
+  "pho-co-hoi-an/phuc-kien": {
+   "ok": [
+    "wiki:Hội An"
    ]
   },
   "chua-thien-mu/thap": {
