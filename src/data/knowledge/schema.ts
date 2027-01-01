@@ -19,13 +19,16 @@ export const STATUS_NOTE: Record<DataStatus, string> = {
   review: 'Chưa có nguồn đủ chắc. Xem như thông tin tham khảo.',
 };
 
-export type SourceType = 'heritage-authority' | 'museum' | 'archive' | 'government' | 'press' | 'encyclopedia';
+export type SourceType = 'heritage-authority' | 'museum' | 'archive' | 'government' | 'academic' | 'specialist' | 'press' | 'encyclopedia';
 export const SOURCE_TYPE_LABEL: Record<SourceType, string> = {
   'heritage-authority': 'Cơ quan quản lý di sản', museum: 'Bảo tàng, khu di tích', archive: 'Lưu trữ',
-  government: 'Cơ quan nhà nước', press: 'Báo chí', encyclopedia: 'Bách khoa mở',
+  government: 'Cơ quan nhà nước', academic: 'Nghiên cứu, học thuật', specialist: 'Chuyên khảo, tư liệu nghề', press: 'Báo chí', encyclopedia: 'Bách khoa mở',
 };
 /** Loại nguồn được tính là nguồn chính thức khi xét `verified`. */
 export const OFFICIAL: ReadonlySet<SourceType> = new Set(['heritage-authority', 'museum', 'archive', 'government']);
+
+/** Bậc nguồn: 1 cơ quan di sản, bảo tàng, lưu trữ; 2 học thuật; 3 tư liệu chuyên ngành; 4 báo chí, bách khoa. Trang sao chép lại không được xếp theo nơi nó trích. */
+export const SOURCE_TIER: Record<SourceType, 1 | 2 | 3 | 4> = { 'heritage-authority': 1, museum: 1, archive: 1, government: 1, academic: 2, specialist: 3, press: 4, encyclopedia: 4 };
 
 export interface Source {
   id: string; title: string; publisher: string; url: string; type: SourceType;
@@ -73,6 +76,24 @@ export interface Artifact {
 }
 
 export interface HeritageAsset { id: string; path: string; author: string; title: string; url: string; licence: string; changes: string }
+
+/**
+ * Sáu mức tin cậy cho từng khẳng định về hình khối, vật liệu, cảnh quan của một địa điểm.
+ * `verified` và `supported` do `scripts/check_claims.ts` soát lại với trang nguồn; bốn mức còn lại do người dựng cảnh khai và phải có `note`.
+ */
+export type ClaimLevel = 'verified' | 'supported' | 'inferred' | 'approximated' | 'unknown' | 'conflicted';
+export const CLAIM_LABEL: Record<ClaimLevel, string> = { verified: 'Đã kiểm chứng', supported: 'Có nguồn', inferred: 'Suy luận', approximated: 'Ước lượng', unknown: 'Chưa rõ', conflicted: 'Nguồn mâu thuẫn' };
+export const CLAIM_NOTE: Record<ClaimLevel, string> = {
+  verified: 'Ít nhất hai nguồn độc lập, trong đó có nguồn bậc 1, cùng ghi.', supported: 'Một nguồn bậc 1 tới 3 có ghi.', inferred: 'Suy ra từ ảnh hoặc từ công trình cùng loại.',
+  approximated: 'Con số hoặc dáng chỉ gần đúng để dựng cảnh.', unknown: 'Đã tìm mà chưa có tư liệu.', conflicted: 'Các nguồn ghi khác nhau.',
+};
+/** Cảnh 3D đang theo khẳng định tới đâu. */
+export type SceneMatch = 'khop' | 'rut-gon' | 'chua';
+export const SCENE_LABEL: Record<SceneMatch, string> = { khop: 'cảnh theo đúng', 'rut-gon': 'cảnh rút gọn', chua: 'cảnh chưa dựng' };
+export interface SiteClaim {
+  id: string; /** Hạng mục, ví dụ "Khuê Văn Các". */ part: string; claim: string; level: ClaimLevel; citations: Citation[]; scene: SceneMatch;
+  /** Nguồn khác nhau chỗ nào, suy ra từ đâu, đã tìm ở đâu. */ note?: string; /** Tệp dựng phần này. */ asset: string;
+}
 
 /** Cách dựng mô hình 3D của một địa điểm. */
 export type ReconstructionClass = 1 | 2 | 3 | 4;

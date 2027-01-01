@@ -36,3 +36,4 @@
 .card{left:8px;right:8px;width:auto;bottom:calc(66px + var(--sb));padding:0 16px 16px;z-index:6;max-height:74%}.card>.shot{margin:0 -16px}.card h2{font-size:24px}
 .lb{font-size:13px}.lb.sea.big{font-size:17px}}
 @media (max-height:480px) and (orientation:landscape){.panel{left:8px;right:auto;width:min(340px,46%);height:auto;max-height:none;top:calc(8px + var(--st));bottom:calc(66px + var(--sb));border-radius:var(--r)}.card{left:auto;right:8px;width:min(360px,48%);max-height:calc(100% - 82px)}.card>.shot{aspect-ratio:3/1}}
+.trust .claims{margin:0;padding:0;list-style:none}.trust .claims li{margin:0 0 8px}.trust .claims b{font-weight:600}.trust .claims b.conflicted,.trust .claims b.unknown{text-decoration:underline dotted;text-underline-offset:3px}

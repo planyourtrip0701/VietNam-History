@@ -67,6 +67,22 @@ const list: [id: string, title: string, publisher: string, url: string, type: So
   ['unesco-ha-long', 'Ha Long Bay – Cat Ba Archipelago', 'UNESCO World Heritage Centre', 'https://whc.unesco.org/en/list/672/', 'heritage-authority'],
   ['unesco-phong-nha', 'Phong Nha-Ke Bang National Park and Hin Nam No National Park', 'UNESCO World Heritage Centre', 'https://whc.unesco.org/en/list/951/', 'heritage-authority'],
   ['unesco-yen-tu', 'Yen Tu-Vinh Nghiem-Con Son, Kiep Bac Complex of Monuments and Landscapes', 'UNESCO World Heritage Centre', 'https://whc.unesco.org/en/list/1732/', 'heritage-authority'],
+  ['vm-khue-van', 'Khuê Văn Các', 'Trung tâm Văn Miếu – Quốc Tử Giám', 'https://vanmieu.gov.vn/vi/visit/architecture/khue-van-pavilion', 'museum'],
+  ['vm-dai-trung', 'Khu Nhập đạo và Đại Trung Môn', 'Trung tâm Văn Miếu – Quốc Tử Giám', 'https://vanmieu.gov.vn/vi/visit/architecture/dai-trung-gate', 'museum'],
+  ['vm-dai-thanh-mon', 'Cổng Đại Thành', 'Trung tâm Văn Miếu – Quốc Tử Giám', 'https://vanmieu.gov.vn/vi/visit/architecture/dai-thanh-gate', 'museum'],
+  ['vm-bai-duong', 'Điện Đại Thành', 'Trung tâm Văn Miếu – Quốc Tử Giám', 'https://vanmieu.gov.vn/vi/visit/architecture/dien-dai-thanh', 'museum'],
+  ['vm-cong', 'Cổng Văn Miếu', 'Trung tâm Văn Miếu – Quốc Tử Giám', 'https://vanmieu.gov.vn/vi/visit/architecture/van-mieu-gate', 'museum'],
+  ['vm-thai-hoc', 'Nhà Thái Học', 'Trung tâm Văn Miếu – Quốc Tử Giám', 'https://vanmieu.gov.vn/vi/visit/architecture/thai-hoc-house', 'museum'],
+  ['tt-gieng', 'Tu sửa gấp giếng Thiên Quang trong Văn Miếu – Quốc Tử Giám', 'Báo Tuổi Trẻ', 'https://tuoitre.vn/tu-sua-gap-gieng-thien-quang-trong-van-mieu-quoc-tu-giam-1352263.htm', 'press'],
+  ['sac-my-son-b1', 'My Son B1', 'Princess Maha Chakri Sirindhorn Anthropology Centre', 'https://seaarts.sac.or.th/artwork/567?lang=en', 'academic'],
+  ['bm-my-son', 'Thánh địa Mỹ Sơn, Quảng Nam, Việt Nam', 'Bộ môn Kiến trúc Công nghệ, Đại học Xây dựng Hà Nội', 'http://bmktcn.com/index.php?option=com_content&task=view&id=7742&Itemid=153', 'specialist'],
+  ['iucn-trang-an', 'Trang An Landscape Complex – World Heritage Outlook', 'IUCN', 'https://worldheritageoutlook.iucn.org/node/1181', 'heritage-authority'],
+  ['nasa-trang-an', 'The Towers of Tràng An', 'NASA Earth Observatory', 'https://science.nasa.gov/earth/earth-observatory/the-towers-of-trang-an/', 'government'],
+  ['vt-ban-gioc', 'Ban Gioc Waterfall: Majestic beauty on the Northern border', 'Cục Du lịch Quốc gia Việt Nam', 'https://www.vietnam.travel/things-to-do/ban-gioc-waterfall-majestic-beauty-northern-border', 'government'],
+  ['vnn-cao-bang', 'Non Nuoc Cao Bang Geopark, a wonderland on Earth', 'VietNamNet', 'https://vietnamnet.vn/en/non-nuoc-cao-bang-geopark-a-wonderland-on-earth-579746.html', 'press'],
+  ['ng-son-doong', 'Conquering an Infinite Cave', 'National Geographic', 'https://www.nationalgeographic.com/magazine/article/vietnam-cave', 'specialist'],
+  ['ox-son-doong', 'Son Doong Cave', 'Oxalis Adventure', 'https://oxalisadventure.com/son-doong-cave/', 'specialist'],
+  ['ls-son-doong', 'Hang Son Doong: The world’s biggest cave', 'Live Science', 'https://www.livescience.com/planet-earth/geology/hang-son-doong-the-worlds-biggest-cave-so-outrageous-in-size-it-fits-2-jungles-and-the-great-wall-of-vietnam', 'press'],
 ];
 const SOURCES = new Map<string, Source>(list.map(([id, title, publisher, url, type]) => [id, { id, title, publisher, url, type }]));
 

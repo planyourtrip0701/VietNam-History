@@ -1,0 +1,212 @@
+{
+ "accessed": {
+  "vm-khue-van": "2027-01-01",
+  "wiki:Văn Miếu – Quốc Tử Giám": "2026-12-31",
+  "vm-dai-trung": "2027-01-01",
+  "vm-dai-thanh-mon": "2027-01-01",
+  "vm-bai-duong": "2027-01-01",
+  "vm-cong": "2027-01-01",
+  "tt-gieng": "2027-01-01",
+  "vm-thai-hoc": "2027-01-01",
+  "unesco-my-son": "2026-12-31",
+  "sac-my-son-b1": "2027-01-01",
+  "bm-my-son": "2027-01-01",
+  "unesco-trang-an": "2027-01-01",
+  "iucn-trang-an": "2027-01-01",
+  "nasa-trang-an": "2027-01-01",
+  "vt-ban-gioc": "2027-01-01",
+  "vnn-cao-bang": "2027-01-01",
+  "unesco-phong-nha": "2027-01-01",
+  "ng-son-doong": "2027-01-01",
+  "ox-son-doong": "2027-01-01",
+  "ls-son-doong": "2027-01-01"
+ },
+ "items": {
+  "van-mieu/khue-van-1805": {
+   "ok": [
+    "vm-khue-van"
+   ]
+  },
+  "van-mieu/khue-van-cua": {
+   "ok": [
+    "vm-khue-van"
+   ]
+  },
+  "van-mieu/khue-van-so-do": {
+   "ok": [
+    "wiki:Văn Miếu – Quốc Tử Giám"
+   ]
+  },
+  "van-mieu/dai-trung": {
+   "ok": [
+    "vm-dai-trung"
+   ]
+  },
+  "van-mieu/dai-thanh-mon": {
+   "ok": [
+    "vm-dai-thanh-mon"
+   ]
+  },
+  "van-mieu/bai-duong": {
+   "ok": [
+    "vm-bai-duong"
+   ]
+  },
+  "van-mieu/bai-duong-do-tho": {
+   "ok": [
+    "vm-bai-duong"
+   ]
+  },
+  "van-mieu/cong-van-mieu": {
+   "ok": [
+    "vm-cong"
+   ]
+  },
+  "van-mieu/cong-chuong": {
+   "ok": [
+    "vm-cong"
+   ]
+  },
+  "van-mieu/gieng": {
+   "ok": [
+    "tt-gieng"
+   ]
+  },
+  "van-mieu/thai-hoc": {
+   "ok": [
+    "vm-thai-hoc"
+   ]
+  },
+  "van-mieu/khoang-san": {
+   "ok": []
+  },
+  "my-son/vat-lieu": {
+   "ok": [
+    "unesco-my-son"
+   ]
+  },
+  "my-son/so-thap": {
+   "ok": [
+    "unesco-my-son"
+   ]
+  },
+  "my-son/b1-da": {
+   "ok": [
+    "sac-my-son-b1",
+    "bm-my-son"
+   ]
+  },
+  "my-son/a1": {
+   "ok": [
+    "bm-my-son"
+   ]
+  },
+  "my-son/b5-c1-do": {
+   "ok": []
+  },
+  "my-son/c1-phong-cach": {
+   "ok": [
+    "bm-my-son"
+   ]
+  },
+  "my-son/thung-lung": {
+   "ok": []
+  },
+  "trang-an/thap-da": {
+   "ok": [
+    "unesco-trang-an",
+    "iucn-trang-an",
+    "nasa-trang-an"
+   ]
+  },
+  "trang-an/dang-nui": {
+   "ok": [
+    "nasa-trang-an"
+   ]
+  },
+  "trang-an/rung": {
+   "ok": [
+    "unesco-trang-an",
+    "iucn-trang-an"
+   ]
+  },
+  "trang-an/nuoc": {
+   "ok": [
+    "unesco-trang-an"
+   ]
+  },
+  "trang-an/cu-tru": {
+   "ok": [
+    "unesco-trang-an"
+   ]
+  },
+  "trang-an/kien-truc": {
+   "ok": []
+  },
+  "thac-ban-gioc/cao": {
+   "ok": [
+    "vt-ban-gioc",
+    "vnn-cao-bang"
+   ]
+  },
+  "thac-ban-gioc/tang": {
+   "ok": [
+    "vt-ban-gioc",
+    "vnn-cao-bang"
+   ]
+  },
+  "thac-ban-gioc/thac-phu": {
+   "ok": [
+    "vt-ban-gioc"
+   ]
+  },
+  "thac-ban-gioc/mua": {
+   "ok": [
+    "vt-ban-gioc"
+   ]
+  },
+  "thac-ban-gioc/rong": {
+   "ok": [
+    "vnn-cao-bang"
+   ]
+  },
+  "thac-ban-gioc/vi-tri-dong": {
+   "ok": []
+  },
+  "son-doong/lon-nhat": {
+   "ok": [
+    "unesco-phong-nha"
+   ]
+  },
+  "son-doong/do-rong": {
+   "ok": [
+    "ng-son-doong"
+   ]
+  },
+  "son-doong/the-tich": {
+   "ok": [
+    "ox-son-doong",
+    "ls-son-doong"
+   ]
+  },
+  "son-doong/ban-tay-cho": {
+   "ok": [
+    "ox-son-doong",
+    "ls-son-doong"
+   ]
+  },
+  "son-doong/ho-sut": {
+   "ok": [
+    "ng-son-doong"
+   ]
+  },
+  "son-doong/buc-tuong": {
+   "ok": [
+    "ng-son-doong"
+   ]
+  },
+  "son-doong/cua": {
+   "ok": []
+  }
+ }
+}

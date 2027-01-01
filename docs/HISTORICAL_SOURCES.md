@@ -1,14 +1,30 @@
 # Nguồn lịch sử
 
-## Thứ tự ưu tiên
+## Bậc nguồn
 
-1. Cơ quan quản lý di sản, Bộ Văn hoá, Thể thao và Du lịch, Cục Di sản văn hoá, UNESCO.
-2. Bảo tàng, ban quản lý di tích.
-3. Trường đại học, viện nghiên cứu, tạp chí khoa học.
-4. Bách khoa toàn thư.
-5. Báo chí.
+| Bậc | Loại nguồn |
+| ---: | --- |
+| 1 | UNESCO, cơ quan quản lý di sản, bảo tàng, ban quản lý di tích, lưu trữ, cơ quan nhà nước, hồ sơ khảo cổ |
+| 2 | Bài báo bình duyệt, đại học, viện nghiên cứu, báo cáo khai quật đã xuất bản |
+| 3 | Kho ảnh, tư liệu nghề, chuyên khảo đáng tin |
+| 4 | Báo chí, bách khoa mở, trang chung |
 
-Wikipedia tiếng Việt chỉ để bắt đầu và bổ sung; một mình nó không đủ để gắn "Đã kiểm chứng".
+Trang dẫn lại nguồn khác được xếp theo chính nó, không theo nơi nó dẫn. Ví dụ: số đo tháp A1 của Parmentier đọc trên một trang tổng hợp là bậc 3. Wikipedia chỉ để bắt đầu; một mình nó không đủ để gắn "Đã kiểm chứng".
+
+## Khẳng định về mô hình
+
+Từng hạng mục của một địa điểm ghi trong `src/data/knowledge/claims.ts`: khẳng định, nguồn, chuỗi chữ phải có trên nguồn, mức tin cậy, cảnh 3D theo tới đâu, tệp dựng, ghi chú chỗ mâu thuẫn. Cơ quan phát hành và ngày mở nguồn được lưu kèm.
+
+| Mức | Điều kiện |
+| --- | --- |
+| Đã kiểm chứng | Từ hai nguồn khác cơ quan, có ít nhất một nguồn bậc 1 |
+| Có nguồn | Một nguồn bậc 1 tới 3, hoặc bậc 4 kèm ghi chú |
+| Suy luận | Suy từ ảnh hoặc công trình cùng loại; phải nói suy từ đâu |
+| Ước lượng | Chỉ gần đúng để dựng cảnh; phải có ghi chú |
+| Chưa rõ | Đã tìm mà chưa có; phải ghi đã tìm ở đâu |
+| Nguồn mâu thuẫn | Ghi đủ các con số và con số cảnh đang dùng |
+
+Chạy `node --no-warnings --experimental-strip-types scripts/check_claims.ts` sau mỗi lần sửa: máy mở nguồn, tìm nguyên văn, rồi sinh [sổ bất định](HISTORICAL_UNCERTAINTY_REGISTER.md). Khẳng định sai một chữ so với nguồn thì không ghi tệp.
 
 ## Trạng thái
 
