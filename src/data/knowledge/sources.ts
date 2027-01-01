@@ -87,6 +87,8 @@ const list: [id: string, title: string, publisher: string, url: string, type: So
   ['vnp-doi-a1', 'Ngày 5/5/1954: Quân ta hoàn thành đường hầm ngầm để đặt bộc phá trên đồi A1', 'VietnamPlus', 'https://www.vietnamplus.vn/ngay-5-5-1954-quan-ta-hoan-thanh-duong-ham-ngam-de-dat-boc-pha-tren-doi-a1-post943531.vnp', 'press'],
   ['bht-doi-a1', 'Di tích Đồi A1 những ngày tháng 5 lịch sử', 'Báo Hà Tĩnh', 'https://baohatinh.vn/di-tich-doi-a1-nhung-ngay-thang-5-lich-su-post265913.html', 'press'],
   ['mia-doi-a1', 'Đồi A1 Điện Biên Phủ', 'MIA.vn', 'https://mia.vn/cam-nang-du-lich/doi-a1-dien-bien-phu-22169', 'press'],
+  ['vnn-bi-ky', 'Bí ẩn hang động lưu nhiều vết tích người Chăm cổ tại Quảng Bình', 'VietNamNet', 'https://vietnamnet.vn/bi-an-hang-dong-luu-nhieu-vet-tich-nguoi-cham-co-tai-quang-binh-2124210.html', 'press'],
+  ['vnn-bi-ky-en', 'Mysterious Champa scripts in Phong Nha Cave', 'VietNamNet', 'https://vietnamnet.vn/en/mysterious-champa-scripts-in-phong-nha-cave-E139407.html', 'press'],
   ['nd-ha-long', 'Những kỳ quan trên vịnh Hạ Long', 'Báo Nhân Dân', 'https://special.nhandan.vn/nhung-ky-quan-tren-vinh-ha-long/index.html', 'press'],
   ['vm-khue-van', 'Khuê Văn Các', 'Trung tâm Văn Miếu – Quốc Tử Giám', 'https://vanmieu.gov.vn/vi/visit/architecture/khue-van-pavilion', 'museum'],
   ['vm-dai-trung', 'Khu Nhập đạo và Đại Trung Môn', 'Trung tâm Văn Miếu – Quốc Tử Giám', 'https://vanmieu.gov.vn/vi/visit/architecture/dai-trung-gate', 'museum'],

@@ -5,10 +5,10 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | Mức | Nghĩa | Số khẳng định |
 | --- | --- | ---: |
 | Đã kiểm chứng | Ít nhất hai nguồn độc lập, trong đó có nguồn bậc 1, cùng ghi. | 2 |
-| Có nguồn | Một nguồn bậc 1 tới 3 có ghi. | 88 |
+| Có nguồn | Một nguồn bậc 1 tới 3 có ghi. | 89 |
 | Suy luận | Suy ra từ ảnh hoặc từ công trình cùng loại. | 2 |
 | Ước lượng | Con số hoặc dáng chỉ gần đúng để dựng cảnh. | 7 |
-| Chưa rõ | Đã tìm mà chưa có tư liệu. | 5 |
+| Chưa rõ | Đã tìm mà chưa có tư liệu. | 4 |
 | Nguồn mâu thuẫn | Các nguồn ghi khác nhau. | 10 |
 
 "Đã kiểm chứng" ở đây là máy tìm thấy nội dung trên nguồn, chưa phải chuyên gia di sản duyệt.
@@ -206,8 +206,8 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | --- | --- | --- | --- | --- | --- |
 | Toàn hang | Dài 7.729 m, khách vào được khoảng 1.500 m. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99ng_Phong_Nha) (4, 2027-01-01) | Nguồn là bách khoa mở. Cảnh chỉ dựng đoạn đầu chừng 150 m và một nhánh khô. |
 | Nhũ đá | Có các khối mang tên Sư tử, Động Tiên, Triều đình, Phật. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99ng_Phong_Nha) (4, 2027-01-01) | Nguồn là bách khoa mở. Hình khối là phỏng dựng, không phải bản quét. |
-| Chữ khắc | Trong hang có Hang Bi Ký. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99ng_Phong_Nha) (4, 2027-01-01) | Nét chữ trong cảnh chỉ là vạch tượng trưng, không chép văn khắc thật. |
-| Chữ khắc | Dấu tích bàn thờ Chăm trong hang. | Chưa rõ | cảnh chưa dựng | – | Chưa tìm được nguồn mở được để đối chiếu, cảnh không dựng bàn thờ. |
+| Hang Bi Ký | Có 97 ký tự Chăm cổ trên vách, được cho là viết vào đầu thế kỷ 11, chưa giải mã trọn vẹn. | Có nguồn | cảnh rút gọn | [VietNamNet](https://vietnamnet.vn/bi-an-hang-dong-luu-nhieu-vet-tich-nguoi-cham-co-tai-quang-binh-2124210.html) (4, 2027-01-01); [VietNamNet](https://vietnamnet.vn/en/mysterious-champa-scripts-in-phong-nha-cave-E139407.html) (4, 2027-01-01) | Nguồn là báo chí. Cảnh vẽ đủ 97 ký tự nhưng nét chỉ tượng trưng, không chép văn khắc thật. Vị trí trong hang là sắp xếp của cảnh. |
+| Hang Bi Ký | Nhà truyền giáo Léopold Cadière báo năm 1899 đã gặp bàn thờ, gạch nung và mảnh gốm. | Có nguồn | cảnh rút gọn | [VietNamNet](https://vietnamnet.vn/en/mysterious-champa-scripts-in-phong-nha-cave-E139407.html) (4, 2027-01-01) | Nguồn là báo chí. Bệ thờ, gạch và mảnh gốm trong cảnh là phỏng dựng, nguồn không có số đo hay ảnh hiện trạng. |
 
 ## Vịnh Hạ Long
 

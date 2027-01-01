@@ -47,6 +47,8 @@
   "bht-doi-a1": "2027-01-01",
   "mia-doi-a1": "2027-01-01",
   "wiki:Động Phong Nha": "2027-01-01",
+  "vnn-bi-ky": "2027-01-01",
+  "vnn-bi-ky-en": "2027-01-01",
   "nd-ha-long": "2027-01-01",
   "wiki:Vịnh Hạ Long": "2026-12-31",
   "kph-thien-mu": "2027-01-01"
@@ -576,11 +578,14 @@
   },
   "phong-nha/bi-ky": {
    "ok": [
-    "wiki:Động Phong Nha"
+    "vnn-bi-ky",
+    "vnn-bi-ky-en"
    ]
   },
   "phong-nha/ban-tho": {
-   "ok": []
+   "ok": [
+    "vnn-bi-ky-en"
+   ]
   },
   "vinh-ha-long/trong-mai": {
    "ok": [

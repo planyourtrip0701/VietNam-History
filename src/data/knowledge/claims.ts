@@ -143,8 +143,8 @@ const DATA: Record<string, { asset: string; rows: Row[] }> = {
   'phong-nha': { asset: 'src/kit/hang-dong.ts', rows: [
     ['dai', 'Toàn hang', 'Dài 7.729 m, khách vào được khoảng 1.500 m.', 'supported', 'rut-gon', [['wiki:Động Phong Nha', '7729 mét', '1500 mét']], 'Nguồn là bách khoa mở. Cảnh chỉ dựng đoạn đầu chừng 150 m và một nhánh khô.'],
     ['ten-nhu', 'Nhũ đá', 'Có các khối mang tên Sư tử, Động Tiên, Triều đình, Phật.', 'supported', 'rut-gon', [['wiki:Động Phong Nha', '"Sư tử"', '"Phật"']], 'Nguồn là bách khoa mở. Hình khối là phỏng dựng, không phải bản quét.'],
-    ['bi-ky', 'Chữ khắc', 'Trong hang có Hang Bi Ký.', 'supported', 'rut-gon', [['wiki:Động Phong Nha', 'Hang Bi Ký']], 'Nét chữ trong cảnh chỉ là vạch tượng trưng, không chép văn khắc thật.'],
-    ['ban-tho', 'Chữ khắc', 'Dấu tích bàn thờ Chăm trong hang.', 'unknown', 'chua', [], 'Chưa tìm được nguồn mở được để đối chiếu, cảnh không dựng bàn thờ.'],
+    ['bi-ky', 'Hang Bi Ký', 'Có 97 ký tự Chăm cổ trên vách, được cho là viết vào đầu thế kỷ 11, chưa giải mã trọn vẹn.', 'supported', 'rut-gon', [['vnn-bi-ky', '97 ký tự cổ', 'chưa dịch thuật đầy đủ'], ['vnn-bi-ky-en', '97 Champa letters', 'early 11th century']], 'Nguồn là báo chí. Cảnh vẽ đủ 97 ký tự nhưng nét chỉ tượng trưng, không chép văn khắc thật. Vị trí trong hang là sắp xếp của cảnh.'],
+    ['ban-tho', 'Hang Bi Ký', 'Nhà truyền giáo Léopold Cadière báo năm 1899 đã gặp bàn thờ, gạch nung và mảnh gốm.', 'supported', 'rut-gon', [['vnn-bi-ky-en', 'December 1899', 'altar, baked bricks, pieces of pottery']], 'Nguồn là báo chí. Bệ thờ, gạch và mảnh gốm trong cảnh là phỏng dựng, nguồn không có số đo hay ảnh hiện trạng.'],
   ] },
   'vinh-ha-long': { asset: 'src/kit/bien-dao.ts', rows: [
     ['trong-mai', 'Hòn Trống Mái', 'Hai đảo dáng đôi gà, cao khoảng 10 m, chân thót lại.', 'supported', 'khop', [['nd-ha-long', 'chiều cao khoảng 10m', 'phần chân thót lại'], ['wiki:Vịnh Hạ Long', 'chiều cao khoảng hơn 10m']], 'Nguồn là báo chí và bách khoa mở. Mô hình cao 11 m.'],

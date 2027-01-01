@@ -104,7 +104,7 @@ Mỗi lô đi qua cùng các bước: thu nguồn, ghi sổ khẳng định, ch�
 | Chuẩn | Văn Miếu, Mỹ Sơn, Tràng An, Bản Giốc, Sơn Đoòng | Có sổ khẳng định và bảng chấm |
 | 1 | Ngọ Môn, điện Thái Hoà, lăng Khải Định, Minh Mạng, Tự Đức, chùa Thiên Mụ | Có sổ khẳng định. Mới sửa cảnh ở Ngọ Môn; năm nơi còn lại chưa đủ năm góc và chưa chấm |
 | 2 | Hoàng thành Thăng Long, phố cổ Hội An, chùa Keo, Đền Hùng, Cổ Loa | Có sổ khẳng định, đã sửa cảnh cả năm nơi (mục "Lô 2" bên dưới). Chưa chấm đủ năm góc |
-| 3 | Phong Nha, vịnh Hạ Long, đồi A1, địa đạo Củ Chi | Có sổ khẳng định. Củ Chi có cảnh riêng; Hạ Long và đồi A1 sửa một phần; Phong Nha mới ghi sổ và sửa lời, chưa sửa cảnh (mục "Lô 3" bên dưới) |
+| 3 | Phong Nha, vịnh Hạ Long, đồi A1, địa đạo Củ Chi | Có sổ khẳng định. Củ Chi có cảnh riêng; Hạ Long và đồi A1 sửa một phần; Phong Nha dựng lại góc Bi Ký ở lô 4 (mục "Lô 3" và "Lô 4" bên dưới) |
 | Sau đó | 351 nơi còn lại, ưu tiên nơi điểm thấp trong `AUDIT_371.md` | Chưa làm |
 
 ## Lô 2
@@ -130,8 +130,20 @@ Mỗi lô đi qua cùng các bước: thu nguồn, ghi sổ khẳng định, ch�
 | Địa đạo Củ Chi | Bỏ cảnh căn cứ rừng dùng chung. Một vòng hầm tầng trên đi được, nền sâu khoảng 3 m; hầm họp, hầm cứu thương; mặt cắt ba tầng 3, 6, 12 m; ụ mối thông hơi, nắp hầm, hầm chông, bếp Hoàng Cầm, giếng | Hầm rộng hơn hầm thật để đi lọt; mặt cắt là hình minh hoạ; vị trí các hầm là sắp xếp của cảnh; tổng chiều dài mâu thuẫn giữa các nguồn |
 | Vịnh Hạ Long | Thêm hòn Đỉnh Hương và hòn Chó Đá cao 8 m; hòn Trống Mái từ 13 m hạ còn 11 m | Khoảng cách giữa các đảo bị rút lại; cỡ hòn Đỉnh Hương ước lượng |
 | Đồi A1 | Lô cốt có gốc đa cụt; bỏ số 49 m không có nguồn, thay bằng 82 m theo VietnamPlus | Chưa dựng đường hầm; số đo hố bộc phá chưa có nguồn |
-| Phong Nha | Sổ khẳng định; bỏ lời về bàn thờ Chăm vì chưa có nguồn | Chưa sửa cảnh; chưa có bản đồ hang để đối chiếu |
+| Phong Nha | Sổ khẳng định; phần cảnh xem lô 4 | Chưa có bản đồ hang để đối chiếu |
 
 `tests/so-do.test.ts` đo thêm hòn Trống Mái, hòn Chó Đá và độ sâu tầng trên của địa đạo Củ Chi.
 
 Kết quả ngày 01/01/2027: 863/863 kiểm thử qua, E2E qua, quét 371/371 cảnh ở mức Thấp không có vấn đề. Chưa đo FPS trên card đồ hoạ hay điện thoại thật, chưa có người chuyên môn di sản soát.
+
+## Lô 4
+
+Ảnh: [trước và sau](anh/lo4-truoc-sau.jpg), cột trái là trước, mỗi cặp cùng một góc máy.
+
+| Việc | Đã làm | Còn phỏng dựng hoặc thiếu |
+| --- | --- | --- |
+| Góc Bi Ký, động Phong Nha | 97 ký tự trên vách, bệ thờ, gạch và mảnh gốm theo bài của VietNamNet | Nét chữ tượng trưng, không chép văn khắc; vị trí trong hang là sắp xếp của cảnh |
+| Hang nhiều nhánh | Hết mảnh đá nhọn lơ lửng ở chỗ hai nhánh giao nhau (`Hang.chia`) | – |
+| Nhà trưng bày ở 23 di tích | Tách khuôn chung thành năm kiểu: ngói hai mái, hiên cột, mái bằng, nhà gỗ miền núi, hai lớp mái | Dáng ngoài chọn theo vùng, **không** dựng theo ảnh từng nhà; đồ bên trong vẫn dùng bộ chung |
+
+Kết quả lô 4 ngày 01/01/2027: 863/863 kiểm thử qua, E2E qua, quét 371/371 cảnh ở mức Thấp không có vấn đề. Chưa đo FPS trên thiết bị thật.
