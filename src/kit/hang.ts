@@ -72,10 +72,10 @@ export class Hang {
 const rgb = (c: number): P3 => [(((c >> 16) & 255) / 255) ** 2.2, (((c >> 8) & 255) / 255) ** 2.2, ((c & 255) / 255) ** 2.2], mix = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** Khoét hang vào cảnh: san nền, đặt núi, trả về bộ dựng nhũ đá. */
-export function khoet(k: Kit, ong: Ong[], o: { g?: number; lo?: Lo[]; mau?: number; nui?: number; gon?: number; hom?: number; cao?: number; go?: number; cay?: number; nen?: Pave | null; xa?: number; dat?: boolean } = {}) {
+export function khoet(k: Kit, ong: Ong[], o: { g?: number; lo?: Lo[]; mau?: number; nui?: number; gon?: number; hom?: number; cao?: number; go?: number; cay?: number; nen?: Pave | null; xa?: number; dat?: boolean; /** Khoảng cách tới vách mà mặt đất bắt đầu và xong việc trồi lại, cho hầm nông dưới đất bằng. */ mep?: [number, number] } = {}) {
   const h = new Hang(ong, o.g ?? 9, o.lo ?? [], o), go = o.go ?? 0.35; k.hang = h; h.dat = !!o.dat;
   for (const [i, q] of ong.entries()) for (const e of [0, 1] as const) if (q.mo?.[e]) { const m = h.mau[i], a = e ? m[m.length - 1] : m[0], s = e ? 1 : -1; k.flat(a.x + a.tx * s * 3, a.z + a.tz * s * 3, a.w + 3, a.y); }
-  k.heights.push((x, z, g) => { const q = h.at(x, z); if (q.o > 0) return g; const y = q.y + go * fbm(x * 0.16, 3, z * 0.16, 3) * smooth(0, -3, q.d); return q.d < 0 ? y : y + (g - y) * smooth(Math.min(2.4, h.g * 0.4), h.g, q.d); });
+  k.heights.push((x, z, g) => { const q = h.at(x, z); if (q.o > 0) return g; const y = q.y + go * fbm(x * 0.16, 3, z * 0.16, 3) * smooth(0, -3, q.d); return q.d < 0 ? y : y + (g - y) * smooth(o.mep?.[0] ?? Math.min(2.4, h.g * 0.4), o.mep?.[1] ?? h.g, q.d); });
   k.radius = Math.max(k.radius, 145); if (o.nen !== null) for (const m of h.mau) { let e = -1e9; for (const a of m) if (a.s - e > a.w * 0.5) { e = a.s; k.disc(a.x, a.z, a.w + h.g * 0.6, o.nen ?? 'dirt'); } }
   const dinh = h.luoi().dinh.filter((p) => { const q = h.at(p[0], p[2]); return (q.d > 1.5 || p[1] > q.c + h.g * 0.45) && !h.cua.some((c) => Math.hypot(c.x - p[0], c.z - p[2]) < c.w * 1.5 + 4); }); for (let i = 0; i < (o.cay ?? 90) && dinh.length; i++) { const p = dinh[Math.floor(k.rand() * dinh.length)], c = { kind: (k.rand() < 0.25 ? 'round' : 'bush') as 'bush', x: p[0], y: p[1] - (o.dat ? 0.15 : 0.8), z: p[2], s: o.dat ? 0.5 + k.rand() * 0.5 : 1 + k.rand() * 1.6, r: k.rand() * 6, tint: k.rand() }; k.plants.push(c); h.giu.add(c); }
   return new Nhu(k, h, o.mau ?? 0xc9b08a);

@@ -104,7 +104,7 @@ Mỗi lô đi qua cùng các bước: thu nguồn, ghi sổ khẳng định, ch�
 | Chuẩn | Văn Miếu, Mỹ Sơn, Tràng An, Bản Giốc, Sơn Đoòng | Có sổ khẳng định và bảng chấm |
 | 1 | Ngọ Môn, điện Thái Hoà, lăng Khải Định, Minh Mạng, Tự Đức, chùa Thiên Mụ | Có sổ khẳng định. Mới sửa cảnh ở Ngọ Môn; năm nơi còn lại chưa đủ năm góc và chưa chấm |
 | 2 | Hoàng thành Thăng Long, phố cổ Hội An, chùa Keo, Đền Hùng, Cổ Loa | Có sổ khẳng định, đã sửa cảnh cả năm nơi (mục "Lô 2" bên dưới). Chưa chấm đủ năm góc |
-| 3 | Phong Nha, vịnh Hạ Long, đồi A1, địa đạo Củ Chi | Chưa làm |
+| 3 | Phong Nha, vịnh Hạ Long, đồi A1, địa đạo Củ Chi | Có sổ khẳng định. Củ Chi có cảnh riêng; Hạ Long và đồi A1 sửa một phần; Phong Nha mới ghi sổ và sửa lời, chưa sửa cảnh (mục "Lô 3" bên dưới) |
 | Sau đó | 351 nơi còn lại, ưu tiên nơi điểm thấp trong `AUDIT_371.md` | Chưa làm |
 
 ## Lô 2
@@ -115,8 +115,23 @@ Mỗi lô đi qua cùng các bước: thu nguồn, ghi sổ khẳng định, ch�
 | --- | --- | --- |
 | Hoàng thành Thăng Long | Đoan Môn mặt bằng chữ U, cỡ năm cửa và biển; nền Kính Thiên sâu 41,5 m, thềm 10 bậc | Hướng và bề rộng hai cánh Đoan Môn |
 | Cổ Loa | Trả biển "Ngự Triều Di Quy" về đúng đình; hồ bán nguyệt; gốc đa thành cửa vòm trước am | Thành Nội rút ngắn và uốn tròn; cỡ hồ |
-| Đền Hùng | Cổng cao 8,5 m với hai võ sĩ; đền Trung 7,2 × 3,7 m; bàn đá tám chỗ; cây vạn tuế; dựng mới đền Giếng | Số bậc đá; đồ đắp trên lăng; nhà oản của đền Giếng |
+| Đền Hùng | Cổng cao 8,5 m với hai võ sĩ; đền Trung 7,2 × 3,7 m; bàn đá tám chỗ; cây vạn tuế; dựng mới đền Giếng, chuôi vồ và hai nhà oản; lăng có ba cửa vòm, tường đá, rồng, hổ phù, kỳ lân, quả ngọc; nhà bia 1917 lục giác | Số bậc đá; kích thước lăng; vị trí nhà oản |
 | Chùa Keo | Gác chuông 8,92 × 8,53 m, bốn cột cái, khánh đá, ba chuông; cột cờ 25 m | Niên đại chuông mâu thuẫn giữa các nguồn |
 | Hội An | Kiểu mặt nhà theo từng phố; dây đèn ven sông có cột; mặt cầu hết lẫn màu gỗ | Thứ tự từng căn; hội quán chưa có số đo |
 
 `tests/so-do.test.ts` đo lại chiều cao gác chuông chùa Keo, cổng Đền Hùng và Đoan Môn trên mô hình.
+
+## Lô 3
+
+Ảnh: [trước và sau](anh/lo3-truoc-sau.jpg), cột trái là trước, mỗi cặp cùng một góc máy.
+
+| Nơi | Đã sửa theo nguồn | Còn phỏng dựng hoặc thiếu |
+| --- | --- | --- |
+| Địa đạo Củ Chi | Bỏ cảnh căn cứ rừng dùng chung. Một vòng hầm tầng trên đi được, nền sâu khoảng 3 m; hầm họp, hầm cứu thương; mặt cắt ba tầng 3, 6, 12 m; ụ mối thông hơi, nắp hầm, hầm chông, bếp Hoàng Cầm, giếng | Hầm rộng hơn hầm thật để đi lọt; mặt cắt là hình minh hoạ; vị trí các hầm là sắp xếp của cảnh; tổng chiều dài mâu thuẫn giữa các nguồn |
+| Vịnh Hạ Long | Thêm hòn Đỉnh Hương và hòn Chó Đá cao 8 m; hòn Trống Mái từ 13 m hạ còn 11 m | Khoảng cách giữa các đảo bị rút lại; cỡ hòn Đỉnh Hương ước lượng |
+| Đồi A1 | Lô cốt có gốc đa cụt; bỏ số 49 m không có nguồn, thay bằng 82 m theo VietnamPlus | Chưa dựng đường hầm; số đo hố bộc phá chưa có nguồn |
+| Phong Nha | Sổ khẳng định; bỏ lời về bàn thờ Chăm vì chưa có nguồn | Chưa sửa cảnh; chưa có bản đồ hang để đối chiếu |
+
+`tests/so-do.test.ts` đo thêm hòn Trống Mái, hòn Chó Đá và độ sâu tầng trên của địa đạo Củ Chi.
+
+Kết quả ngày 01/01/2027: 863/863 kiểm thử qua, E2E qua, quét 371/371 cảnh ở mức Thấp không có vấn đề. Chưa đo FPS trên card đồ hoạ hay điện thoại thật, chưa có người chuyên môn di sản soát.

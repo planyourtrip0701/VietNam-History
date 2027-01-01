@@ -40,6 +40,15 @@
   "wiki:Chùa Keo (Thái Bình)": "2027-01-01",
   "unesco-hoi-an": "2026-12-31",
   "wiki:Hội An": "2027-01-01",
+  "bqt-cu-chi": "2027-01-01",
+  "wiki:Địa đạo Củ Chi": "2026-12-31",
+  "vne-cu-chi": "2027-01-01",
+  "vnp-doi-a1": "2027-01-01",
+  "bht-doi-a1": "2027-01-01",
+  "mia-doi-a1": "2027-01-01",
+  "wiki:Động Phong Nha": "2027-01-01",
+  "nd-ha-long": "2027-01-01",
+  "wiki:Vịnh Hạ Long": "2026-12-31",
   "kph-thien-mu": "2027-01-01"
  },
  "items": {
@@ -411,6 +420,16 @@
     "vufo-den-hung"
    ]
   },
+  "den-hung/lang-dap": {
+   "ok": [
+    "vufo-den-hung"
+   ]
+  },
+  "den-hung/nha-bia": {
+   "ok": [
+    "vufo-den-hung"
+   ]
+  },
   "den-hung/den-gieng": {
    "ok": [
     "vufo-den-hung"
@@ -488,6 +507,104 @@
    "ok": [
     "wiki:Hội An"
    ]
+  },
+  "dia-dao-cu-chi/ba-tang": {
+   "ok": [
+    "bqt-cu-chi",
+    "wiki:Địa đạo Củ Chi"
+   ]
+  },
+  "dia-dao-cu-chi/chieu-dai": {
+   "ok": [
+    "bqt-cu-chi",
+    "wiki:Địa đạo Củ Chi"
+   ]
+  },
+  "dia-dao-cu-chi/long-ham": {
+   "ok": [
+    "wiki:Địa đạo Củ Chi"
+   ]
+  },
+  "dia-dao-cu-chi/thong-hoi": {
+   "ok": [
+    "vne-cu-chi"
+   ]
+  },
+  "dia-dao-cu-chi/phong": {
+   "ok": [
+    "wiki:Địa đạo Củ Chi"
+   ]
+  },
+  "dia-dao-cu-chi/nap-ham": {
+   "ok": [
+    "wiki:Địa đạo Củ Chi"
+   ]
+  },
+  "doi-a1/thuoc-no": {
+   "ok": [
+    "vnp-doi-a1",
+    "bht-doi-a1"
+   ]
+  },
+  "doi-a1/duong-ham": {
+   "ok": [
+    "vnp-doi-a1"
+   ]
+  },
+  "doi-a1/ho": {
+   "ok": []
+  },
+  "doi-a1/da-cut": {
+   "ok": [
+    "mia-doi-a1"
+   ]
+  },
+  "doi-a1/xe-tang": {
+   "ok": [
+    "bht-doi-a1"
+   ]
+  },
+  "phong-nha/dai": {
+   "ok": [
+    "wiki:Động Phong Nha"
+   ]
+  },
+  "phong-nha/ten-nhu": {
+   "ok": [
+    "wiki:Động Phong Nha"
+   ]
+  },
+  "phong-nha/bi-ky": {
+   "ok": [
+    "wiki:Động Phong Nha"
+   ]
+  },
+  "phong-nha/ban-tho": {
+   "ok": []
+  },
+  "vinh-ha-long/trong-mai": {
+   "ok": [
+    "nd-ha-long",
+    "wiki:Vịnh Hạ Long"
+   ]
+  },
+  "vinh-ha-long/dinh-huong": {
+   "ok": [
+    "wiki:Vịnh Hạ Long"
+   ]
+  },
+  "vinh-ha-long/cho-da": {
+   "ok": [
+    "nd-ha-long"
+   ]
+  },
+  "vinh-ha-long/ti-top": {
+   "ok": [
+    "nd-ha-long"
+   ]
+  },
+  "vinh-ha-long/khoang-cach": {
+   "ok": []
   },
   "chua-thien-mu/thap": {
    "ok": [

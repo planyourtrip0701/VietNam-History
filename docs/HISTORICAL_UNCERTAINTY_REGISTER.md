@@ -5,11 +5,11 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | Mức | Nghĩa | Số khẳng định |
 | --- | --- | ---: |
 | Đã kiểm chứng | Ít nhất hai nguồn độc lập, trong đó có nguồn bậc 1, cùng ghi. | 2 |
-| Có nguồn | Một nguồn bậc 1 tới 3 có ghi. | 71 |
+| Có nguồn | Một nguồn bậc 1 tới 3 có ghi. | 88 |
 | Suy luận | Suy ra từ ảnh hoặc từ công trình cùng loại. | 2 |
-| Ước lượng | Con số hoặc dáng chỉ gần đúng để dựng cảnh. | 4 |
-| Chưa rõ | Đã tìm mà chưa có tư liệu. | 4 |
-| Nguồn mâu thuẫn | Các nguồn ghi khác nhau. | 9 |
+| Ước lượng | Con số hoặc dáng chỉ gần đúng để dựng cảnh. | 7 |
+| Chưa rõ | Đã tìm mà chưa có tư liệu. | 5 |
+| Nguồn mâu thuẫn | Các nguồn ghi khác nhau. | 10 |
 
 "Đã kiểm chứng" ở đây là máy tìm thấy nội dung trên nguồn, chưa phải chuyên gia di sản duyệt.
 
@@ -150,8 +150,10 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | Cổng đền | Xây năm 1917, vòm cuốn, hai tầng tám mái, cao 8,5 m; mặt trước đắp hai võ sĩ cầm giáo và cầm rìu chiến. | Có nguồn | cảnh theo đúng | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01); [VnExpress](https://vnexpress.net/nhung-bau-vat-o-den-hung-4640832.html) (4, 2027-01-01) |  |
 | Đền Hạ | Kiểu chữ nhị, tiền bái và hậu cung mỗi toà ba gian, cách nhau 1,5 m. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Hai toà ba gian đúng bố cục; khe giữa trong cảnh để khít hơn. |
 | Đền Trung | Kiểu chữ nhất, ba gian, dài 7,2 m, rộng 3,7 m, hiên cao 1,8 m. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Đúng dài và rộng; hiên nâng lên 2,3 m để người xem đi lọt. |
-| Lăng Hùng Vương | Hình vuông, hai tầng mái; mộ dài 1,3 m, rộng 1,8 m, cao 1 m. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Mộ đúng cỡ. Rồng, hổ phù và kỳ lân đắp trên lăng chưa dựng; lăng trong cảnh mở cả bốn mặt. |
-| Đền Giếng | Tên chữ Ngọc Tỉnh, kiểu chữ công, tiền bái và hậu cung ba gian nối bằng phương đình, quay đông nam. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Chưa dựng chuôi vồ và hai nhà oản. |
+| Lăng Hùng Vương | Hình vuông, hai tầng mái; mộ dài 1,3 m, rộng 1,8 m, cao 1 m. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Mộ đúng cỡ. Nguồn không ghi kích thước lăng, phần thân ước lượng theo ảnh. |
+| Lăng Hùng Vương | Tầng dưới bốn góc đắp rồng bò, tầng trên rồng uốn ngược, đỉnh đắp quả ngọc; diềm ba phía có hổ phù; ba mặt tây, đông, nam có cửa vòm, hai bên đắp kỳ lân; tường đá bao quanh. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Đủ các chi tiết nguồn kể. Dáng từng con là phỏng dựng, chưa đối chiếu bản vẽ. |
+| Nhà bia | Lục giác, xây năm 1917, sáu cột gạch tròn, mái ngoài láng xi măng, đỉnh đắp nậm rượu, dưới chân có lan can. | Có nguồn | cảnh theo đúng | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) |  |
+| Đền Giếng | Tên chữ Ngọc Tỉnh, kiểu chữ công, tiền bái và hậu cung ba gian nối bằng phương đình, quay đông nam. | Có nguồn | cảnh rút gọn | [Liên hiệp các tổ chức hữu nghị Việt Nam](https://vufo.org.vn/Di-tich-lich-su-Den-Hung-2043-4194.html?lang=vn) (3, 2027-01-01) | Có chuôi vồ sau hậu cung và hai nhà oản hai bên; vị trí chính xác của chúng chưa có bản vẽ đối chiếu. |
 | Đền Giếng | Giếng rộng khoảng 2 m, có mái che. | Có nguồn | cảnh theo đúng | [VnExpress](https://vnexpress.net/nhung-bau-vat-o-den-hung-4640832.html) (4, 2027-01-01) | Nguồn là báo chí. |
 | Chùa Thiên Quang | Cây vạn tuế cao hơn 5 m, thân nghiêng chừng 30 độ, ba nhánh, có cột chống. | Có nguồn | cảnh theo đúng | [VnExpress](https://vnexpress.net/nhung-bau-vat-o-den-hung-4640832.html) (4, 2027-01-01) | Nguồn là báo chí. Tuổi 800 năm là ước tính nguồn dẫn lại. |
 | Lối lên | Số bậc đá giữa các đền. | Nguồn mâu thuẫn | cảnh rút gọn | [VnExpress](https://vnexpress.net/nhung-bau-vat-o-den-hung-4640832.html) (4, 2027-01-01) | Các báo ghi 168 hoặc 159 bậc từ đền Hạ lên đền Trung. Cảnh rút ngắn lối lên nên không đủ số bậc. |
@@ -176,6 +178,46 @@ Sinh bởi `scripts/check_claims.ts`, không sửa tay. Mỗi khẳng định c�
 | Toàn khu | Từ bờ sông vào lần lượt là đường Bạch Đằng, Nguyễn Thái Học, Trần Phú. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/H%E1%BB%99i_An) (4, 2027-01-01) | Nguồn là bách khoa mở. |
 | Nhà phố | Trần Phú có nhà một tầng vách gỗ và hai tầng có mái hiên; Nguyễn Thái Học có nhà hai tầng vách gỗ ban công và nhà tường gạch. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/H%E1%BB%99i_An) (4, 2027-01-01) | Nguồn là bách khoa mở. Kiểu đúng theo phố, còn thứ tự từng căn là phỏng dựng. |
 | Hội quán Phúc Kiến | Hội quán lớn nhất trong năm hội quán, số 46 Trần Phú; thương nhân Phúc Kiến mua lại năm 1759. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/H%E1%BB%99i_An) (4, 2027-01-01) | Nguồn là bách khoa mở. Cổng, sân và chính điện dựng theo ảnh, không có số đo. |
+
+## Địa đạo Củ Chi
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Mặt cắt địa đạo | Ba tầng sâu chừng 3 m, 6 m và 12 m. | Có nguồn | cảnh theo đúng | [Báo Quốc tế](https://baoquocte.vn/ve-huyen-thoai-dia-dao-cu-chi-310202.html) (4, 2027-01-01); [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%8Ba_%C4%91%E1%BA%A1o_C%E1%BB%A7_Chi) (4, 2026-12-31) | Đây là số làm tròn, các nguồn lệch nhau. Mặt cắt 1:4 trong cảnh là hình minh hoạ, không phải hiện vật có thật tại di tích. |
+| Toàn khu | Tổng chiều dài hệ thống. | Nguồn mâu thuẫn | cảnh rút gọn | [Báo Quốc tế](https://baoquocte.vn/ve-huyen-thoai-dia-dao-cu-chi-310202.html) (4, 2027-01-01); [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%8Ba_%C4%91%E1%BA%A1o_C%E1%BB%A7_Chi) (4, 2026-12-31) | Nguồn ghi hơn 200 km hoặc khoảng 250 km. Cảnh chỉ có một vòng tầng trên chừng 110 m với hai nhánh. |
+| Đường hầm | Chỉ đủ một người đi lom khom. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%8Ba_%C4%91%E1%BA%A1o_C%E1%BB%A7_Chi) (4, 2026-12-31) | Trong cảnh hầm cao 2 m, rộng khoảng 2,1 m để người xem đi lọt. Hầm thật thấp và hẹp hơn nhiều. |
+| Lỗ thông hơi | Ngụy trang giống ụ mối. | Có nguồn | cảnh theo đúng | [VnExpress](https://vnexpress.net/mang-nhen-duoi-long-dat-thep-cu-chi-2161369.html) (4, 2027-01-01) | Nguồn là báo chí, không ghi kích thước. |
+| Các hầm chức năng | Có hầm nghỉ, kho, giếng nước, bếp Hoàng Cầm, hầm chỉ huy, hầm giải phẫu. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%8Ba_%C4%91%E1%BA%A1o_C%E1%BB%A7_Chi) (4, 2026-12-31) | Cảnh dựng hầm họp, hầm cứu thương, bếp và giếng. Vị trí giữa chúng là sắp xếp của cảnh. |
+| Nắp hầm bí mật | Cỡ miệng hầm và nắp. | Ước lượng | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%8Ba_%C4%91%E1%BA%A1o_C%E1%BB%A7_Chi) (4, 2026-12-31) | Nguồn đã mở không ghi kích thước, cỡ trong cảnh là ước lượng. |
+
+## Đồi A1
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Hố bộc phá | Khối thuốc nổ gần một tấn, nổ tối 6/5/1954. | Có nguồn | cảnh theo đúng | [VietnamPlus](https://www.vietnamplus.vn/ngay-5-5-1954-quan-ta-hoan-thanh-duong-ham-ngam-de-dat-boc-pha-tren-doi-a1-post943531.vnp) (4, 2027-01-01); [Báo Hà Tĩnh](https://baohatinh.vn/di-tich-doi-a1-nhung-ngay-thang-5-lich-su-post265913.html) (4, 2027-01-01) | Nguồn là báo chí, ghi 964 kg hoặc gần 1.000 kg. |
+| Hố bộc phá | Đường hầm đặt bộc phá dài tới 82 m khi hoàn thành, dẫn lên đỉnh đồi. | Có nguồn | cảnh chưa dựng | [VietnamPlus](https://www.vietnamplus.vn/ngay-5-5-1954-quan-ta-hoan-thanh-duong-ham-ngam-de-dat-boc-pha-tren-doi-a1-post943531.vnp) (4, 2027-01-01) | Cảnh chưa dựng đường hầm. Bản trước của trang ghi 49 m nhưng không tìm được nguồn, nên đã bỏ con số. |
+| Hố bộc phá | Hình phễu; đường kính và chiều sâu. | Ước lượng | cảnh rút gọn | – | Chưa có nguồn ghi số đo. Hố trong cảnh rộng khoảng 14 m, sâu khoảng 4 m là ước lượng theo ảnh. |
+| Lô cốt | Trên đồi có lô cốt mang tên cây đa cụt. | Có nguồn | cảnh rút gọn | [MIA.vn](https://mia.vn/cam-nang-du-lich/doi-a1-dien-bien-phu-22169) (4, 2027-01-01) | Nguồn là trang du lịch. Dáng gốc đa và vị trí lô cốt trong cảnh là phỏng dựng. |
+| Xe tăng | Xác một trong hai xe tăng 18 tấn của Pháp nằm trên đồi. | Có nguồn | cảnh rút gọn | [Báo Hà Tĩnh](https://baohatinh.vn/di-tich-doi-a1-nhung-ngay-thang-5-lich-su-post265913.html) (4, 2027-01-01) | Nguồn là báo chí. Xe trong cảnh dựng theo dáng chung, chưa đúng hư hại của xe thật. |
+
+## Động Phong Nha
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Toàn hang | Dài 7.729 m, khách vào được khoảng 1.500 m. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99ng_Phong_Nha) (4, 2027-01-01) | Nguồn là bách khoa mở. Cảnh chỉ dựng đoạn đầu chừng 150 m và một nhánh khô. |
+| Nhũ đá | Có các khối mang tên Sư tử, Động Tiên, Triều đình, Phật. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99ng_Phong_Nha) (4, 2027-01-01) | Nguồn là bách khoa mở. Hình khối là phỏng dựng, không phải bản quét. |
+| Chữ khắc | Trong hang có Hang Bi Ký. | Có nguồn | cảnh rút gọn | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99ng_Phong_Nha) (4, 2027-01-01) | Nét chữ trong cảnh chỉ là vạch tượng trưng, không chép văn khắc thật. |
+| Chữ khắc | Dấu tích bàn thờ Chăm trong hang. | Chưa rõ | cảnh chưa dựng | – | Chưa tìm được nguồn mở được để đối chiếu, cảnh không dựng bàn thờ. |
+
+## Vịnh Hạ Long
+
+| Hạng mục | Khẳng định | Mức | Cảnh 3D | Nguồn (bậc, ngày mở) | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Hòn Trống Mái | Hai đảo dáng đôi gà, cao khoảng 10 m, chân thót lại. | Có nguồn | cảnh theo đúng | [Báo Nhân Dân](https://special.nhandan.vn/nhung-ky-quan-tren-vinh-ha-long/index.html) (4, 2027-01-01); [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/V%E1%BB%8Bnh_H%E1%BA%A1_Long) (4, 2026-12-31) | Nguồn là báo chí và bách khoa mở. Mô hình cao 11 m. |
+| Hòn Đỉnh Hương | Dáng chiếc lư hương giữa biển, sát hòn Chó Đá, in trên tờ 200.000 đồng. | Có nguồn | cảnh theo đúng | [Wikipedia tiếng Việt](https://vi.wikipedia.org/wiki/V%E1%BB%8Bnh_H%E1%BA%A1_Long) (4, 2026-12-31) | Nguồn là bách khoa mở, không ghi chiều cao. Cỡ trong cảnh là ước lượng. |
+| Hòn Chó Đá | Khối đá cao khoảng 8 m. | Có nguồn | cảnh theo đúng | [Báo Nhân Dân](https://special.nhandan.vn/nhung-ky-quan-tren-vinh-ha-long/index.html) (4, 2027-01-01) | Nguồn là báo chí. Dáng khối đá là phỏng dựng theo tên gọi. |
+| Đảo Ti Tốp | Mang tên nhà du hành German Titov, thăm đảo năm 1962. | Có nguồn | cảnh theo đúng | [Báo Nhân Dân](https://special.nhandan.vn/nhung-ky-quan-tren-vinh-ha-long/index.html) (4, 2027-01-01) | Nguồn là báo chí. |
+| Toàn cảnh | Khoảng cách giữa các đảo. | Ước lượng | cảnh rút gọn | – | Các đảo nổi tiếng được kéo lại gần nhau để xem trong một cảnh. Ngoài thực tế chúng cách nhau nhiều cây số. |
 
 ## Chùa Thiên Mụ
 

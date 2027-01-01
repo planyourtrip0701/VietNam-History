@@ -2,7 +2,7 @@
 
 Sinh bởi `scripts/check_assets.ts`. Đừng sửa tay. Dấu vết từng tệp ở `docs/asset-manifest.json`.
 
-1091 tệp, 203,3 MB. Không dùng ảnh hay dữ liệu Google Maps vì điều khoản không cho phép. Ảnh chụp thật dùng để đối chiếu khi dựng cảnh không nằm trong kho mã.
+1091 tệp, 203,4 MB. Không dùng ảnh hay dữ liệu Google Maps vì điều khoản không cho phép. Ảnh chụp thật dùng để đối chiếu khi dựng cảnh không nằm trong kho mã.
 
 | Nhóm | Số tệp | MB | Nguồn | Giấy phép | Thay đổi | Dựng bằng |
 | --- | ---: | ---: | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Sinh bởi `scripts/check_assets.ts`. Đừng sửa tay. Dấu vết từng tệ
 | Vành ngoài | 35 | 4,3 | Overture Maps 2026-12-16.0 (OpenStreetMap, Microsoft, Google Open Buildings, TomTom) | ODbL (dữ liệu phái sinh cùng giấy phép) | lọc, đơn giản hoá | `scripts/build_vung.py` |
 | Địa hình xa | 35 | 8,9 | Terrain Tiles trên AWS Open Data (Mapzen/Tilezen: SRTM, GMTED2010, ETOPO1…) | theo từng nguồn, có ghi công | lấy mẫu lại | `scripts/build_terrain.py` |
 | Bản đồ cả nước | 4 | 0,9 | Terrain Tiles; ranh giới Natural Earth 1:10m | theo nguồn địa hình; phạm vi công cộng | gộp thành 34 đơn vị theo Nghị quyết 202/2025/QH15, đơn giản hoá | `scripts/build_map.py` |
-| Lời thuyết minh | 379 | 41,2 | Dự án tự viết lời; giọng máy Piper vi_VN-vais1000-medium (bộ dữ liệu VAIS-1000) | giọng: CC BY 4.0 | tổng hợp, nén MP3 32 kbps | `scripts/voice_text.ts`, `scripts/build_voice.py` |
+| Lời thuyết minh | 379 | 41,3 | Dự án tự viết lời; giọng máy Piper vi_VN-vais1000-medium (bộ dữ liệu VAIS-1000) | giọng: CC BY 4.0 | tổng hợp, nén MP3 32 kbps | `scripts/voice_text.ts`, `scripts/build_voice.py` |
 | Ảnh thu nhỏ | 371 | 12,0 | Chụp từ cảnh 3D của chính ứng dụng | của dự án (cảnh có bản quét CC BY 4.0) | không | `scripts/build_thumbs.mjs` |
 | Ảnh tư liệu | 1 | 0,2 | Wikimedia Commons (danh sách bên dưới) | theo từng ảnh | bản 960 px | tải tay |
 
